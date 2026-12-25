@@ -37,8 +37,10 @@ Outputs:
     cannot be consumed as accepted chart facts.
 
 Dependencies:
-    May coordinate platform-neutral Vision interfaces, observation
-    contracts and visual-capture ports. Must not import concrete desktop,
+    Consumes the shared contracts/visual_frame.py metadata and typed
+    contracts/vision_observations.py results through declared visual-capture
+    and Vision ports. Must not define duplicate frame/detector schemas or
+    import concrete desktop,
     MetaTrader, broker, OCR, or image-processing adapters.
 
 Ownership boundary:
