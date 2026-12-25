@@ -27,7 +27,7 @@ This register defines exclusive ownership for the chart foundation files introdu
 | contracts/drawing_plan.py | Drawing-plan boundary contract | Geometry implementation |
 | adapters/vision/chart_layout_reader.py | Visual layout observations | Domain layout policy |
 | adapters/vision/scale_observer.py | Visual scale observations | Scale mathematics |
-| application/chart_state_workflow.py | Chart-state orchestration | Domain algorithms and adapter internals |
+| application/chart_state_workflow.py | Compare accepted observation envelopes, classify state changes and evaluate readiness | Capture, Vision extraction, raw-image quality validation or adapter internals |
 
 ## Desktop, terminal and platform boundaries
 
@@ -46,26 +46,46 @@ These are architectural ownership decisions for existing paths, not claims that 
 | ports/desktop_port.py | Declare application-facing contracts for desktop observation capabilities actually required | Platform implementation or MT5-specific policy |
 | ports/terminal_port.py | Declare terminal observation and supported non-trading UI capability contracts | Concrete terminal implementation or trading/order APIs |
 | ports/input_port.py | Declare explicit, bounded mouse/keyboard interaction contracts | OS implementation or semantic chart geometry |
-| contracts/interaction.py | Define typed, platform-neutral observations, input commands/results, coordinate frames and explicit uncertainty states | OS calls, image algorithms, persistence or a generic dumping ground |
+| contracts/interaction.py | Define bounded platform-neutral mouse/keyboard commands and dispatch receipts, including partial/unknown/release states | OS calls, chart-object schemas, drawing-plan semantics, image observations or semantic verification |
+
+## Vision ownership
+
+| File | Exclusive responsibility | Must not own |
+|---|---|---|
+| adapters/vision/chart_detector.py | Classify chart presence/type candidates from visual evidence | Outer bounds, inner viewport, OCR or readiness |
+| adapters/vision/chart_region_detector.py | Detect outer chart-pane bounds | Chart classification or internal layout |
+| adapters/vision/chart_layout_reader.py | Segment internal chart regions | Outer pane bounds, final viewport bounds or axis semantics |
+| adapters/vision/chart_viewport_detector.py | Detect drawable plot viewport bounds | Outer chart detection or price/time calibration |
+| adapters/vision/chart_text_reader.py | Generic OCR text candidates with pixel bounds and confidence | Semantic interpretation or specialized scale fitting |
+| adapters/vision/price_axis_reader.py | Extract visible price labels and pixel positions | Time axis, scale mathematics or transforms |
+| adapters/vision/time_axis_reader.py | Extract visible time labels and pixel positions | Price axis, timezone policy or transforms |
+| adapters/vision/chart_scale_reader.py | Compose price/time axis observations into one scale-observation envelope | OCR internals, scale mathematics or coordinate transforms |
+| adapters/vision/scale_observer.py | No independent responsibility; consolidation candidate pending reference audit | A parallel scale/OCR extraction pipeline |
+| adapters/vision/coordinate_mapper.py | Map image-local pixels to captured screen pixels | Price/time transforms or input dispatch |
+| adapters/vision/candle_detector.py | Detect candle-shaped pixel candidates | OHLC truth, market interpretation or chart-object lifecycle |
+| adapters/vision/object_detector.py | Detect non-candle drawing-object pixel candidates | Canonical identity, ownership, matching or mutation |
+| adapters/vision/toolbar_detector.py | Detect visible toolbar control candidates | Tool choice, activation or clicking |
+| adapters/vision/screenshot_quality.py | Measure raw image suitability and report quality evidence | Chart readiness or drawing authorization |
+| application/market_observation.py | Coordinate capture, Vision extraction and acceptance of one observation envelope | Cross-frame state history or readiness classification |
 
 ## Interaction ownership
 
 | File | Exclusive responsibility | Must not own |
 |---|---|---|
 | interaction/interaction_policy.py | Evaluate whether a proposed visual action is permitted and bounded | OS input execution or market decisions |
-| interaction/action_sequence.py | Represent an ordered action sequence with preconditions and required post-action observations | Direct execution or assuming command submission equals success |
-| interaction/visual_controller.py | Coordinate human-supervised visual interaction through injected ports | OS-specific input implementation, geometry algorithms or analysis |
+| interaction/action_sequence.py | Immutable ordered composition of typed interaction commands and preconditions | Dispatch, drawing-plan semantics, image observation or visual verification |
+| interaction/visual_controller.py | Sole owner of serialized input transactions, pre-dispatch checks, dispatch and held-input cleanup | Tool selection, plan compilation, semantic verification, OS implementation or recovery decisions |
 | interaction/tool_selector.py | Select a verified MetaTrader drawing tool from an approved capability catalogue | Toolbar clicks, drawing geometry or unsupported tool assumptions |
 | interaction/toolbar_navigation.py | Navigate the visible toolbar and report observed selection state | Deciding whether a drawing intent is geometrically valid |
 | interaction/chart_navigation.py | Execute bounded visual chart navigation | Deciding analytical zoom/pan policy or interpreting market direction |
-| interaction/coordinate_clicks.py | Validate coordinate-frame identity/freshness and dispatch a permitted click request | Pixel-to-price/time mathematics or direct OS calls |
+| interaction/coordinate_clicks.py | Validate target/frame freshness and create a typed screen-pixel click command | Coordinate transforms, OS calls or command dispatch |
 | interaction/mouse_actions.py | Translate interaction-level mouse intents into input-port requests | Direct OS calls or semantic ownership |
 | interaction/keyboard_actions.py | Translate interaction-level key intents into input-port requests | Direct OS calls, unrestricted shortcuts or trading commands |
-| interaction/drawing_interactor.py | Execute approved visual steps of a drawing plan | Choosing the tool, computing drawing geometry or deciding object ownership |
-| interaction/action_verification.py | Classify post-action observations as accepted, failed or unknown against expected state | Treating a successful input API return as proof of visual success |
-| interaction/visual_recovery.py | Coordinate safe interaction-layer recovery after fresh observation | Blind retries, changing unknown/user-owned objects or application-level workflow policy |
-| application/drawing_workflow.py | Orchestrate plan validation, authorization, execution request, independent verification and outcome recording | Direct mouse/keyboard or OS APIs |
-| application/recovery_workflow.py | Decide and sequence recovery after reconciliation of observed and expected state | Blind retries or platform-specific implementation |
+| interaction/drawing_interactor.py | Compile a validated drawing plan into an ordered interaction sequence | Plan validation, capability truth, toolbar detection, input dispatch or semantic verification |
+| interaction/action_verification.py | Validate interaction dispatch receipts, command correlation/order and held-input release state only | Screenshot interpretation, chart-object matching or semantic drawing verification |
+| interaction/visual_recovery.py | No independent responsibility; consolidation candidate pending reference audit | Recovery state machine, input cleanup already owned by visual_controller, retries or application recovery decisions |
+| application/drawing_workflow.py | Sole owner of the drawing use-case lifecycle: authorization, plan, execution request, fresh observation, reconciliation and outcome | Direct mouse/keyboard, OS APIs or duplicate lifecycle orchestration in chart_workflow |
+| application/recovery_workflow.py | Sole owner of application-level recovery decisions after fresh observation and domain reconciliation | Input-release mechanics, matching algorithms, blind retries or platform-specific implementation |
 
 ## Platform capability policy
 
