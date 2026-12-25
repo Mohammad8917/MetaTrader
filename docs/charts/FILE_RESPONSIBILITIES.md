@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.2.7
+- Document version: 0.2.8
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -302,6 +302,50 @@ Boundary clarifications:
 - `data_integrity.py` checks structural consistency across records; `quality.py` assesses completeness/value validity; `data_freshness.py` alone classifies age against explicit thresholds.
 - `market_regime.py` defines the regime model/vocabulary; `market_snapshot.py` assembles a coherent point-in-time state. Neither performs acquisition or owns indicator formulas.
 - The broker metadata Port does not authorize an adapter. Broker/account connection and terminal-hidden data paths remain outside the project's visual-only/manual-only boundary unless a distinct source is explicitly approved; no such approval is implied here.
+
+
+## Safety, application coordination, observability and persistence ownership
+
+These modules support human-supervised analysis and visual chart interaction only. Risk calculations are informational validation of a proposed scenario; they never authorize or execute an order. Application workflows coordinate use cases, observability records evidence/events, and Storage persists approved records without owning their meaning.
+
+| File | Exclusive responsibility | Must not own |
+|---|---|---|
+| application/chart_workflow.py | Route a chart-level request to specialist Application workflows and compose their returned statuses/references | Capture, analysis algorithms, drawing lifecycle, verification or recovery decisions |
+| application/evidence_workflow.py | Coordinate evidence requirements, correlation, completeness and redaction before persistence | Capture mechanics, storage implementation or deciding action success |
+| application/orchestrator.py | Dispatch explicitly initiated Application requests and propagate operation context, deadline, cancellation and correlation | Chart-specific workflows, Domain decisions or adapter mechanics |
+| contracts/safety.py | Platform-neutral schemas for safety/risk assessment requests and results, including explicit rejected/unknown/partial states | Safety algorithms, authorization policy or execution methods |
+| safety/action_guard.py | Evaluate explicit user authorization and required preconditions for consequential visual UI actions | Technical input allowlists, OS dispatch, market analysis or order execution |
+| safety/manual_trading_policy.py | Enforce the invariant that trading remains manual and automated order submission/modification/closure is forbidden | UI dispatch, broker connectivity or trade execution |
+| safety/entry_exit_validation.py | Validate proposed entry/exit values and their directional/price-unit/tick-alignment consistency | Deriving analytical levels, risk/reward calculation or execution |
+| safety/risk_reward.py | Calculate risk distance, reward distance and ratio from explicit validated levels and instrument tick semantics | Selecting levels, recommending risk appetite or authorizing orders |
+| safety/stop_loss.py | Validate and normalize a user/proposal-supplied stop-loss level and its relationship to the stated entry/invalidation | Inventing a stop level, risk authorization or order placement |
+| safety/take_profit.py | Validate and normalize a user/proposal-supplied take-profit level and its relationship to entry/target semantics | Inventing a target, risk authorization or order placement |
+| safety/scenario_validation.py | Validate structural completeness and consistency of a composed analytical scenario before human review | Recomputing analysis, calculating risk/reward or authorizing execution |
+| safety/risk_validation.py | Orchestrate the independent entry/exit, stop-loss, take-profit and risk/reward checks into one explicit assessment | Duplicating their formulas, changing source levels or executing trades |
+| observability/audit_trail.py | Append-oriented, tamper-evident audit records for security-relevant and consequential system activity | General debug logging, metrics aggregation or evidence binary storage |
+| observability/event_log.py | Structured operational lifecycle events for diagnosis and traceability | Security audit policy, metric aggregation or storing screenshot payloads |
+| observability/evidence_recorder.py | Record and correlate references to screenshots, observations, UI actions and verification outcomes | Evidence requirement orchestration, screenshot capture mechanics or repository implementation |
+| observability/failure_recorder.py | Normalize and record failure/unknown outcomes with correlation and safe diagnostic context | Retrying/recovering operations, swallowing failures or storing secrets |
+| observability/metrics.py | Expose bounded, low-cardinality operational measurements for performance/reliability | Business decisions, audit records or sensitive/high-cardinality user data |
+| storage/analysis_repository.py | Persist and retrieve analysis reports/findings with provenance and linked evidence references | Analysis algorithms or deciding report validity |
+| storage/drawing_repository.py | Persist intended and observed chart-drawing records and their lifecycle/version references | Drawing geometry, matching, ownership policy or verification decisions |
+| storage/evidence_repository.py | Persist and retrieve evidence manifests, metadata and references with access/retention controls | Capturing screenshots or acting as an undifferentiated raw-image store |
+| storage/screenshot_repository.py | Persist and retrieve bounded screenshot/frame artifacts as sensitive binary evidence with explicit retention/access metadata | Evidence acceptance, semantic observation interpretation or workflow orchestration |
+| storage/market_data_repository.py | Persist and retrieve approved normalized market-data records with source/timeframe/provenance metadata | Market-data acquisition, freshness policy or analysis |
+| storage/market_session_repository.py | Persist and retrieve approved market/instrument session-calendar definitions and versions | Calendar acquisition, clock access or session-membership policy |
+| storage/scenario_repository.py | Persist and retrieve composed analytical scenarios and their source-finding references/version | Scenario construction, risk validation or execution |
+| storage/session_repository.py | Persist and retrieve application/terminal session identity and lifecycle snapshots for audit/recovery context | Terminal process control, live readiness decisions or owning a second session state machine |
+
+Boundary clarifications:
+- `action_guard.py` evaluates whether a specifically requested consequential visual action has the required human authorization and preconditions. `interaction/interaction_policy.py` separately enforces the technical allowlist and bounds of commands. Neither dispatches input.
+- `manual_trading_policy.py` is the canonical manual-only rule. `manual_execution_boundary.py` remains unassigned pending a reference/consumer audit; do not duplicate the manual-only policy or invent a second order-blocking subsystem.
+- `entry_exit_validation.py`, `risk_reward.py`, `stop_loss.py` and `take_profit.py` own narrow deterministic checks/calculations. `risk_validation.py` composes their results; it must not copy their formulas. All values are informational and for human review, not a recommendation to place an order.
+- `scenario_validation.py` checks structural consistency of a composed scenario; `safety/risk_validation.py` checks numerical risk/level consistency. Neither owns the scenario model or source analysis.
+- `application/evidence_workflow.py` decides when evidence is required and correlates it; `observability/evidence_recorder.py` records event/evidence references; `storage/evidence_repository.py` persists manifests; `storage/screenshot_repository.py` persists raw screenshot artifacts. These are separate only while these distinct consumers and data lifecycles remain.
+- `audit_trail.py` is append-oriented security/audit evidence; `event_log.py` is operational event logging; `metrics.py` is numeric telemetry. Do not duplicate one event across all three without a defined correlation/retention policy.
+- `storage/session_repository.py` persists snapshots; `application/terminal_lifecycle.py` owns lifecycle orchestration; terminal adapters observe platform state. Persistence must not become a second state machine.
+- Repository modules must implement the narrow contracts in `ports/repository_port.py`; a repository file is not permission to add a new repository Protocol for every filename.
+- `contracts/safety.py` carries typed boundary data only. Domain safety modules own their pure calculations and validation; Application owns authorization/workflow sequencing; adapters own no safety policy.
 
 ## Header policy
 
