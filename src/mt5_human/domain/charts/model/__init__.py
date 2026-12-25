@@ -1,1 +1,14 @@
-"""Chart domain models. Project: MetaTrader; file version: 0.1.0; Python: 3.13–3.15 plus later stable releases after verification; author: mohamad hasanzadeh; repository: https://github.com/Mohammad8917/MetaTrader. Responsibility: expose approved chart model types only. Forbidden: GUI, vision, MT5, I/O, persistence, analysis rules and order execution. Concrete models belong to sibling modules; this package owns no workflow."""
+"""Canonical domain models for chart identity, layout, state, and subwindows.
+
+This package owns the public model boundary only. Each model's invariants
+belong to its sibling module; this package must not duplicate validation
+rules or create workflow behavior.
+
+Allowed: deliberate exports of stable immutable chart-domain value objects.
+Forbidden: GUI/vision/MT5 imports, I/O, persistence, mutable global registries,
+analysis algorithms, workflow orchestration, and order execution.
+
+Importing the package must be side-effect free. Model values use explicit
+units, validated identifiers, finite numeric values, and timezone-aware
+timestamps wherever applicable.
+"""
