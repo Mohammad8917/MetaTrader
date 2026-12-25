@@ -1,1 +1,17 @@
-"""Vision adapter for chart-layout region observations. Project: MetaTrader; version: 0.1.0; Python: 3.13–3.15 plus later verified stable releases; author: mohamad hasanzadeh; repository: https://github.com/Mohammad8917/MetaTrader. Sole responsibility: extract candidate chart/subwindow regions from images with confidence. Forbidden: owning domain layout policy, price/pixel conversion, clicking, market analysis and unsupported certainty. Depends on vision primitives and contracts. Acceptance: occlusion/uncertainty is explicitly reported."""
+"""Extracts the internal visual layout of an already detected chart region.
+
+Sole responsibility:
+    Identify candidate structural regions within a chart pane, such as
+    price axis, time axis, plot viewport and visible subwindows, with
+    confidence and source-frame coordinates.
+
+Does not own:
+    Detecting the outer chart pane, determining the plot viewport's final
+    bounds, reading axis values, interpreting layout semantics, or mapping
+    price/time values to screen coordinates.
+
+Boundary:
+    chart_region_detector owns the outer pane; chart_viewport_detector owns
+    the plot viewport bounds; axis readers own axis labels/ticks. This
+    module composes structural region observations without duplicating them.
+"""
