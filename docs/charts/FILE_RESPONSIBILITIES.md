@@ -68,6 +68,22 @@ These are architectural ownership decisions for existing paths, not claims that 
 | adapters/vision/screenshot_quality.py | Measure raw image suitability and report quality evidence | Chart readiness or drawing authorization |
 | application/market_observation.py | Coordinate capture, Vision extraction and acceptance of one observation envelope | Cross-frame state history or readiness classification |
 
+## Domain chart verification and registry ownership
+
+| File | Exclusive responsibility | Must not own |
+|---|---|---|
+| domain/charts/lifecycle/object_detection.py | Validate and normalize structured candidates already produced by Vision | Pixel-level detection or OCR |
+| domain/charts/lifecycle/matching.py | Match intended drawings to normalized observed objects | Image detection, ownership policy or mutation |
+| domain/charts/lifecycle/drawing_verification.py | Verify one drawing object's semantic and geometric correctness | Chart-wide invariants, screenshot processing or recovery |
+| domain/charts/verification/visual_verifier.py | Verify operation-scoped chart-level invariants against before/after snapshots | Per-object geometry verification or ongoing readiness |
+| application/chart_state_workflow.py | Classify chart state changes and readiness from accepted observations | Operation-specific before/after verification |
+| domain/charts/lifecycle/reconciliation.py | Classify intended-versus-observed lifecycle discrepancies | Re-running matching or orchestrating recovery |
+| domain/charts/lifecycle/object_recovery.py | Pure domain decision whether a specific operation is safe to resume | Recovery sequencing or retries |
+| application/recovery_workflow.py | Orchestrate recovery decisions using fresh evidence and domain results | Matching algorithms or low-level input cleanup |
+| domain/charts/drawing/specifications.py | Canonical schema for each drawing tool and anchor semantics | Catalog registration or runtime platform mapping |
+| domain/charts/drawing/drawing_tool_catalog.py | Single canonical catalog composition and lookup | Tool geometry or runtime support claims |
+| domain/charts/registry/tool_registry.py | No independent responsibility; consolidation candidate pending reference audit | A second tool registry/catalog or duplicate tool definitions |
+
 ## MetaTrader visual-adapter ownership
 
 | File | Exclusive responsibility | Must not own |
@@ -143,6 +159,10 @@ Existing files are not silently reassigned or deleted. Before implementation, ev
 - No Android adapter files are added in this phase. First define the required platform capability contract and validate actual target-device/MetaTrader constraints.
 - adapters/vision/scale_observer.py has no separate extraction responsibility while chart_scale_reader composes price_axis_reader and time_axis_reader; inspect references before removal.
 - interaction/visual_recovery.py has no separate recovery responsibility while visual_controller owns input cleanup and application/recovery_workflow owns recovery decisions; inspect references before removal.
+- domain/charts/lifecycle/duplicate_detection.py is a consolidation candidate unless a distinct algorithm and independent consumer from matching.py are demonstrated.
+- adapters/metatrader/chart_object_reader.py and chart_object_verifier.py have no independent responsibilities while Vision detection and Domain/Application verification already have canonical owners; inspect references before removal.
+- domain/charts/registry/tool_registry.py is a consolidation candidate because drawing_tool_catalog.py already owns canonical tool registration and lookup.
+- ports/input_port.py owns the callable Protocol boundary; contracts/interaction.py owns the command/result data schemas. Neither may redeclare the other's types.
 
 ## Header policy
 
