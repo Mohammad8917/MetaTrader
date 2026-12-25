@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.2.3
+- Document version: 0.2.4
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -68,14 +68,31 @@ These are architectural ownership decisions for existing paths, not claims that 
 | adapters/vision/screenshot_quality.py | Measure raw image suitability and report quality evidence | Chart readiness or drawing authorization |
 | application/market_observation.py | Coordinate capture, Vision extraction and acceptance of one observation envelope | Cross-frame state history or readiness classification |
 
+## Approved minimum Vision contract additions
+
+The consumer-boundary audit identified two missing, shared contracts. These are approved architectural additions for the implementation phase; they are not yet materialized as source files. Do not create empty placeholder files. Implement each only with its corresponding typed schema, validation and contract tests.
+
+| Required file | Exclusive responsibility | Owner/consumers | Dependency effect | Acceptance criteria |
+|---|---|---|---|---|
+| `contracts/visual_frame.py` | Platform-neutral frame identity and capture metadata: frame ID, timezone-aware capture instant, monotonic capture reference/timebase, dimensions, pixel format, color space, orientation/rotation, image origin, crop and explicit mapping metadata between image-local and captured-screen coordinates; opaque display/session references only | Contract owner for frame metadata; consumed by `ports/desktop_port.py`, `adapters/desktop/screen_capture.py`, Vision adapters and `application/market_observation.py` | Desktop Port depends on this contract for request/result data; Application and Vision consume the same frame identity/coordinate metadata. No OS, GUI, Pillow, OpenCV, NumPy or MetaTrader types may leak inward. Pixel-buffer transport/lifetime remains an explicit design gate and must not be guessed in this metadata contract. | Every observation is bound to one immutable frame identity; coordinate spaces and units cannot be confused; capture time and monotonic freshness reference are distinct; crop/rotation/origin are explicit; missing metadata is explicit rather than defaulted; contract tests cover invalid dimensions, timestamps and coordinate metadata. |
+| `contracts/vision_observations.py` | Typed, platform-neutral Vision result schemas sharing frame provenance, pixel-coordinate primitives, confidence/uncertainty and explicit partial/unknown states; includes distinct typed records for chart/region/layout/viewport, text and axis-label, candle, drawing-object, toolbar and image-quality observations | Contract owner for Vision outputs; produced by `adapters/vision/*`, accepted/orchestrated by `application/market_observation.py`, then explicitly mapped/validated before Domain use | Depends on `contracts/visual_frame.py`; no dependency from Domain back to Contracts or concrete Vision libraries. No detector-specific files are added initially. | Each result type preserves its actual evidence and frame reference; text remains raw unless separately parsed; candle candidates never imply OHLC truth; drawing candidates never imply identity/ownership; confidence meaning and uncertainty are explicit; partial, clipped, unreadable, unsupported and failed outcomes remain distinguishable; no generic untyped payload substitutes for typed variants. |
+
+Addition control:
+- These two files are the minimum justified set. Do not create one contract file per detector unless a later audit proves a genuinely independent external contract and consumer.
+- Do not put pixel-buffer implementation, OCR engine objects, NumPy arrays, OpenCV objects, native handles or platform-specific display objects in either contract.
+- Do not make `contracts/visual_frame.py` own capture operations; `ports/desktop_port.py` owns callable capability boundaries and `adapters/desktop/screen_capture.py` owns capture mechanics.
+- Do not make `contracts/vision_observations.py` own extraction algorithms, chart readiness, market interpretation, matching or calibration mathematics.
+- Before implementation, settle the opaque frame-payload transport/lifetime contract and verify it can serve both Windows and Android without forcing desktop-only assumptions.
+- No implementation, runtime capability, test pass or platform support is claimed by approving these architectural additions.
+
 ## Vision contract boundary and unresolved items
 
 - `contracts/chart_objects.py` is limited to observed/intended drawing-object boundary data. It is not a universal container for every Vision result.
 - `candle_detector.py` produces image-derived candle candidates, not authoritative OHLC candles and not drawing-object identities. Do not route these candidates through `contracts/market_data.py` or `contracts/chart_objects.py` merely because those contracts already exist.
 - `chart_text_reader.py`, `price_axis_reader.py` and `time_axis_reader.py` produce OCR/axis candidates with pixel positions, confidence and frame provenance. `contracts/analysis.py` is for analysis findings, not raw visual observations.
-- The current contract inventory does not establish a suitable typed boundary for all Vision candidate outputs. `market_observation.py` coordinates and accepts observation envelopes; it must not become the owner of detector-specific schemas.
-- Decision: do not create a new Vision contract file in this correction. First complete the output-field and consumer audit for every Vision producer, then determine the smallest shared frame/provenance/uncertainty primitives and only the genuinely distinct typed result schemas required. No runtime capability is implied by this register.
-- `ports/desktop_port.py` currently describes both observation operations and frame/capture metadata. No existing contract file has yet been proven to be the correct owner for a shared desktop-frame schema. Retain the current boundary provisionally; do not duplicate or relocate its types until the frame contract and all consumers are audited.
+- The current source files are architectural docstrings only; no executable detector-to-contract-to-workflow call chain or typed consumer implementation was found in the audited files. The approved additions above close the documented schema ownership gap but do not claim a working pipeline.
+- `market_observation.py` coordinates and accepts observation envelopes; it must not become the owner of detector-specific schemas.
+- `ports/desktop_port.py` owns callable observation capabilities only; shared frame metadata belongs to `contracts/visual_frame.py`. Capture mechanics remain in the desktop adapter.
 - `contracts/chart_state.py` is a data-schema boundary only. The Domain chart-state model owns canonical invariants; `chart_state_workflow.py` owns comparison/readiness orchestration; no Protocol or callable operation belongs in the contract module.
 
 ## Domain chart verification and registry ownership
