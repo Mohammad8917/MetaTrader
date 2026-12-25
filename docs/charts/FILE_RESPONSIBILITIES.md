@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.2.5
+- Document version: 0.2.6
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -237,6 +237,39 @@ Boundary clarifications:
 - `timeframe_analyzer.py` orchestrates independent timeframe analysis; Domain modules own aggregation, alignment and reconciliation policies. `analysis_engine.py` remains the top-level coordinator and must delegate rather than duplicate those policies.
 - A read-only port does not authorize a concrete source. The MetaTrader market-data adapter remains unresolved until its source is proven compatible with the project's visual-only boundary and explicitly approved. No hidden terminal API, MQL5 bridge, memory/IPC or order capability is permitted by implication. The current Application boundaries describe acquisition of one visual observation and analysis over observations already supplied; they do not yet establish a verified workflow for switching the terminal among timeframes and collecting a complete multi-timeframe visual snapshot. Before implementation, determine whether the existing analysis_workflow can orchestrate repeated market_observation requests through an explicitly contracted visible-UI timeframe-selection capability, or whether a distinct use case is justified. Do not silently assume either behavior.
 - Time-related tests that remain empty are not evidence of verification. In particular, `tests/unit/test_multitimeframe_alignment.py` must receive a dedicated test-design review before implementation; this register does not claim that alignment behavior has been tested.
+
+
+## Domain analysis ownership
+
+The analysis modules are separate only where they own distinct evidence transformations or domain policies. They must consume normalized, provenance-bearing observations; none may read pixels, acquire hidden market data, perform I/O, or execute trades.
+
+| File | Exclusive responsibility | Must not own |
+|---|---|---|
+| domain/analysis/market_structure.py | Classify validated swing points and structural sequences (including higher/lower highs and lows and structural breaks) | Pixel/candle detection, trend-strength scoring, market-bias conclusions or scenario composition |
+| domain/analysis/trend_analysis.py | Assess trend direction, persistence, strength and explicit invalidation from validated structural/price evidence | Swing extraction, momentum measurement, market-bias aggregation or trade execution |
+| domain/analysis/market_bias.py | Classify directional market bias from independently produced trend, structure and context findings | Recomputing source analyses, resolving evidence conflicts or issuing orders |
+| domain/analysis/momentum.py | Measure and classify momentum from normalized price/volume series with explicit lookback and units | Trend/market-bias ownership, volatility regime classification or signal execution |
+| domain/analysis/volatility.py | Measure realized/range volatility and volatility expansion/contraction from validated series | Market-regime policy, risk sizing, stop placement or market-data acquisition |
+| domain/analysis/price_action.py | Classify local candle/price-behavior formations and sequences from normalized OHLC observations | Pixel candle detection, multi-swing chart formations or named chart-pattern catalog ownership |
+| domain/analysis/chart_patterns.py | Classify multi-swing chart formations from validated structural pivots and price geometry | Pixel detection, raw candle extraction or generic price-action classification |
+| domain/analysis/support_resistance.py | Derive and represent support/resistance levels or zones from validated price/structure evidence, including strength and invalidation evidence | Supply/demand methodology, liquidity-sweep classification or drawing execution |
+| domain/analysis/supply_demand.py | Derive supply/demand zones using explicit displacement/base/mitigation evidence and preserve source provenance | Generic support/resistance policy, liquidity pools/sweeps or chart drawing |
+| domain/analysis/liquidity.py | Identify liquidity pools, equal-high/low clusters and sweep/reclaim evidence from validated price structure | Generic support/resistance zoning, hidden order-book claims or broker data acquisition |
+| domain/analysis/entry_exit_levels.py | Calculate candidate analytical entry/exit price levels from explicit scenario/rule inputs with instrument tick semantics | Scenario lifecycle/composition, user authorization, risk approval or order placement |
+| domain/analysis/analysis_conflicts.py | Classify contradictions and incompatible claims among analysis findings while preserving both sources and uncertainty | Selecting a winning timeframe, recomputing findings or silently discarding conflicts |
+| domain/analysis/confluence.py | Aggregate independent, mutually compatible supporting findings and expose evidence coverage/strength | Conflict resolution, duplicate counting, final scenario lifecycle or trading decisions |
+| domain/analysis/scenario.py | Compose a reviewable market scenario from existing findings, candidate levels, trigger conditions and invalidation criteria | Recomputing entry/exit levels, generating source findings, risk authorization or execution |
+| intelligence/decision_engine.py | Coordinate approved analysis outputs into a traceable, human-reviewable conclusion while preserving conflicts, uncertainty and missing evidence | Domain calculations, acquisition, autonomous trading decisions, order submission or modification |
+
+Boundary clarifications:
+- `market_structure.py` extracts structural relationships from validated pivots; `trend_analysis.py` assesses trend behavior; `market_bias.py` classifies directional context from those findings. These must not become three competing trend engines.
+- `price_action.py` concerns local OHLC behavior; `chart_patterns.py` concerns multi-swing geometric formations. Both consume validated market data, never screenshot pixels.
+- `support_resistance.py`, `supply_demand.py` and `liquidity.py` represent distinct analytical concepts. Their outputs may overlap spatially but must retain method, evidence and provenance; do not merge them into one generic "levels" result.
+- `confluence.py` combines compatible evidence; `analysis_conflicts.py` classifies contradictions. Confluence must not hide a conflict or count correlated evidence as independent.
+- `entry_exit_levels.py` owns candidate-level calculation; `scenario.py` only composes those levels with triggers and invalidation. The current scenario module description must be aligned to this boundary.
+- `decision_engine.py` is Intelligence coordination. It must not duplicate Domain calculations or cross-timeframe reconciliation, and it must not convert analysis into an order or automated trading instruction.
+- All analytical outputs must preserve instrument identity, timeframe, source observation/frame references where applicable, calculation parameters, timestamps, confidence/uncertainty and partial/unavailable states. Price values must preserve exact tick-size semantics; no floating-point approximation may silently alter tradable price levels.
+- These files are currently empty or contain only brief docstrings; the register records intended exclusive ownership, not implemented algorithms or verified analytical accuracy.
 
 ## Header policy
 
