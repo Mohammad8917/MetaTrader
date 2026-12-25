@@ -1,44 +1,40 @@
-"""Platform-neutral contract boundary for explicitly authorized visual input.
+"""Application-facing protocol for dispatching visual input commands.
 
-Single responsibility:
-    Define the narrow application-facing contract for mouse and keyboard
-    actions that operate the visible user interface.
+Sole responsibility:
+    Declare the port/protocol through which Application and Interaction
+    request supported mouse/keyboard input from a platform adapter.
 
 Owns:
-    - Typed requests and outcomes for supported pointer, click, key, and
-      release operations.
-    - Explicit capability declarations and unsupported-operation outcomes.
-    - Preconditions needed to bind an input action to a target window,
-      current frame, and calibration/version.
-    - Reporting whether an action was dispatched, rejected, interrupted,
-      or has an unknown outcome.
+    - The callable capability surface and dependency-inversion boundary.
+    - Which operations an adapter must implement and how unsupported
+      capabilities are exposed.
+    - The adapter conformance obligations for target binding, bounded
+      execution, cancellation and serialized input ownership.
 
 Does not own:
-    - OS-specific input APIs, device drivers, coordinate transformation,
-      chart geometry, toolbar discovery, or drawing semantics.
-    - Workflow sequencing, retries, recovery decisions, or success
-      verification; these belong to Application and observation workflows.
-    - Arbitrary text/command execution, shell invocation, terminal scripting,
-      MetaTrader APIs, MQL5 bridges, or trading/order operations.
+    - Command/result data structures or status enumerations; contracts/
+      interaction.py is their single canonical owner.
+    - OS-specific APIs, device drivers, coordinate transformations, chart
+      geometry, toolbar discovery or drawing semantics.
+    - Workflow sequencing, retries, recovery decisions or visual/semantic
+      success verification.
+    - Arbitrary command execution, terminal scripting, MT5 APIs, MQL5
+      bridges or trading/order operations.
 
-Contract boundary:
-    Every state-changing request must identify the target session and
-    include freshness/calibration context, authorization, deadline, and
-    cancellation semantics. Held keys/buttons must have a defined release
-    outcome. An acknowledgement of dispatch is not proof that the intended
-    UI state was achieved.
+Boundary:
+    Protocol methods consume and return the exact typed values defined by
+    contracts/interaction.py. Do not redeclare structurally similar request
+    or result classes here. Adapters implement this port and report only
+    what they can establish about dispatch and input-release state.
 
-Dependencies:
-    May use shared interaction contracts and platform-neutral value types.
-    Must not import concrete desktop, Android, Windows, or GUI libraries.
-
-Concurrency and safety:
-    Input transactions must be serializable with a single active owner.
-    Stale coordinates and mismatched target identities must be rejected.
-    Cancellation must release held input where the adapter can safely do so.
+Safety:
+    Requests are target-bound and carry freshness/calibration context,
+    authorization, deadline and cancellation. Stale coordinates and
+    mismatched target identities are rejected. A dispatch acknowledgement
+    is not proof of the intended chart state.
 
 Acceptance criteria:
-    Calls are typed, bounded, target-bound, and capability-checked; unknown
-    dispatch outcomes remain unknown; verification is external; no order
-    execution or arbitrary command channel is exposed.
+    One canonical command/result schema exists; the port exposes only
+    allowlisted non-trading capabilities; unknown outcomes remain explicit;
+    no concrete platform dependency leaks inward.
 """
