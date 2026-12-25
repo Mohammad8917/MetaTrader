@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.2.0
+- Document version: 0.2.1
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -163,6 +163,36 @@ Existing files are not silently reassigned or deleted. Before implementation, ev
 - adapters/metatrader/chart_object_reader.py and chart_object_verifier.py have no independent responsibilities while Vision detection and Domain/Application verification already have canonical owners; inspect references before removal.
 - domain/charts/registry/tool_registry.py is a consolidation candidate because drawing_tool_catalog.py already owns canonical tool registration and lookup.
 - ports/input_port.py owns the callable Protocol boundary; contracts/interaction.py owns the command/result data schemas. Neither may redeclare the other's types.
+
+## Temporal and multi-timeframe analysis ownership
+
+The following records define the temporal and multi-timeframe analysis boundaries. They describe intended ownership, not implemented capability or verified data availability.
+
+| File | Exclusive responsibility | Must not own |
+|---|---|---|
+| domain/market_data/temporal.py | Canonical timezone-aware instant, interval, ordering and deterministic age semantics | Clock access, scheduling, market calendars, candle invariants or cross-timeframe alignment |
+| domain/market_data/candle.py | One instrument/timeframe OHLCV bar and its value/provenance invariants | Candle acquisition, OCR, freshness policy or multi-timeframe interpretation |
+| domain/market_data/data_freshness.py | Pure freshness classification from explicit timestamps, reference instant and thresholds | Clock access, polling, per-timeframe state transitions or market-session calendars |
+| domain/market_data/market_session.py | Session intervals and calendar-based session membership using supplied timezone-aware instants/calendar data | Calendar acquisition, generic temporal primitives, freshness thresholds or order timing |
+| domain/market_state/timeframe_state.py | Current accepted state, continuity and synchronization facts for one timeframe stream | Generic freshness policy, acquisition, scheduling, alignment algorithms or cross-timeframe conflict policy |
+| domain/analysis/multi_timeframe.py | Aggregate model, participating timeframe identities, completeness and provenance invariants | Per-timeframe analysis, temporal alignment or agreement/conflict resolution |
+| domain/analysis/multi_timeframe_alignment.py | Pure alignment of already validated candle/analysis windows across timeframes | Candle invariants, analysis formulas, acquisition or precedence/conflict policy |
+| domain/analysis/timeframe_reconciliation.py | Agreement, divergence and unresolved-conflict classification for aligned findings | Alignment, aggregate completeness, per-timeframe analysis or trading execution |
+| intelligence/timeframe_analyzer.py | Coordinate independent analysis of eligible timeframe inputs and delegate Domain aggregation/alignment/reconciliation | Data acquisition, chart OCR, temporal semantics, Domain policy or application lifecycle |
+| intelligence/analysis_engine.py | Top-level coordination of focused analyses for one accepted market snapshot | Duplicating timeframe analysis, alignment/reconciliation, acquisition or persistence |
+| adapters/vision/time_axis_reader.py | Extract visible time/date label candidates, pixel positions, confidence and provenance from a chart frame | Price-axis extraction, timezone interpretation, candle timestamp reconstruction or transforms |
+| contracts/market_data.py | Platform-neutral schemas for normalized market observations, units, timeframe, provenance and explicit result states | Domain invariants, data acquisition, analysis formulas or storage schemas |
+| ports/market_data_port.py | Application-facing read-only port for a separately approved market-data source | Domain dependency, concrete acquisition, MetaTrader hidden APIs/IPC/bridge or order operations |
+| adapters/metatrader/market_data_reader.py | No adapter capability is approved by this register; source and visual-only compatibility review is required before assigning implementation ownership | Any assumed MetaTrader API/MQL5 bridge, terminal memory/IPC or undocumented data path; no implementation claim is implied |
+| storage/market_data_repository.py | Persistence/retrieval of approved normalized market-data records and provenance | Data acquisition, freshness policy, temporal interpretation or analysis decisions |
+
+Boundary clarifications:
+
+- `temporal.py` defines what timestamps and intervals mean; `data_freshness.py` evaluates age against explicit policy; `timeframe_state.py` records the accepted state of one timeframe stream; `market_session.py` interprets supplied calendar/session data. These responsibilities are related but not interchangeable.
+- `time_axis_reader.py` observes visible chart labels only. It does not create authoritative candle timestamps or infer hidden market data.
+- `timeframe_analyzer.py` orchestrates independent timeframe analysis; Domain modules own aggregation, alignment and reconciliation policies. `analysis_engine.py` remains the top-level coordinator and must delegate rather than duplicate those policies.
+- A read-only port does not authorize a concrete source. The MetaTrader market-data adapter remains unresolved until its source is proven compatible with the project's visual-only boundary and explicitly approved. No hidden terminal API, MQL5 bridge, memory/IPC or order capability is permitted by implication.
+- Time-related tests that remain empty are not evidence of verification. In particular, `tests/unit/test_multitimeframe_alignment.py` must receive a dedicated test-design review before implementation; this register does not claim that alignment behavior has been tested.
 
 ## Header policy
 
