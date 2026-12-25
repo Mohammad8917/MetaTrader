@@ -14,9 +14,10 @@ Build a visual-only, verifiable MT5 chart understanding and drawing subsystem. I
 
 - Domain: chart identity/state, geometry semantics, drawing specifications/constraints and lifecycle policy.
 - Application: workflow orchestration, deadlines, cancellation, readiness and recovery decisions.
-- Contracts and Ports: typed, platform-neutral capability contracts and boundary request/result models.
+- Contracts and Ports: typed, platform-neutral capability contracts and boundary request/result models, including one shared visual-frame acquisition Port.
 - Vision: screenshot quality assessment and visual observations with explicit confidence, uncertainty, provenance and freshness.
-- Desktop adapters: OS-specific window discovery, focus, capture and low-level input.
+- Desktop adapters: OS-specific window discovery, focus, capture and low-level input behind shared capability Ports.
+- Android adapters: future Android-specific implementations only for capabilities verified on real target devices; no Android capability is currently implemented or claimed.
 - MetaTrader adapters: terminal-specific configuration, session observations and supported chart UI semantics; no trading/order API.
 - Interaction: policy-checked visual action sequencing and dispatch through injected ports.
 - Storage: evidence and state persistence; it does not decide what to draw or whether an observation is semantically correct.
@@ -27,6 +28,8 @@ Domain, Application and platform-neutral contracts are shared. Platform-specific
 
 - Windows Desktop capabilities may include process launch, window discovery/focus, screen capture, mouse and keyboard input. Each capability still requires implementation-specific verification and explicit authorization.
 - Android is a separate target with different operating-system permissions, lifecycle, screen geometry and input semantics. Desktop capabilities must not be assumed to exist on Android.
+- `ports/visual_observation_port.py` is the shared platform-neutral frame-acquisition boundary. `ports/desktop_port.py` is limited to desktop window/target discovery, focus and geometry; it must not become the shared capture abstraction.
+- Platform adapters implement the shared capture capability only where supported. Unsupported Android capture/input/target-selection capabilities remain explicit and must not be emulated with semantically different behavior.
 - The inspected feature branch contains a desktop adapter directory but no Android adapter directory. This is a repository inventory finding; Android capability must remain unclaimed until an adapter, capability profile and real-device verification exist.
 - Capability contracts express what a platform can do and the result/uncertainty states. They must not expose OS/vendor classes to Domain or Application.
 - Unsupported operations fail explicitly. A platform adapter must not silently emulate a capability with unsafe or semantically different behavior.
@@ -38,7 +41,8 @@ Domain, Application and platform-neutral contracts are shared. Platform-specific
 A process being alive, a terminal window being visible/focused, a terminal session being usable and a chart being ready are separate states.
 
 - The MetaTrader launcher resolves validated terminal-specific launch configuration and requests process launch through a platform capability.
-- The desktop adapter owns OS process/window primitives and desktop focus/capture/input.
+- Desktop adapters own OS process/window primitives and desktop focus/capture/input mechanics; Application requests capabilities through Ports.
+- The shared visual-observation Port does not expose platform-specific window handles or image-library objects.
 - The terminal-session adapter observes and normalizes terminal-specific session state.
 - Terminal health collection reports evidence; it does not create a competing session state machine.
 - Application orchestrates launch, bounded wait, readiness evaluation, loss detection, cancellation and recovery.
