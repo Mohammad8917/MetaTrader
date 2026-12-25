@@ -1,1 +1,28 @@
-"""Price/time scale semantics. Project: MetaTrader; version: 0.1.0; Python: 3.13–3.15 plus later verified stable releases; author: mohamad hasanzadeh; repository: https://github.com/Mohammad8917/MetaTrader. Sole responsibility: validated scale parameters, units, linear/logarithmic semantics and ranges. Forbidden: OCR, pixel detection, forecasting, terminal control and persistence. Domain numeric/time dependencies only. Acceptance: invalid ranges, non-finite values and unsupported modes are rejected."""
+"""Price/time scale semantics and validated scale parameters.
+
+Single responsibility:
+    Represent the mathematical scale applied to chart price and time axes,
+    including supported modes, ranges, and units.
+
+Owns:
+    - Linear/logarithmic mode semantics where explicitly supported.
+    - Price-axis bounds and instrument precision/tick-size context.
+    - Time-axis range, interval semantics, and timezone-aware boundaries.
+    - Validation of scale parameters and unsupported modes.
+
+Does not own:
+    - OCR or reading scale labels from screenshots; Vision owns extraction.
+    - Fitting calibration, transforming coordinates, or controlling zoom.
+    - Forecasting, market analysis, terminal control, or persistence.
+
+Inputs/outputs:
+    Explicit axis bounds, units, mode, and instrument/time context in;
+    immutable validated scale description or typed validation failure out.
+
+Dependencies:
+    Instrument constraints and neutral geometry/time value objects only.
+
+Acceptance criteria:
+    Invalid ranges, non-finite values, unsupported modes, missing units, and
+    inconsistent instrument precision are rejected.
+"""
