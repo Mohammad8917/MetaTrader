@@ -1,1 +1,35 @@
-"""Matching intended drawing intents to observed chart objects. Project: MetaTrader; version: 0.1.0; Python: 3.13–3.15 plus later verified stable releases; author: mohamad hasanzadeh; repository: https://github.com/Mohammad8917/MetaTrader. Sole responsibility: classify matches, mismatches, duplicates and ambiguity. Forbidden: capturing observations, clicking, mutation, persistence and silent ambiguity resolution. Depends on drawing specs, object descriptions and geometry. Acceptance: ambiguous candidates never authorize destructive changes."""
+"""Pure matching of intended drawing specifications to observed chart objects.
+
+Single responsibility:
+    Classify the relationship between an intended drawing and normalized
+    observed chart-object candidates.
+
+Owns:
+    - Exact and tolerance-aware matching using stable identity, object type,
+      anchors, geometry, and relevant semantic properties.
+    - Classification as matched, mismatched, missing, duplicate, or
+      ambiguous, with candidate references and reasons.
+    - Applying duplicate-group results when duplicate_detection.py is
+      retained as a distinct helper.
+
+Does not own:
+    - Capturing or detecting chart objects from pixels.
+    - Deciding object ownership or authorization to mutate/delete.
+    - Executing create/update/delete actions or coordinating recovery.
+    - Persisting registry state or silently resolving ambiguous candidates.
+
+Inputs/outputs:
+    Inputs are drawing specifications, normalized observed objects,
+    geometry constraints, and explicit matching tolerances. Output is a
+    deterministic match classification; ambiguity remains explicit.
+
+Dependencies:
+    Drawing specifications, chart-object models, geometry, ownership facts
+    as values, and the optional duplicate-grouping helper. No Application,
+    Vision, platform, storage, or MetaTrader dependencies.
+
+Acceptance criteria:
+    Ambiguous candidates never authorize destructive changes; matching does
+    not imply ownership; tolerances are explicit; identical inputs produce
+    identical classifications.
+"""
