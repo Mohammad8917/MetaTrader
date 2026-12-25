@@ -68,6 +68,15 @@ These are architectural ownership decisions for existing paths, not claims that 
 | adapters/vision/screenshot_quality.py | Measure raw image suitability and report quality evidence | Chart readiness or drawing authorization |
 | application/market_observation.py | Coordinate capture, Vision extraction and acceptance of one observation envelope | Cross-frame state history or readiness classification |
 
+## MetaTrader visual-adapter ownership
+
+| File | Exclusive responsibility | Must not own |
+|---|---|---|
+| adapters/metatrader/analytical_tool_adapter.py | Map canonical Domain tool IDs to verified terminal-build-specific visible UI capability descriptors | Geometry, toolbar detection/selection, dispatch or verification |
+| adapters/metatrader/chart_object_adapter.py | Mechanically translate neutral chart-object boundary data to/from the visual adapter representation | Object detection, hidden MT5 object APIs, matching or semantic verification |
+| adapters/metatrader/chart_object_reader.py | No independent responsibility; consolidation candidate pending reference audit | A second visual detector or any MT5 object/API/bridge reader |
+| adapters/metatrader/chart_object_verifier.py | No independent responsibility; consolidation candidate pending reference audit | A second semantic verifier or acceptance decision |
+
 ## Interaction ownership
 
 | File | Exclusive responsibility | Must not own |
@@ -130,8 +139,10 @@ Existing files are not silently reassigned or deleted. Before implementation, ev
 - terminal_health.py and terminal_session.py must not maintain competing lifecycle state. Keep health-signal collection separate from session observation only if independent consumers and contracts justify it; otherwise consolidate.
 - interaction/coordinate_clicks.py and adapters/desktop/mouse_controller.py are distinct only if the former owns freshness/frame validation and port dispatch while the latter owns low-level OS input.
 - interaction/action_sequence.py, visual_controller.py, drawing_interactor.py and application/drawing_workflow.py must not each orchestrate the entire drawing lifecycle. Their ownership is respectively sequence representation, interaction coordination, drawing-step execution and application workflow orchestration.
-- interaction/action_verification.py and vision observation adapters must not duplicate image interpretation: Vision produces observations; Interaction/Application compare observations with expected outcomes and classify acceptance.
+- interaction/action_verification.py validates only interaction-dispatch receipts; Domain drawing_verification checks semantic/geometric correctness, and Application drawing_workflow owns the verification lifecycle. Vision only supplies observations.
 - No Android adapter files are added in this phase. First define the required platform capability contract and validate actual target-device/MetaTrader constraints.
+- adapters/vision/scale_observer.py has no separate extraction responsibility while chart_scale_reader composes price_axis_reader and time_axis_reader; inspect references before removal.
+- interaction/visual_recovery.py has no separate recovery responsibility while visual_controller owns input cleanup and application/recovery_workflow owns recovery decisions; inspect references before removal.
 
 ## Header policy
 
