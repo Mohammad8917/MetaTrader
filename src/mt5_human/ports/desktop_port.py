@@ -2,20 +2,21 @@
 
 Single responsibility:
     Declare callable capabilities for discovering/identifying a desktop
-    target, observing focus/geometry, and requesting a visual frame. Platform
+    target, observing focus/geometry, and requesting a visual frame through the shared visual-observation port. Platform
     mechanics belong to desktop adapters.
 
 Owns:
-    - Port Protocols and operation request/result boundaries for target
-      discovery, focus/geometry observation and bounded frame capture.
+    - Port Protocols and operation request/result boundaries for desktop target
+      discovery and focus/geometry observation.
     - Capability availability and explicit unsupported/not-found/
       inaccessible/partial/failed outcomes.
     - Deadline and cancellation requirements for each requested operation.
 
 Does not own:
-    - Shared frame identity, dimensions, pixel format, color space, capture
-      timestamps, crop/orientation or coordinate-frame data schemas; those
-      belong to contracts/visual_frame.py.
+    - Shared frame acquisition requests/results; those belong to
+      ports/visual_observation_port.py. Shared frame identity, dimensions,
+      pixel format, color space, capture timestamps, crop/orientation and
+      coordinate-frame schemas belong to contracts/visual_frame.py.
     - Windows/Linux/Android APIs, native handles, screenshot libraries,
       window enumeration implementations, or process launching.
     - Mouse/keyboard input dispatch; that belongs to input_port.py.
@@ -30,7 +31,8 @@ Contract boundary:
     Missing metadata or evidence must not be fabricated.
 
 Dependencies:
-    May depend on contracts/visual_frame.py and neutral domain identifiers.
+    May depend on neutral desktop-target identifiers only; it must not own or
+    depend on the shared visual-frame acquisition contract.
     Must not import concrete platform, GUI, Vision or MetaTrader packages.
 
 Security and reliability:
@@ -40,7 +42,7 @@ Security and reliability:
 
 Acceptance criteria:
     Application code can request observation without knowing the operating
-    system; frame metadata uses one shared platform-neutral schema;
-    unsupported capabilities are explicit; no input or trading side effect
+    system; desktop target/focus/geometry operations are distinct from shared frame
+    acquisition; unsupported desktop capabilities are explicit; no input or trading side effect
     is possible through this port.
 """
