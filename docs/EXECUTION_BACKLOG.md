@@ -1375,3 +1375,12 @@ WB-001 is `IN_PROGRESS`; the source-inventory syntax and row-integrity recount h
 - The remaining gap is a single reconciled per-row disposition index covering all 300 current candidates. The existing family tables, lexical candidate lists and XDOM records are not yet reconciled into one complete evidence-backed outcome for every candidate. No count of already individually dispositioned rows is asserted.
 - GOV-070 and GOV-111 remain Not assessed. Matrix v1.3.272 updates GOV-070 Evidence only; no requirement or XDOM ID, Source field, owner, criterion, classification or compliance status changed.
 - WB-001 remains IN_PROGRESS; WB-002 and WB-003 remain QUEUED.
+
+
+### Owner-directed initial empty architecture scaffold authorization (2026-12-25)
+
+- The Repository/Project Owner explicitly directed commencement of the initial empty directory/file scaffold in `main`, based on the 13 transferred engineering standards, after the prior stage-gate conflict was raised in this conversation.
+- Authorized scope is limited to creating empty package markers and empty directory-retention files for the initial architecture skeleton. No executable implementation, dependency, build/CI, terminal connection, broker interaction, trading action, or compliance claim is authorized by this scaffold instruction.
+- The scaffold must remain traceable to the approved architecture and requirements; each package's responsibility, ownership, public contract, allowed/prohibited dependencies, side effects, lifecycle, test boundary and evidence location must be established before implementation, consistent with Architecture §§3–5 and §9.
+- This owner instruction authorizes only the bounded initial scaffold. It does not mark WB-001 DONE, does not satisfy its independent-review or owner-acceptance exit gates, and does not activate WB-002 or WB-003. Any later executable implementation remains subject to the applicable backlog dependencies and governance entry/exit criteria.
+- Start authorization date: 2026-12-25. Delivery owner: ChatGPT-assisted maintenance session (owner-directed scaffold only). Accountable owner: Repository/Project Owner. Independent review and acceptance evidence remain outstanding.
