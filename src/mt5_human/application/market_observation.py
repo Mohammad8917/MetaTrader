@@ -1,56 +1,60 @@
-"""Coordinates acquisition and validation of observations visible on a chart.
+"""Coordinates acquisition of one provenance-bearing visual observation.
 
 Single responsibility:
-    Obtain a coherent, time-bounded observation of the currently identified
-    chart and coordinate its validation before it is consumed by analysis
-    or verification workflows.
+    Request a fresh visual frame and coordinate Vision extraction to produce
+    one accepted or rejected observation envelope. It owns observation
+    acquisition and envelope validity, not chart-state history or readiness.
 
 Owns:
-    - Requesting a chart/terminal identity and a current visual frame through
-      declared observation ports.
-    - Coordinating frame freshness, completeness, and capture metadata
-      checks.
-    - Requesting vision components to extract observations from the frame.
-    - Rejecting stale, partial, mismatched, or low-confidence observations
-      according to declared acceptance policies.
-    - Associating accepted observations with timestamps, chart identity,
-      calibration/version references, and evidence references.
+    - Requesting target chart/session identity and a current frame through
+      declared visual-observation ports.
+    - Coordinating frame identity, capture timestamp, dimensions,
+      coordinate-frame metadata and freshness checks.
+    - Invoking Vision interfaces to extract visual facts from that frame.
+    - Applying the declared acceptance threshold to extraction quality,
+      completeness, confidence and uncertainty.
+    - Attaching frame, chart, calibration and evidence provenance to the
+      resulting observation envelope.
 
 Does not own:
     - Screen capture implementation, window enumeration, focus management,
       mouse/keyboard control, or terminal process launch.
-    - OCR, image segmentation, object detection, coordinate transforms, or
-      chart interpretation algorithms.
-    - Market trend, support/resistance, liquidity, or pattern conclusions.
+    - OCR, image segmentation, object detection, scale extraction, or
+      coordinate-mapping algorithms.
+    - Comparing successive chart states or deciding workflow readiness.
+    - Market analysis, drawing geometry, object matching, or reconciliation.
     - Direct MetaTrader Python API, MQL5 bridge, terminal memory access,
       undocumented IPC, or broker order interfaces.
 
 Inputs:
-    An explicit observation request, target chart identity, operation
-    deadline/cancellation context, and visual-observation port interfaces.
-    Any non-visual market-data source is out of scope unless separately
-    approved and specified by the canonical requirements.
+    An explicit observation request, target chart/session identity,
+    operation deadline/cancellation context, and visual-observation ports.
 
 Outputs:
-    A validated observation envelope with source/frame identity,
-    observation time, freshness and quality status, calibration reference,
-    and evidence linkage. Rejected observations carry a reason and are not
-    passed onward as valid market facts.
+    An accepted or rejected observation envelope with source-frame identity,
+    capture time, freshness, quality/confidence, calibration reference and
+    evidence linkage. Rejected observations include explicit reasons and
+    cannot be consumed as accepted chart facts.
 
 Dependencies:
-    May coordinate vision interfaces, domain observation contracts, and
-    declared visual-observation ports. Must not import concrete desktop,
+    May coordinate platform-neutral Vision interfaces, observation
+    contracts and visual-capture ports. Must not import concrete desktop,
     MetaTrader, broker, OCR, or image-processing adapters.
 
+Ownership boundary:
+    This workflow validates one observation envelope. chart_state_workflow
+    owns comparison across observations, state-change classification and
+    readiness decisions. No second capture/quality-validation pipeline is
+    permitted in chart_state_workflow.
+
 Reliability and security:
-    Apply bounded capture deadlines and cancellation. Never silently replace
-    missing visual facts with inferred or external values. Avoid logging
-    account-sensitive screen content; evidence handling follows the
-    security and retention policies owned by their canonical standards.
+    Apply bounded deadlines and cancellation. Never fill missing visual
+    facts with guesses or hidden data sources. Evidence handling follows
+    the canonical security and retention policies.
 
 Acceptance criteria:
-    Every accepted observation is traceable to a specific visual frame and
-    chart identity; stale or incomplete frames are rejected; no hidden
-    programmatic MT5 data/control path is used; interpretation remains
-    outside this module.
+    Every accepted envelope traces to one specific frame and target chart;
+    stale, incomplete, mismatched or low-quality frames are rejected;
+    observation acquisition is visual-only; no chart-state history or
+    trading/control capability is introduced.
 """
