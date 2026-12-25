@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.2.8
+- Document version: 0.2.9
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -346,6 +346,52 @@ Boundary clarifications:
 - `storage/session_repository.py` persists snapshots; `application/terminal_lifecycle.py` owns lifecycle orchestration; terminal adapters observe platform state. Persistence must not become a second state machine.
 - Repository modules must implement the narrow contracts in `ports/repository_port.py`; a repository file is not permission to add a new repository Protocol for every filename.
 - `contracts/safety.py` carries typed boundary data only. Domain safety modules own their pure calculations and validation; Application owns authorization/workflow sequencing; adapters own no safety policy.
+
+
+## Drawing-family, geometry, object-lifecycle and shared-contract ownership
+
+The drawing-family modules define platform-neutral geometry/specifications only. They do not infer market meaning, inspect pixels, select toolbar tools, render UI, or execute mouse/keyboard actions.
+
+| File | Exclusive responsibility | Must not own |
+|---|---|---|
+| domain/charts/drawing/analytical_tools.py | Shared taxonomy/composition contracts for multi-primitive analytical overlays and their component relationships | Family-specific formulas, market interpretation or runtime platform support |
+| domain/charts/drawing/graphical_objects.py | Neutral taxonomy and genuinely shared metadata for primitive chart graphical-object categories | Family geometry, duplicate tool catalogues or MT5 enums |
+| domain/charts/drawing/arrows.py | Arrow/marker anchor roles, direction vector and non-degenerate geometry | Buy/sell meaning, toolbar interaction or rendering |
+| domain/charts/drawing/channels.py | Parallel/equidistant channel geometry and boundary/anchor validation | Market trend interpretation, pivot detection or generic drawing execution |
+| domain/charts/drawing/elliott.py | User-declared Elliott wave point sequence, labels and structural annotation consistency | Automatic wave detection, forecasting or trade recommendations |
+| domain/charts/drawing/ellipses.py | Ellipse geometry from explicit center/radius or bounding-anchor conventions | Rendering, pixel aspect correction or cycle/volatility interpretation |
+| domain/charts/drawing/fibonacci.py | Two-anchor Fibonacci retracement ratios and tick-quantized level calculations | Three-anchor extensions, swing selection or market-derived signals |
+| domain/charts/drawing/fibonacci_extensions.py | Three-anchor Fibonacci projection/extension geometry and tick-quantized levels | Retracement formulas, swing selection or target recommendations |
+| domain/charts/drawing/gann.py | Explicitly normalized Gann angle/fan/grid geometric constructions | Predictive claims, implicit price/time normalization or market analysis |
+| domain/charts/drawing/horizontal_lines.py | One-price horizontal line geometry with explicit finite/full-width extent | Support/resistance classification or level discovery |
+| domain/charts/drawing/labels.py | Text-label content constraints, semantic tags and chart-coordinate anchor association | OCR, font rendering or text-box geometry |
+| domain/charts/drawing/lines.py | Finite two-anchor straight-segment geometry | Rays, trendlines, special horizontal/vertical lines or channels |
+| domain/charts/drawing/pitchforks.py | Three-ordered-pivot Andrews-style pitchfork median and parallel boundary geometry | Pivot detection, generic channel ownership or price prediction |
+| domain/charts/drawing/price_levels.py | Grouped, explicitly supplied discrete price levels with ordering, identity and tick validation | Discovering market-derived levels or calculating Fibonacci formulas |
+| domain/charts/drawing/rays.py | Half-infinite ray geometry from origin and direction anchors | Finite segments, infinite trendline policy or future-price inference |
+| domain/charts/drawing/rectangles.py | Axis-aligned price/time rectangle and zone geometry | Supply/demand or support/resistance interpretation, screenshot detection |
+| domain/charts/drawing/shapes.py | Non-specialized polygonal/composite geometry not owned by dedicated shape families | Dedicated rectangle/ellipse/arrow/channel/analytical constructions |
+| domain/charts/drawing/text_objects.py | Text-box/callout bounds, anchor and optional leader geometry | Text-content validation, font metrics or OCR |
+| domain/charts/drawing/trendlines.py | Two-anchor infinite/bounded line equation and explicit extension policy | Trend interpretation, pivot detection or market signals |
+| domain/charts/drawing/vertical_lines.py | Timestamp-aligned vertical marker geometry with explicit price extent | Event/session interpretation or time-axis extraction |
+| domain/charts/geometry/coordinates.py | Immutable typed coordinate/anchor values with explicit space, axis, origin and units | Coordinate conversion, calibration fitting or viewport discovery |
+| domain/charts/geometry/viewport.py | Immutable visible chart viewport bounds, price/time ranges and viewport identity/version | Screenshot boundary detection, zoom/pan commands or coordinate conversion |
+| domain/charts/geometry/calibration.py | Pure calibration solution/fit from already validated anchor correspondences, tied to chart-state identity/version | Anchor discovery, quality thresholds, applying transforms or recalibration workflow |
+| domain/charts/lifecycle/object_lifecycle.py | Pure chart-object lifecycle state vocabulary and legal transition invariants | Workflow sequencing, input, persistence or retries |
+| domain/charts/lifecycle/object_update.py | Pure eligibility and invariant validation for a proposed update to an identified drawing object | Locating/selecting objects, dispatch, applying updates or post-action verification |
+| domain/charts/lifecycle/object_deletion.py | Pure deletion eligibility decision from ownership, protection, identity certainty and scoped intent | Finding/clicking objects, user-confirmation workflow or claiming deletion occurred |
+| domain/charts/registry/object_registry.py | In-memory domain identity/index semantics and deterministic metadata lookup for chart objects | Durable persistence, visual discovery, matching or mutation |
+| contracts/analysis.py | Typed boundary schemas for analysis requests/findings, provenance, confidence and explicit partial/conflict states | Analysis formulas, alignment policy or workflow orchestration |
+| ports/repository_port.py | Narrow source-neutral persistence Protocols and typed outcomes for approved aggregate records | Database/ORM/filesystem implementation, business rules or universal CRUD |
+| storage/observation_repository.py | Persist and retrieve structured observation envelopes and their frame/screenshot references | Raw screenshot binary storage, Vision extraction or observation acceptance |
+
+Boundary clarifications:
+- `coordinates.py` defines coordinate values; `viewport.py` defines the visible chart domain; `calibration.py` solves mapping parameters; `calibration_quality.py` judges solution quality; `transform.py` applies an accepted transform. These are separate mathematical responsibilities.
+- `object_lifecycle.py` owns valid state transitions; Application workflows own sequencing; `object_update.py` and `object_deletion.py` are pure eligibility policies; adapters only dispatch approved visual operations.
+- `object_registry.py` is a deterministic domain index, not durable storage. Repositories remain the persistence source of truth.
+- `duplicate_detection.py` remains a consolidation candidate: retain it only if its duplicate-grouping algorithm and independent consumer are proven distinct from `matching.py`.
+- `observation_repository.py` stores structured observation records and references; `screenshot_repository.py` stores the raw screenshot/frame artifacts. Do not duplicate image bytes in the observation repository.
+- Drawing geometry files are justified by distinct mathematical constructions, not by the number of toolbar buttons. Shared validation/primitive logic belongs in canonical shared modules and must not be copied into every family.
 
 ## Header policy
 
