@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.2.1
+- Document version: 0.2.2
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -23,10 +23,11 @@ This register defines exclusive ownership for the chart foundation files introdu
 | domain/charts/lifecycle/ownership.py | Object ownership policy | Object discovery or mutation |
 | domain/charts/lifecycle/matching.py | Intended/observed object matching | UI and persistence |
 | domain/charts/lifecycle/change_detection.py | State-difference classification | Polling and recalibration |
-| contracts/chart_state.py | Chart-state boundary contract | Concrete adapters |
+| contracts/chart_state.py | Platform-neutral boundary data schemas for chart snapshots and state-classification results | Domain invariants/policies, Ports/Protocols, workflow orchestration or concrete adapters |
+| contracts/chart_objects.py | Observed/intended drawing-object boundary data with identity, ownership evidence, confidence and provenance | Generic OCR/candle candidates, pixel detection, matching or lifecycle decisions |
 | contracts/drawing_plan.py | Drawing-plan boundary contract | Geometry implementation |
 | adapters/vision/chart_layout_reader.py | Visual layout observations | Domain layout policy |
-| adapters/vision/scale_observer.py | Visual scale observations | Scale mathematics |
+
 | application/chart_state_workflow.py | Compare accepted observation envelopes, classify state changes and evaluate readiness | Capture, Vision extraction, raw-image quality validation or adapter internals |
 
 ## Desktop, terminal and platform boundaries
@@ -59,7 +60,8 @@ These are architectural ownership decisions for existing paths, not claims that 
 | adapters/vision/chart_text_reader.py | Generic OCR text candidates with pixel bounds and confidence | Semantic interpretation or specialized scale fitting |
 | adapters/vision/price_axis_reader.py | Extract visible price labels and pixel positions | Time axis, scale mathematics or transforms |
 | adapters/vision/time_axis_reader.py | Extract visible time labels and pixel positions | Price axis, timezone policy or transforms |
-| adapters/vision/chart_scale_reader.py | Compose price/time axis observations into one scale-observation envelope | OCR internals, scale mathematics or coordinate transforms |
+| adapters/vision/chart_scale_reader.py | Sole composition owner for price- and time-axis observations from the same frame/region | OCR internals, axis extraction algorithms, scale mathematics or coordinate transforms |
+| adapters/vision/scale_observer.py | No independent responsibility; consolidation candidate pending reference audit | A parallel scale/OCR extraction pipeline |
 | adapters/vision/scale_observer.py | No independent responsibility; consolidation candidate pending reference audit | A parallel scale/OCR extraction pipeline |
 | adapters/vision/coordinate_mapper.py | Map image-local pixels to captured screen pixels | Price/time transforms or input dispatch |
 | adapters/vision/candle_detector.py | Detect candle-shaped pixel candidates | OHLC truth, market interpretation or chart-object lifecycle |
@@ -67,6 +69,16 @@ These are architectural ownership decisions for existing paths, not claims that 
 | adapters/vision/toolbar_detector.py | Detect visible toolbar control candidates | Tool choice, activation or clicking |
 | adapters/vision/screenshot_quality.py | Measure raw image suitability and report quality evidence | Chart readiness or drawing authorization |
 | application/market_observation.py | Coordinate capture, Vision extraction and acceptance of one observation envelope | Cross-frame state history or readiness classification |
+
+## Vision contract boundary and unresolved items
+
+- `contracts/chart_objects.py` is limited to observed/intended drawing-object boundary data. It is not a universal container for every Vision result.
+- `candle_detector.py` produces image-derived candle candidates, not authoritative OHLC candles and not drawing-object identities. Do not route these candidates through `contracts/market_data.py` or `contracts/chart_objects.py` merely because those contracts already exist.
+- `chart_text_reader.py`, `price_axis_reader.py` and `time_axis_reader.py` produce OCR/axis candidates with pixel positions, confidence and frame provenance. `contracts/analysis.py` is for analysis findings, not raw visual observations.
+- The current contract inventory does not establish a suitable typed boundary for all Vision candidate outputs. `market_observation.py` coordinates and accepts observation envelopes; it must not become the owner of detector-specific schemas.
+- Decision: do not create a new Vision contract file in this correction. First complete the output-field and consumer audit for every Vision producer, then determine the smallest shared frame/provenance/uncertainty primitives and only the genuinely distinct typed result schemas required. No runtime capability is implied by this register.
+- `ports/desktop_port.py` currently describes both observation operations and frame/capture metadata. No existing contract file has yet been proven to be the correct owner for a shared desktop-frame schema. Retain the current boundary provisionally; do not duplicate or relocate its types until the frame contract and all consumers are audited.
+- `contracts/chart_state.py` is a data-schema boundary only. The Domain chart-state model owns canonical invariants; `chart_state_workflow.py` owns comparison/readiness orchestration; no Protocol or callable operation belongs in the contract module.
 
 ## Domain chart verification and registry ownership
 
