@@ -1,35 +1,88 @@
 # Chart Architecture
 
 - Project: MetaTrader
-- Document version: 0.1.0
+- Document version: 0.2.0
 - Python target: 3.13, 3.14 and 3.15; later stable releases only after compatibility verification.
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
 ## Objective
+
 Build a visual-only, verifiable MT5 chart understanding and drawing subsystem. It may observe charts and operate drawing tools through approved visual interaction. It must never submit, modify or close trading orders.
 
 ## Ownership
+
 - Domain: chart identity/state, geometry semantics, drawing specifications/constraints and lifecycle policy.
-- Application: workflow orchestration only.
-- Contracts: typed ports and boundary request/result models.
-- Vision: screenshot observations with explicit confidence and uncertainty.
-- MT5 adapters: terminal-specific chart/object observations through approved non-trading interfaces.
-- Interaction: mouse/keyboard actions after policy checks.
-- Storage: evidence and state persistence; it does not decide what to draw.
+- Application: workflow orchestration, deadlines, cancellation, readiness and recovery decisions.
+- Contracts and Ports: typed, platform-neutral capability contracts and boundary request/result models.
+- Vision: screenshot quality assessment and visual observations with explicit confidence, uncertainty, provenance and freshness.
+- Desktop adapters: OS-specific window discovery, focus, capture and low-level input.
+- MetaTrader adapters: terminal-specific configuration, session observations and supported chart UI semantics; no trading/order API.
+- Interaction: policy-checked visual action sequencing and dispatch through injected ports.
+- Storage: evidence and state persistence; it does not decide what to draw or whether an observation is semantically correct.
+
+## Platform architecture
+
+Domain, Application and platform-neutral contracts are shared. Platform-specific capabilities are implemented by separate adapters.
+
+- Windows Desktop capabilities may include process launch, window discovery/focus, screen capture, mouse and keyboard input. Each capability still requires implementation-specific verification and explicit authorization.
+- Android is a separate target with different operating-system permissions, lifecycle, screen geometry and input semantics. Desktop capabilities must not be assumed to exist on Android.
+- The inspected feature branch contains a desktop adapter directory but no Android adapter directory. This is a repository inventory finding; Android capability must remain unclaimed until an adapter, capability profile and real-device verification exist.
+- Capability contracts express what a platform can do and the result/uncertainty states. They must not expose OS/vendor classes to Domain or Application.
+- Unsupported operations fail explicitly. A platform adapter must not silently emulate a capability with unsafe or semantically different behavior.
+- Input ownership is serialized: one interaction transaction at a time. Focus, target identity, coordinate frame and observation freshness are checked before dispatch.
+- Held keys/buttons must be released on cancellation/failure where supported. If release cannot be confirmed, return an uncertain state and block further input until reconciliation.
+
+## Terminal lifecycle
+
+A process being alive, a terminal window being visible/focused, a terminal session being usable and a chart being ready are separate states.
+
+- The MetaTrader launcher resolves validated terminal-specific launch configuration and requests process launch through a platform capability.
+- The desktop adapter owns OS process/window primitives and desktop focus/capture/input.
+- The terminal-session adapter observes and normalizes terminal-specific session state.
+- Terminal health collection reports evidence; it does not create a competing session state machine.
+- Application orchestrates launch, bounded wait, readiness evaluation, loss detection, cancellation and recovery.
+- Chart readiness is decided only from fresh, valid observations and the capabilities required by the requested workflow.
+
+## Drawing interaction lifecycle
+
+1. Application receives a drawing intent and obtains a domain-validated, side-effect-free plan.
+2. Application checks authorization, current chart identity, state version and calibration freshness.
+3. Interaction selects a verified tool capability and represents the required ordered UI actions.
+4. The platform adapter dispatches only authorized low-level input within deadlines and resource bounds.
+5. Vision independently observes the resulting chart state.
+6. Application reconciles expected and observed state and classifies accepted, failed or unknown.
+7. Storage records the operation and linked evidence under privacy/retention policy.
+
+An input API returning successfully is not proof that a drawing succeeded. Unknown outcomes block automatic retries. Reconciliation and fresh observation are mandatory before any recovery action.
 
 ## Non-negotiable boundaries
+
 1. Domain imports no GUI, OS, MT5 or storage implementation.
 2. Vision reports observations, never fabricated certainty.
 3. Coordinate transforms become stale when source layout/scale changes.
 4. Drawing plans are inspectable and side-effect-free before execution.
 5. Unknown/user-owned objects are protected from destructive changes.
-6. Every executed drawing operation requires post-action verification.
+6. Every executed drawing operation requires independent post-action verification.
 7. Uncertain state blocks unsafe interaction.
 8. No chart module exposes order execution.
+9. Application depends on ports/contracts, not concrete platform adapters.
+10. Platform capability claims require evidence from the actual supported platform and target MetaTrader client.
+
+## Reliability and security
+
+- Deadlines and elapsed-time decisions use a monotonic clock. Wall-clock timestamps are retained only as provenance.
+- Retries are bounded and limited to transient, demonstrably idempotent operations. Reconcile before retry; never blindly repeat a potentially partial mouse/keyboard action.
+- Cancellation propagates through Application and adapters. Input adapters release held state where possible and report uncertainty when they cannot confirm release.
+- Process launch uses a validated executable path and argument vector; arbitrary shell execution is prohibited.
+- Image sizes, operation counts, queues and execution time are bounded.
+- Screenshots and evidence are sensitive by default. Access, redaction, retention and deletion are explicit; credentials and account identifiers must not enter logs or published artifacts.
+- Trading actions remain outside the system's capability surface. Only allowlisted non-trading chart operations are permitted.
 
 ## Quality
-Complete typing, Mypy strict, Ruff, explicit errors, deterministic tests, finite numeric values, explicit units and timezone-aware timestamps are required.
+
+Complete typing, Mypy strict, Ruff, explicit errors, deterministic tests, finite numeric values, explicit units and timezone-aware timestamps are required. Unit tests must not require a live MT5 terminal or desktop session. Contract and integration tests must prove adapter behavior; mocks alone do not prove real platform integration.
 
 ## Python compatibility
+
 Python 3.13–3.15 are target series. A later stable release is supported only after runtime dependencies, tooling and the full test suite pass. Python 3.12 is outside policy.
