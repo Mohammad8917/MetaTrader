@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.2.6
+- Document version: 0.2.7
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -270,6 +270,38 @@ Boundary clarifications:
 - `decision_engine.py` is Intelligence coordination. It must not duplicate Domain calculations or cross-timeframe reconciliation, and it must not convert analysis into an order or automated trading instruction.
 - All analytical outputs must preserve instrument identity, timeframe, source observation/frame references where applicable, calculation parameters, timestamps, confidence/uncertainty and partial/unavailable states. Price values must preserve exact tick-size semantics; no floating-point approximation may silently alter tradable price levels.
 - These files are currently empty or contain only brief docstrings; the register records intended exclusive ownership, not implemented algorithms or verified analytical accuracy.
+
+
+## Instrument, market-data and market-state ownership
+
+These modules define normalized domain facts and their invariants. They do not authorize a data source. Any external metadata must be explicitly user-supplied, configured or separately approved; no hidden MetaTrader API, MQL5 bridge, terminal memory/IPC or broker-control channel is permitted.
+
+| File | Exclusive responsibility | Must not own |
+|---|---|---|
+| domain/instruments/symbol_specification.py | Canonical instrument identity and intrinsic specification semantics, including price digits, tick size/value, contract units and explicit precision | Broker-specific limits, metadata acquisition or order execution |
+| domain/instruments/instrument_catalog.py | Validated catalogue, canonical lookup and selection metadata for known instruments | Reading terminal UI, broker connections or deciding trading eligibility |
+| domain/instruments/broker_constraints.py | Represent and validate source-labelled broker-specific instrument constraints such as minimum/maximum/step volume, stop/freeze distances and broker session restrictions | Broker connectivity, order submission, generic instrument invariants or metadata acquisition |
+| domain/instruments/trading_session.py | Instrument-specific session schedule definitions and exceptions supplied as validated calendar data | Clock access, calendar acquisition, generic temporal primitives or freshness classification |
+| contracts/instruments.py | Platform-neutral boundary schemas for instrument specifications, broker constraints, source/provenance and explicit unknown/unavailable states | Domain invariants, broker SDK types, acquisition or storage schemas |
+| ports/broker_metadata_port.py | Read-only Application capability contract for approved instrument/broker metadata with provenance, freshness and unavailable states | Broker login/session management, account context, orders, hidden MT5 APIs/IPC or Domain policy |
+| domain/market_data/quote.py | One timestamped bid/ask quote observation with instrument, units and source provenance | Tick-stream aggregation, spread policy, acquisition or analysis |
+| domain/market_data/tick.py | One ordered market tick observation with explicit event time, sequence/provenance and available price/volume fields | Quote aggregation, series storage or broker connectivity |
+| domain/market_data/spread.py | Pure spread semantics and derivation from compatible bid/ask values with explicit price/tick units | Quote acquisition, instrument specification ownership or risk policy |
+| domain/market_data/volume.py | Market-volume value semantics and explicit distinction between tick volume and real/traded volume where supplied | Volume acquisition, liquidity interpretation or assuming unavailable volume is zero |
+| domain/market_data/price_series.py | Ordered, instrument/timeframe-consistent series of validated price observations with continuity/provenance references | Data acquisition, analytical indicators or persistence |
+| domain/market_data/data_integrity.py | Cross-record integrity checks such as ordering, duplicate sequence/timestamps, impossible transitions and structural gaps | Freshness thresholds, market-session calendars or completeness scoring |
+| domain/market_data/quality.py | Completeness and value-validity assessment for a supplied market-data batch, preserving missing/invalid evidence | Freshness/age classification (owned by data_freshness.py), acquisition or repairing/synthesizing missing values |
+| domain/market_state/market_regime.py | Canonical regime vocabulary and invariants for a classified market regime | Computing source indicators, data acquisition or trading decisions |
+| domain/market_state/market_snapshot.py | Consistent point-in-time aggregate of validated instrument, price, timeframe and analysis-state facts with shared provenance | Acquiring data, recomputing analytical findings or persistence |
+
+Boundary clarifications:
+- `symbol_specification.py` owns instrument-intrinsic precision and tick semantics; `broker_constraints.py` owns broker/source-specific restrictions. A broker constraint must never overwrite canonical instrument facts.
+- `instrument_constraints.py` remains unassigned pending a consumer/algorithm audit. Do not implement it as a duplicate of `symbol_specification.py` or `broker_constraints.py`; add a separate responsibility only if a distinct rule set and independent consumer are proven.
+- `trading_session.py` describes instrument-specific session schedules; `domain/market_data/market_session.py` evaluates membership in supplied session/calendar intervals; neither owns a wall clock or external calendar acquisition.
+- `quote.py`, `tick.py`, `spread.py` and `volume.py` are distinct value semantics, not separate acquisition pipelines. `price_series.py` composes validated ordered records; it does not duplicate their invariants.
+- `data_integrity.py` checks structural consistency across records; `quality.py` assesses completeness/value validity; `data_freshness.py` alone classifies age against explicit thresholds.
+- `market_regime.py` defines the regime model/vocabulary; `market_snapshot.py` assembles a coherent point-in-time state. Neither performs acquisition or owns indicator formulas.
+- The broker metadata Port does not authorize an adapter. Broker/account connection and terminal-hidden data paths remain outside the project's visual-only/manual-only boundary unless a distinct source is explicitly approved; no such approval is implied here.
 
 ## Header policy
 
