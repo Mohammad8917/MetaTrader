@@ -1,1 +1,29 @@
-"""Chart-object ownership and modification policy. Project: MetaTrader; version: 0.1.0; Python: 3.13–3.15 plus later verified stable releases; author: mohamad hasanzadeh; repository: https://github.com/Mohammad8917/MetaTrader. Sole responsibility: provenance categories and permission decisions for chart objects. Forbidden: object discovery, deletion/editing, secret storage and assuming visible objects belong to this application. Domain identity/policy only. Acceptance: unknown and user-owned objects are protected by default."""
+"""Pure provenance and protection policy for chart-object ownership.
+
+Single responsibility:
+    Classify chart-object ownership from trusted provenance facts and decide
+    the default protection policy associated with that classification.
+
+Owns:
+    - Ownership categories such as application-owned, user-owned, and unknown.
+    - Rules for trusted creation provenance and ownership evidence.
+    - Default protection decisions and explicit reasons.
+
+Does not own:
+    - Discovering objects, reading screenshots, or inferring ownership from
+      appearance, names, colors, or visual similarity alone.
+    - Creating, editing, deleting, matching, or persisting chart objects.
+    - Storing credentials or mutable registry state.
+
+Inputs/outputs:
+    Inputs are normalized identity/provenance facts. Output is an ownership
+    classification and protection decision. Missing or conflicting
+    provenance yields unknown and protected.
+
+Dependencies:
+    Chart-object identity/value objects and pure policy types only.
+
+Acceptance criteria:
+    Unknown and user-owned objects are protected by default; visual similarity
+    never proves ownership; decisions are deterministic and side-effect free.
+"""
