@@ -1,19 +1,21 @@
-"""Platform-neutral contract boundary for visual desktop observation.
+"""Application-facing operations for visual desktop observation.
 
 Single responsibility:
-    Define the application-facing capability boundary for observing a
-    desktop session, its target window, and visual frames. Platform-specific
-    window and capture mechanics belong to desktop adapters.
+    Declare callable capabilities for discovering/identifying a desktop
+    target, observing focus/geometry, and requesting a visual frame. Platform
+    mechanics belong to desktop adapters.
 
 Owns:
-    - The abstract outcomes and data contracts needed to identify a target
-      window/session and request a visual frame.
-    - Explicit capability reporting for discovery, focus state, geometry,
-      and capture where supported.
-    - Freshness, frame identity, dimensions, and capture-status metadata
-      required by callers to validate an observation.
+    - Port Protocols and operation request/result boundaries for target
+      discovery, focus/geometry observation and bounded frame capture.
+    - Capability availability and explicit unsupported/not-found/
+      inaccessible/partial/failed outcomes.
+    - Deadline and cancellation requirements for each requested operation.
 
 Does not own:
+    - Shared frame identity, dimensions, pixel format, color space, capture
+      timestamps, crop/orientation or coordinate-frame data schemas; those
+      belong to contracts/visual_frame.py.
     - Windows/Linux/Android APIs, native handles, screenshot libraries,
       window enumeration implementations, or process launching.
     - Mouse/keyboard input dispatch; that belongs to input_port.py.
@@ -21,15 +23,15 @@ Does not own:
     - MetaTrader APIs, MQL5 bridges, broker connections, or trading actions.
 
 Contract boundary:
-    Inputs must identify the intended session/window and carry bounded
-    deadlines and cancellation where applicable. Outputs must distinguish
-    unsupported capability, not found, inaccessible, stale, partial, and
-    successful capture states; missing data must not be fabricated.
+    Requests identify the intended session/window and carry bounded
+    deadlines and cancellation where applicable. Results reference the
+    shared visual-frame contract and distinguish unsupported capability,
+    not found, inaccessible, stale, partial and successful outcomes.
+    Missing metadata or evidence must not be fabricated.
 
 Dependencies:
-    This module defines inward-facing abstractions and may depend only on
-    shared contracts and domain-neutral value types. It must not import
-    concrete platform or GUI packages.
+    May depend on contracts/visual_frame.py and neutral domain identifiers.
+    Must not import concrete platform, GUI, Vision or MetaTrader packages.
 
 Security and reliability:
     Expose least-privilege observation capabilities. Do not return or log
@@ -37,7 +39,8 @@ Security and reliability:
     operations must be bounded and cancellable.
 
 Acceptance criteria:
-    Application code can request and validate visual observation without
-    knowing the operating system; unsupported capabilities are explicit;
-    no input or trading side effect is possible through this port.
+    Application code can request observation without knowing the operating
+    system; frame metadata uses one shared platform-neutral schema;
+    unsupported capabilities are explicit; no input or trading side effect
+    is possible through this port.
 """
