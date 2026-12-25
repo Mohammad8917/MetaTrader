@@ -1,7 +1,7 @@
 # Chart Architecture
 
 - Project: MetaTrader
-- Document version: 0.2.0
+- Document version: 0.2.1
 - Python target: 3.13, 3.14 and 3.15; later stable releases only after compatibility verification.
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
