@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.2.4
+- Document version: 0.2.5
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -35,7 +35,7 @@ These are architectural ownership decisions for existing paths, not claims that 
 
 | File | Exclusive responsibility | Must not own |
 |---|---|---|
-| adapters/desktop/screen_capture.py | Acquire a bounded raw screen image and attach capture metadata (time, dimensions, pixel format and coordinate frame) | OCR, chart interpretation, calibration, persistent storage |
+| adapters/desktop/screen_capture.py | Implement the Windows Desktop visual-frame acquisition capability and attach validated capture metadata | Shared capture policy, OCR, chart interpretation, calibration or persistent storage |
 | adapters/desktop/window_observer.py | Discover desktop windows and observe window identity, focus state and geometry | MT5 chart semantics, terminal readiness policy, drawing decisions |
 | adapters/desktop/mouse_controller.py | Execute authorized low-level mouse input and report execution/uncertainty | Coordinate meaning, drawing geometry, tool selection, ownership or verification |
 | adapters/desktop/keyboard_controller.py | Execute allowlisted low-level key input with bounded duration and safe key release | Tool selection policy, trading commands, focus policy or market analysis |
@@ -43,7 +43,8 @@ These are architectural ownership decisions for existing paths, not claims that 
 | adapters/metatrader/terminal_session.py | Observe and normalize MetaTrader-specific session state through ports | OS window focus, input execution, final workflow readiness decisions |
 | adapters/metatrader/terminal_health.py | Collect terminal health signals and report evidence with freshness/provenance | Owning a second session state machine or deciding chart readiness |
 | application/terminal_lifecycle.py | Orchestrate launch, wait, readiness evaluation, loss detection, reconnect and bounded recovery | Direct process/window/input APIs or vendor-specific implementation |
-| ports/desktop_port.py | Declare application-facing contracts for desktop observation capabilities actually required | Platform implementation or MT5-specific policy |
+| ports/desktop_port.py | Declare desktop-specific target discovery, window identity, focus and geometry observation capabilities | Shared frame capture contract, platform implementation or MT5-specific policy |
+| ports/visual_observation_port.py | Declare the shared platform-neutral request/result boundary for bounded visual-frame acquisition across supported platforms | Window enumeration/focus mechanics, pixel-processing algorithms, OS/vendor types or terminal-specific policy |
 | ports/terminal_port.py | Declare terminal observation and supported non-trading UI capability contracts | Concrete terminal implementation or trading/order APIs |
 | ports/input_port.py | Declare explicit, bounded mouse/keyboard interaction contracts | OS implementation or semantic chart geometry |
 | contracts/interaction.py | Define bounded platform-neutral mouse/keyboard commands and dispatch receipts, including partial/unknown/release states | OS calls, chart-object schemas, drawing-plan semantics, image observations or semantic verification |
@@ -74,16 +75,30 @@ The consumer-boundary audit identified two missing, shared contracts. These are 
 
 | Required file | Exclusive responsibility | Owner/consumers | Dependency effect | Acceptance criteria |
 |---|---|---|---|---|
-| `contracts/visual_frame.py` | Platform-neutral frame identity and capture metadata: frame ID, timezone-aware capture instant, monotonic capture reference/timebase, dimensions, pixel format, color space, orientation/rotation, image origin, crop and explicit mapping metadata between image-local and captured-screen coordinates; opaque display/session references only | Contract owner for frame metadata; consumed by `ports/desktop_port.py`, `adapters/desktop/screen_capture.py`, Vision adapters and `application/market_observation.py` | Desktop Port depends on this contract for request/result data; Application and Vision consume the same frame identity/coordinate metadata. No OS, GUI, Pillow, OpenCV, NumPy or MetaTrader types may leak inward. Pixel-buffer transport/lifetime remains an explicit design gate and must not be guessed in this metadata contract. | Every observation is bound to one immutable frame identity; coordinate spaces and units cannot be confused; capture time and monotonic freshness reference are distinct; crop/rotation/origin are explicit; missing metadata is explicit rather than defaulted; contract tests cover invalid dimensions, timestamps and coordinate metadata. |
+| `contracts/visual_frame.py` | Platform-neutral frame identity and capture metadata: frame ID, timezone-aware capture instant, monotonic capture reference/timebase, dimensions, pixel format, color space, orientation/rotation, image origin, crop and explicit mapping metadata between image-local and captured-screen coordinates; opaque display/session references only | Contract owner for frame metadata; consumed by `ports/visual_observation_port.py`, platform capture adapters, Vision adapters and `application/market_observation.py` | The shared Visual Observation Port and platform capture adapters use this contract for request/result data; Application and Vision consume the same frame identity/coordinate metadata. No OS, GUI, Pillow, OpenCV, NumPy or MetaTrader types may leak inward. Pixel-buffer transport/lifetime remains an explicit design gate and must not be guessed in this metadata contract. | Every observation is bound to one immutable frame identity; coordinate spaces and units cannot be confused; capture time and monotonic freshness reference are distinct; crop/rotation/origin are explicit; missing metadata is explicit rather than defaulted; contract tests cover invalid dimensions, timestamps and coordinate metadata. |
 | `contracts/vision_observations.py` | Typed, platform-neutral Vision result schemas sharing frame provenance, pixel-coordinate primitives, confidence/uncertainty and explicit partial/unknown states; includes distinct typed records for chart/region/layout/viewport, text and axis-label, candle, drawing-object, toolbar and image-quality observations | Contract owner for Vision outputs; produced by `adapters/vision/*`, accepted/orchestrated by `application/market_observation.py`, then explicitly mapped/validated before Domain use | Depends on `contracts/visual_frame.py`; no dependency from Domain back to Contracts or concrete Vision libraries. No detector-specific files are added initially. | Each result type preserves its actual evidence and frame reference; text remains raw unless separately parsed; candle candidates never imply OHLC truth; drawing candidates never imply identity/ownership; confidence meaning and uncertainty are explicit; partial, clipped, unreadable, unsupported and failed outcomes remain distinguishable; no generic untyped payload substitutes for typed variants. |
 
 Addition control:
 - These two files are the minimum justified set. Do not create one contract file per detector unless a later audit proves a genuinely independent external contract and consumer.
 - Do not put pixel-buffer implementation, OCR engine objects, NumPy arrays, OpenCV objects, native handles or platform-specific display objects in either contract.
-- Do not make `contracts/visual_frame.py` own capture operations; `ports/desktop_port.py` owns callable capability boundaries and `adapters/desktop/screen_capture.py` owns capture mechanics.
+- Do not make `contracts/visual_frame.py` own capture operations; `ports/visual_observation_port.py` owns the shared callable capture boundary and platform-specific capture adapters own capture mechanics. `ports/desktop_port.py` remains limited to desktop window/target observation.
 - Do not make `contracts/vision_observations.py` own extraction algorithms, chart readiness, market interpretation, matching or calibration mathematics.
 - Before implementation, settle the opaque frame-payload transport/lifetime contract and verify it can serve both Windows and Android without forcing desktop-only assumptions.
 - No implementation, runtime capability, test pass or platform support is claimed by approving these architectural additions.
+
+## Approved shared visual-observation port addition
+
+The platform audit confirmed that `ports/desktop_port.py` cannot be the shared capture port: its target discovery, focus and window geometry operations are desktop-specific, while Android has different lifecycle and capture permissions. A single platform-neutral capture boundary is therefore approved; do not create separate duplicate capture Protocols for Windows and Android.
+
+| Required file | Exclusive responsibility | Consumers/implementations | Acceptance criteria |
+|---|---|---|---|
+| `ports/visual_observation_port.py` | Callable Protocol for requesting a bounded visual frame for an explicitly identified target/session, with deadline, cancellation and explicit supported/unsupported/inaccessible/partial/stale/failed outcomes. It references `contracts/visual_frame.py` and does not define frame metadata itself. | `application/market_observation.py`; implemented by platform-specific capture adapters, including a future Android adapter only after capability and device verification. Windows Desktop may use `adapters/desktop/screen_capture.py`. | Same Application use case can request a frame without importing OS APIs; unsupported capabilities fail explicitly; frame identity and provenance are preserved; operations are bounded/cancellable; payload transport and lifetime are not guessed by this Protocol and remain a separate design gate. |
+
+Boundary changes:
+- `ports/desktop_port.py` is narrowed to desktop target/window discovery, focus and geometry observation. It is not the cross-platform frame-capture Protocol.
+- `ports/visual_observation_port.py` is the only shared capture callable boundary. Do not create `android_visual_port.py`, `windows_capture_port.py` or one capture Protocol per detector.
+- `adapters/desktop/screen_capture.py` implements the Windows-specific capture mechanics behind the shared port; no Android implementation is implied.
+- `contracts/visual_frame.py` remains platform-neutral metadata only. An opaque payload lease/reference, buffer ownership, mutability, lifetime, copying and memory limits must be designed and benchmarked before implementation.
 
 ## Vision contract boundary and unresolved items
 
@@ -92,7 +107,7 @@ Addition control:
 - `chart_text_reader.py`, `price_axis_reader.py` and `time_axis_reader.py` produce OCR/axis candidates with pixel positions, confidence and frame provenance. `contracts/analysis.py` is for analysis findings, not raw visual observations.
 - The current source files are architectural docstrings only; no executable detector-to-contract-to-workflow call chain or typed consumer implementation was found in the audited files. The approved additions above close the documented schema ownership gap but do not claim a working pipeline.
 - `market_observation.py` coordinates and accepts observation envelopes; it must not become the owner of detector-specific schemas.
-- `ports/desktop_port.py` owns callable observation capabilities only; shared frame metadata belongs to `contracts/visual_frame.py`. Capture mechanics remain in the desktop adapter.
+- `ports/visual_observation_port.py` owns the shared callable frame-acquisition boundary; `contracts/visual_frame.py` owns frame metadata; platform adapters own capture mechanics. `ports/desktop_port.py` owns desktop-only window/target observation.
 - `contracts/chart_state.py` is a data-schema boundary only. The Domain chart-state model owns canonical invariants; `chart_state_workflow.py` owns comparison/readiness orchestration; no Protocol or callable operation belongs in the contract module.
 
 ## Domain chart verification and registry ownership
