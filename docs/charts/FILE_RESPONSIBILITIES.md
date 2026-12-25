@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.3.0
+- Document version: 0.3.1
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -431,6 +431,34 @@ Boundary clarifications:
 - Empty initializers are not evidence of missing business functionality. Their package-boundary responsibility is satisfied by remaining minimal and side-effect-free; do not add convenience exports without a demonstrated stable public API.
 - Initializer imports must be tested for side effects and dependency direction once executable modules exist.
 - The package initializer does not inherit the responsibilities of every module in its directory; it only defines the namespace/public import boundary.
+
+
+## Unresolved responsibility and consolidation queue
+
+The following existing files remain intentionally unassigned. They are not included in the assigned-file count. No source file may be implemented, deleted, or merged until its source boundary, consumers, references and acceptance evidence are established.
+
+| Existing file | Current evidence | Required decision gate |
+|---|---|---|
+| adapters/broker/account_context_reader.py | Empty module; account-context acquisition is not an approved visual-only capability | Keep out of scope unless the user explicitly changes the manual-only/visual-only boundary and approves a lawful read-only source |
+| adapters/broker/broker_connection.py | Empty module; no broker connection capability is approved | Do not implement broker login/session connectivity or any order-capable SDK |
+| adapters/broker/connection_monitor.py | Empty module; no approved broker connection to monitor | Reconsider only if a distinct, approved read-only metadata source exists; must not duplicate terminal lifecycle/health |
+| adapters/broker/broker_profile_reader.py | Docstring only; source and meaning of “broker profile” are unspecified | Determine whether this is user-supplied configuration, visible terminal UI evidence, or an external source; do not infer a broker API |
+| adapters/broker/instrument_specification_reader.py | Empty module; overlaps the broker metadata Port and MetaTrader symbol metadata candidate | Prove a distinct approved source and consumer; otherwise consolidate with the canonical metadata adapter |
+| adapters/broker/market_session_reader.py | Empty module; overlaps trading-hours reader and Domain market-session semantics | Establish one approved calendar source and one acquisition owner; Domain remains the semantic owner |
+| adapters/broker/symbol_rules_reader.py | Docstring only; broker-specific rules source is not approved | Implement only as a translator for explicitly supplied/approved metadata; no SDK, hidden MT5 API or terminal IPC |
+| adapters/broker/trading_hours_reader.py | Empty module; overlaps market-session reader | Prove a distinct data contract/source; otherwise consolidate with market_session_reader |
+| adapters/metatrader/market_watch_reader.py | Empty module; possible visible Market Watch panel observation, but no dedicated panel-region/result contract is proven | Determine whether visible panel observations add independent value beyond generic Vision/OCR; never use hidden terminal data |
+| adapters/metatrader/symbol_metadata_reader.py | Docstring only; read-only symbol/terminal specification observation is underspecified | Restrict to explicitly visible UI evidence or approved user configuration; prove a distinct consumer from generic Vision and broker metadata |
+| adapters/metatrader/window_focus.py | Empty module; duplicates desktop/window_observer.py ownership | Reference/import audit before removal or repurposing; desktop/window_observer remains the canonical owner |
+| domain/charts/lifecycle/duplicate_detection.py | Pure duplicate grouping is described, but no independent consumer is established | Retain only if algorithm and consumer are demonstrably distinct from matching.py; otherwise merge logic into matching.py |
+| domain/instruments/instrument_constraints.py | Empty module; overlaps symbol_specification.py and broker_constraints.py | Identify a separate instrument-intrinsic rule family and independent consumer; otherwise do not implement a third constraints owner |
+| safety/manual_execution_boundary.py | Empty module; overlaps manual_trading_policy.py and interaction_policy.py | Determine whether it is a distinct static architecture/port enforcement boundary; do not duplicate the manual-only policy or technical command allowlist |
+
+Audit findings:
+- The inspected broker adapter files are empty or docstring-only. No approved broker connection, account-context, external feed or hidden terminal-data capability is established.
+- The visual-only rule requires visible UI evidence for MetaTrader observations. A module under adapters/metatrader does not gain permission to use MetaTrader Python APIs, MQL5/EA bridges, terminal memory or undocumented IPC.
+- `interaction_policy.py` already owns technical allowlisting/bounds for non-trading visual commands; `manual_trading_policy.py` states the manual-only invariant; Application owns user authorization. A separate manual-execution file needs a distinct enforceable consumer to justify itself.
+- These 14 files are the remaining unresolved responsibility queue at this audit stage. The three approved additions (`visual_observation_port.py`, `visual_frame.py`, `vision_observations.py`) are future files and are not part of the current source inventory.
 
 ## Header policy
 
