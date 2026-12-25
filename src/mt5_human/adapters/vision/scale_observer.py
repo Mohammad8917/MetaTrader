@@ -1,1 +1,11 @@
-"""Vision adapter for visible price/time scale observations. Project: MetaTrader; version: 0.1.0; Python: 3.13–3.15 plus later verified stable releases; author: mohamad hasanzadeh; repository: https://github.com/Mohammad8917/MetaTrader. Sole responsibility: extract candidate labels, tick positions and confidence from images. Forbidden: scale mathematics, market-data truth, coordinate transforms and terminal interaction. Depends on vision primitives and observation contracts. Acceptance: unreadable/conflicting labels yield low-confidence or unavailable results."""
+"""Consolidation candidate; no independent runtime responsibility.
+
+The former scale-extraction description overlaps chart_scale_reader,
+price_axis_reader and time_axis_reader. Do not add a second scale/OCR
+pipeline here. Before removal or repurposing, inspect imports, tests and
+external references. The canonical ownership is:
+- price_axis_reader: visual price-axis labels and pixel positions.
+- time_axis_reader: visual time-axis labels and pixel positions.
+- chart_scale_reader: composition of both axis observations.
+- Domain geometry: scale semantics and coordinate transformations.
+"""
