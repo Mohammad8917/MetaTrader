@@ -1,1 +1,28 @@
-"""Logical chart layout and region model. Project: MetaTrader; version: 0.1.0; Python: 3.13–3.15 plus later verified stable releases; author: mohamad hasanzadeh; repository: https://github.com/Mohammad8917/MetaTrader. Sole responsibility: represent price region, axes, toolbar, overlays and auxiliary regions. Forbidden: image recognition, pixel calibration, clicks, market data parsing and drawing execution. Domain geometry only. Acceptance: layout invariants and invalid dimensions are tested."""
+"""Logical model of chart regions and their spatial relationships.
+
+Single responsibility:
+    Represent the logical layout of a chart surface, including its price
+    region, axes, toolbar, overlays, and auxiliary regions when observed.
+
+Owns:
+    - Region identities, roles, boundaries, and parent/adjacency relations.
+    - Layout consistency rules and dimension validation.
+    - A normalized layout representation independent of screenshot pixels.
+
+Does not own:
+    - Image recognition or detection of region boundaries; Vision owns that.
+    - Pixel-to-chart calibration, clicking, toolbar navigation, or layout
+      mutation.
+    - Parsing market data or executing drawing tools.
+
+Inputs/outputs:
+    Normalized region descriptors and dimensions in; immutable validated
+    layout model or explicit validation failure out.
+
+Dependencies:
+    Chart identity and coordinate/geometry value objects only.
+
+Acceptance criteria:
+    Invalid dimensions and overlapping/inconsistent region definitions are
+    rejected according to explicit rules; no image or UI operation occurs.
+"""
