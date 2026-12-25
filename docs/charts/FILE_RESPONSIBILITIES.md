@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.2.9
+- Document version: 0.3.0
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -392,6 +392,45 @@ Boundary clarifications:
 - `duplicate_detection.py` remains a consolidation candidate: retain it only if its duplicate-grouping algorithm and independent consumer are proven distinct from `matching.py`.
 - `observation_repository.py` stores structured observation records and references; `screenshot_repository.py` stores the raw screenshot/frame artifacts. Do not duplicate image bytes in the observation repository.
 - Drawing geometry files are justified by distinct mathematical constructions, not by the number of toolbar buttons. Shared validation/primitive logic belongs in canonical shared modules and must not be copied into every family.
+
+
+## Package initializer ownership
+
+Every `__init__.py` is a package-boundary declaration, not a service or composition root. Initializers must remain side-effect-free, must not start I/O/background work, and must not import concrete outward adapters. Public re-exports are allowed only for deliberately stable APIs and must not create dependency cycles or eager optional-dependency loading.
+
+| File | Exclusive responsibility | Must not own |
+|---|---|---|
+| __init__.py | Root package identity and minimal stable package metadata | Runtime startup, adapter wiring, I/O or broad re-exports |
+| adapters/__init__.py | Adapter namespace boundary | Concrete adapter initialization or platform access |
+| adapters/broker/__init__.py | Namespace for any separately approved broker-metadata adapters | Broker connection/login, account access or hidden terminal data channels |
+| adapters/desktop/__init__.py | Desktop adapter namespace boundary | Window enumeration, capture or input at import time |
+| adapters/metatrader/__init__.py | MetaTrader-specific visual-adapter namespace | MT5 SDK/API, MQL5 bridge, terminal IPC or trading initialization |
+| adapters/vision/__init__.py | Vision adapter namespace and side-effect-free import boundary | Capture, OCR/model startup, window access or input dispatch |
+| application/__init__.py | Application workflow namespace and stable entry points only | Workflow execution, adapter wiring, I/O or domain rules |
+| contracts/__init__.py | Platform-neutral boundary-contract namespace | Runtime validation service, adapter imports or duplicated schemas |
+| domain/__init__.py | Pure Domain namespace boundary | Application orchestration, I/O or concrete dependencies |
+| domain/analysis/__init__.py | Market-analysis Domain namespace | Analysis execution orchestration or duplicated formulas |
+| domain/charts/__init__.py | Chart Domain namespace | Vision, UI, MT5 or persistence behavior |
+| domain/charts/drawing/__init__.py | Drawing specification/geometry package boundary | Tool execution, toolbar discovery or market interpretation |
+| domain/charts/geometry/__init__.py | Pure geometry, calibration and transform package boundary | Pixel acquisition, UI actions or adapter imports |
+| domain/charts/lifecycle/__init__.py | Pure chart-object lifecycle policy package boundary | Workflow sequencing, input, persistence or recovery execution |
+| domain/charts/model/__init__.py | Stable immutable chart-model exports only | Duplicate model invariants, mutable global registries or workflows |
+| domain/charts/registry/__init__.py | Domain object-registry namespace | Global mutable registry or durable persistence |
+| domain/charts/verification/__init__.py | Pure chart-verification policy namespace | Screenshot acquisition, workflow orchestration or UI dispatch |
+| domain/instruments/__init__.py | Instrument model and constraint namespace | Broker acquisition or order execution |
+| domain/market_data/__init__.py | Normalized market-data value/policy namespace | Market-data acquisition or storage initialization |
+| domain/market_state/__init__.py | Market-state model namespace | Data acquisition, analysis orchestration or trading decisions |
+| intelligence/__init__.py | Analysis-intelligence coordination namespace | Model loading, network access, autonomous order execution or global startup |
+| interaction/__init__.py | Platform-neutral visual interaction policy/orchestration namespace | Input ownership acquisition, desktop access or key/pointer actions |
+| observability/__init__.py | Audit/event/failure/metrics namespace | Global logging handlers, exporters, file/network I/O or sensitive data collection |
+| ports/__init__.py | Application-facing capability Protocol namespace | Concrete adapter implementations or runtime connections |
+| safety/__init__.py | Pure safety and manual-only policy namespace | UI dispatch, broker access or order execution |
+| storage/__init__.py | Persistence adapter/repository namespace | Opening databases/files or initializing connections at import |
+
+Boundary clarifications:
+- Empty initializers are not evidence of missing business functionality. Their package-boundary responsibility is satisfied by remaining minimal and side-effect-free; do not add convenience exports without a demonstrated stable public API.
+- Initializer imports must be tested for side effects and dependency direction once executable modules exist.
+- The package initializer does not inherit the responsibilities of every module in its directory; it only defines the namespace/public import boundary.
 
 ## Header policy
 
