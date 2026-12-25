@@ -19,6 +19,9 @@ Does not own:
     - Re-reading or independently re-validating the raw image.
     - Geometry calculations, object matching/reconciliation, drawing
       execution, or market analysis.
+    - Operation-specific before/after invariant verification; the Domain
+      visual_verifier owns those pure checks and Application drawing_workflow
+      owns their orchestration.
     - Terminal process/window lifecycle, input dispatch, or persistence.
     - Any trading/order action.
 
