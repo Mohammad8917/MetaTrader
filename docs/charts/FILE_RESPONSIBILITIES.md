@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.2.2
+- Document version: 0.2.3
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -27,7 +27,6 @@ This register defines exclusive ownership for the chart foundation files introdu
 | contracts/chart_objects.py | Observed/intended drawing-object boundary data with identity, ownership evidence, confidence and provenance | Generic OCR/candle candidates, pixel detection, matching or lifecycle decisions |
 | contracts/drawing_plan.py | Drawing-plan boundary contract | Geometry implementation |
 | adapters/vision/chart_layout_reader.py | Visual layout observations | Domain layout policy |
-
 | application/chart_state_workflow.py | Compare accepted observation envelopes, classify state changes and evaluate readiness | Capture, Vision extraction, raw-image quality validation or adapter internals |
 
 ## Desktop, terminal and platform boundaries
@@ -61,7 +60,6 @@ These are architectural ownership decisions for existing paths, not claims that 
 | adapters/vision/price_axis_reader.py | Extract visible price labels and pixel positions | Time axis, scale mathematics or transforms |
 | adapters/vision/time_axis_reader.py | Extract visible time labels and pixel positions | Price axis, timezone policy or transforms |
 | adapters/vision/chart_scale_reader.py | Sole composition owner for price- and time-axis observations from the same frame/region | OCR internals, axis extraction algorithms, scale mathematics or coordinate transforms |
-| adapters/vision/scale_observer.py | No independent responsibility; consolidation candidate pending reference audit | A parallel scale/OCR extraction pipeline |
 | adapters/vision/scale_observer.py | No independent responsibility; consolidation candidate pending reference audit | A parallel scale/OCR extraction pipeline |
 | adapters/vision/coordinate_mapper.py | Map image-local pixels to captured screen pixels | Price/time transforms or input dispatch |
 | adapters/vision/candle_detector.py | Detect candle-shaped pixel candidates | OHLC truth, market interpretation or chart-object lifecycle |
