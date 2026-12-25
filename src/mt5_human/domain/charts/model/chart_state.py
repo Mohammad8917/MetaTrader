@@ -1,1 +1,30 @@
-"""Validated observed chart-state model. Project: MetaTrader; version: 0.1.0; Python: 3.13–3.15 plus later verified stable releases; author: mohamad hasanzadeh; repository: https://github.com/Mohammad8917/MetaTrader. Sole responsibility: immutable timestamped state snapshot with freshness, version and readiness metadata. Forbidden: screenshot capture, terminal polling, UI actions, persistence and side-effectful transitions. Depends on chart identity/domain values. Acceptance: stale or incomplete state cannot be represented as ready."""
+"""Immutable, timestamped domain snapshot of an observed chart state.
+
+Single responsibility:
+    Represent a validated chart-state snapshot and its provenance, freshness,
+    version, and readiness facts.
+
+Owns:
+    - Association with chart identity and normalized layout/viewport context.
+    - Observation timestamp, source/frame reference, and version metadata.
+    - Explicit completeness, freshness, and readiness status.
+    - Invariants preventing incomplete or stale data from being represented
+      as fully ready.
+
+Does not own:
+    - Screenshot capture, terminal polling, UI actions, or state mutation.
+    - Detecting layout/viewport from pixels or interpreting market structure.
+    - Persistence, workflow orchestration, or implicit refresh.
+
+Inputs/outputs:
+    Validated chart identity, observation metadata, layout/viewport values,
+    and quality status in; immutable chart-state snapshot or validation
+    failure out.
+
+Dependencies:
+    Chart identity, layout, viewport, and neutral observation value objects.
+
+Acceptance criteria:
+    Stale or incomplete state cannot be represented as ready; timestamps are
+    timezone-aware; source and version provenance are retained.
+"""
