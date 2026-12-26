@@ -1419,7 +1419,7 @@ WB-001 is `IN_PROGRESS`; the source-inventory syntax and row-integrity recount h
 
 ### WB-001 cross-document architecture status and project identity note (2026-12-26)
 
-- `docs/charts/ARCHITECTURE.md` now explicitly describes target ownership and approved future boundaries, not implemented capabilities. The process-start Port, Windows process controller and shared visual-observation Port remain approved future files and must not be represented as present runtime dependencies. Terminal health collection remains unresolved; no runtime health capability or second lifecycle state machine is claimed.
+- `docs/charts/ARCHITECTURE.md` now explicitly describes target ownership and approved future boundaries, not implemented capabilities. The process-start Port, Windows process controller and shared visual-observation Port remain approved future files and must not be represented as present runtime dependencies. At the time of this earlier note, terminal health collection remained unresolved; ADR-0003 subsequently resolved the question by removing the redundant empty module and retaining session observation/readiness ownership in their canonical modules.
 - A project identity naming conflict remains unresolved: the repository README title is `MT5-HUMAN-FOUNDATION`, while the chart architecture/register identify the project as `MetaTrader`. No silent rename was made. The canonical product name, repository name and eventual distribution/package name must be confirmed separately before global renaming or metadata changes.
 
 ### WB-001 final disposition of the 14-file responsibility queue (2026-12-26)
