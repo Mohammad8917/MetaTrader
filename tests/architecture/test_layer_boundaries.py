@@ -201,9 +201,17 @@ class ArchitectureBoundaryTests(unittest.TestCase):
                     )
         self.assertEqual([], violations, "\n".join(violations))
 
-    def test_domain_contracts_ports_and_safety_do_not_import_io_modules(self) -> None:
+    def test_non_adapter_workflow_layers_do_not_import_io_modules(self) -> None:
         violations: list[str] = []
-        restricted_layers = {"domain", "contracts", "ports", "safety"}
+        restricted_layers = {
+            "application",
+            "contracts",
+            "domain",
+            "intelligence",
+            "interaction",
+            "ports",
+            "safety",
+        }
         for source_path, tree in self.parsed:
             source_layer = source_path.relative_to(SOURCE_ROOT).parts[0]
             if source_layer not in restricted_layers:
