@@ -2,8 +2,8 @@
 
 This module accepts explicit instants only. It never consults a system clock,
 timezone setting, market calendar, broker, terminal, filesystem, or network.
-Source-local datetimes remain stored by value objects; normalization is used
-only for comparison and elapsed-time calculations.
+Source-local datetimes and their clock/timezone provenance remain available;
+UTC normalization is used only for comparison and elapsed-time calculations.
 """
 
 from __future__ import annotations
@@ -45,6 +45,10 @@ class InvalidIntervalError(TemporalValidationError):
     """Raised when an interval is empty or reversed."""
 
 
+class InconsistentTimezoneProvenanceError(TemporalValidationError):
+    """Raised when supplied timezone provenance contradicts the datetime."""
+
+
 def _valid_zoneinfo_folds(value: datetime, zone: ZoneInfo) -> tuple[Fold, ...]:
     """Return folds that round-trip to the same valid local wall time."""
     wall_time = value.replace(tzinfo=None)
@@ -74,8 +78,7 @@ def normalize_instant(
     Nonexistent wall times and naive datetimes are rejected. Only standard-
     library ZoneInfo and fixed-offset timezone objects are accepted; custom
     tzinfo implementations are rejected because their DST ambiguity semantics
-    cannot be inferred safely. Retain the original datetime separately when
-    source timezone and offset provenance are required.
+    cannot be inferred safely.
     """
     if not isinstance(value, datetime):
         raise TypeError("value must be a datetime")
@@ -117,6 +120,56 @@ def normalize_instant(
 
 
 @dataclass(frozen=True, slots=True)
+class SourceTimestamp:
+    """One timestamp with its original source clock and timezone provenance."""
+
+    value: datetime
+    source_clock_id: str | None = None
+    source_timezone_id: str | None = None
+    source_timezone_database_version: str | None = None
+    source_utc_offset_seconds: int | None = None
+    ambiguous_fold: Fold | None = None
+    _normalized_utc: datetime = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        normalized = normalize_instant(
+            self.value, ambiguous_fold=self.ambiguous_fold
+        )
+        actual_offset = self.value.utcoffset()
+        if (
+            self.source_utc_offset_seconds is not None
+            and actual_offset is not None
+            and actual_offset.total_seconds() != self.source_utc_offset_seconds
+        ):
+            raise InconsistentTimezoneProvenanceError(
+                "source UTC offset does not match the datetime offset"
+            )
+        if (
+            self.source_timezone_id is not None
+            and isinstance(self.value.tzinfo, ZoneInfo)
+            and self.value.tzinfo.key != self.source_timezone_id
+        ):
+            raise InconsistentTimezoneProvenanceError(
+                "source timezone identity does not match the ZoneInfo key"
+            )
+        for name, item in (
+            ("source_clock_id", self.source_clock_id),
+            ("source_timezone_id", self.source_timezone_id),
+            ("source_timezone_database_version", self.source_timezone_database_version),
+        ):
+            if item is not None and not item.strip():
+                raise InconsistentTimezoneProvenanceError(
+                    f"{name} cannot be blank when supplied"
+                )
+        object.__setattr__(self, "_normalized_utc", normalized)
+
+    @property
+    def normalized_utc(self) -> datetime:
+        """Return the normalized instant while retaining source provenance."""
+        return self._normalized_utc
+
+
+@dataclass(frozen=True, slots=True)
 class TemporalInterval:
     """A timezone-aware, start-inclusive and end-exclusive interval."""
 
@@ -146,6 +199,29 @@ class TemporalInterval:
     def end_utc(self) -> datetime:
         """Return the normalized exclusive end instant."""
         return self._end_utc
+
+
+@dataclass(frozen=True, slots=True)
+class TemporalIntervalProvenance:
+    """A validated half-open interval retaining provenance for both endpoints."""
+
+    start: SourceTimestamp
+    end: SourceTimestamp
+    _interval: TemporalInterval = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        interval = TemporalInterval(
+            self.start.value,
+            self.end.value,
+            start_ambiguous_fold=self.start.ambiguous_fold,
+            end_ambiguous_fold=self.end.ambiguous_fold,
+        )
+        object.__setattr__(self, "_interval", interval)
+
+    @property
+    def interval(self) -> TemporalInterval:
+        """Return the validated semantic interval."""
+        return self._interval
 
 
 def intervals_overlap(left: TemporalInterval, right: TemporalInterval) -> bool:
@@ -179,25 +255,9 @@ def age_at(
 
 @dataclass(frozen=True, slots=True)
 class TemporalProvenance:
-    """Keep event, observation and ingestion instants semantically distinct."""
+    """Keep event, observation and ingestion timestamps and clocks distinct."""
 
-    event_time: datetime | None = None
-    observation_time: datetime | None = None
-    ingestion_time: datetime | None = None
-    event_ambiguous_fold: Fold | None = None
-    observation_ambiguous_fold: Fold | None = None
-    ingestion_ambiguous_fold: Fold | None = None
-
-    def __post_init__(self) -> None:
-        values = (
-            (self.event_time, self.event_ambiguous_fold),
-            (self.observation_time, self.observation_ambiguous_fold),
-            (self.ingestion_time, self.ingestion_ambiguous_fold),
-        )
-        for value, fold in values:
-            if value is not None:
-                normalize_instant(value, ambiguous_fold=fold)
-            elif fold is not None:
-                raise InvalidFoldError(
-                    "fold metadata cannot exist without its corresponding instant"
-                )
+    event_time: SourceTimestamp | None = None
+    observation_time: SourceTimestamp | None = None
+    ingestion_time: SourceTimestamp | None = None
+    reference_interval: TemporalIntervalProvenance | None = None
