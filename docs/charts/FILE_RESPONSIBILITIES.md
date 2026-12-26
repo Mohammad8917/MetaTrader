@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.3.8
+- Document version: 0.3.9
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -347,7 +347,7 @@ These modules support human-supervised analysis and visual chart interaction onl
 
 Boundary clarifications:
 - Contracts own platform-neutral data schemas only; Ports own callable Protocols only. A Port must consume/return canonical Contract or Domain types and must not redeclare request, result, status or error models. Simple signatures may use primitives or existing stable identifiers; do not create a new Contract file solely to mirror every Port.
-- The current source Docstrings in `ports/broker_metadata_port.py` and `ports/market_data_port.py` still describe data-schema ownership inside Ports; they are documentation drift to correct when source-file documentation is next authorized for editing. This register is the canonical target boundary: `contracts/instruments.py` and `contracts/market_data.py` own the data; their Ports own callable Protocols only. The same Protocol/data split applies to `terminal_port.py` and the approved future process Port.
+- Current source Docstrings still contain Protocol/data ownership drift that is not corrected in this documentation-only change: `ports/broker_metadata_port.py` and `ports/market_data_port.py` describe request/response data ownership inside Ports; `ports/terminal_port.py` describes terminal/session data contracts as Port-owned; `ports/desktop_port.py` describes request/result boundaries within the Port; and `ports/repository_port.py` describes typed persistence outcomes as Port-owned. Their source Docstrings must be aligned with this register when source-file documentation edits are authorized. Canonical data owners are `contracts/instruments.py`, `contracts/market_data.py`, future `contracts/terminal.py`, and the appropriate existing Domain/Contract types for desktop and persistence operations. Do not create a generic desktop or repository Contract merely to mirror a Port; add one only if a concrete shared data schema and independent consumer are demonstrated.
 - `contracts/drawing_plan.py` owns request/result data only; the phrase “protocol types” in its current source Docstring must not be interpreted as permission to define a callable Protocol there.
 - `action_guard.py` evaluates whether a specifically requested consequential visual action has the required human authorization and preconditions. `interaction/interaction_policy.py` separately enforces the technical allowlist and bounds of commands. Neither dispatches input.
 - `manual_trading_policy.py` is the canonical manual-only invariant; `interaction/interaction_policy.py` owns technical input allowlisting/bounds; `action_guard.py` owns per-action human authorization/preconditions. The redundant empty `manual_execution_boundary.py` module was removed; architecture/security tests must prove these canonical controls remain effective.
