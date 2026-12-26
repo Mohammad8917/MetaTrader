@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.2
+- Document version: 0.4.3
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -193,7 +193,7 @@ Existing files are not silently reassigned or deleted. Before implementation, ev
 ## Provisional overlap decisions
 
 - `terminal_session.py` is currently docstring-only and is assigned the terminal-specific observation boundary; no runtime observation is implemented. `application/terminal_lifecycle.py` owns readiness/lifecycle coordination. A separate terminal-health module was removed because it had no distinct signal source, contract or consumer and would duplicate these owners.
-- interaction/coordinate_clicks.py and adapters/desktop/mouse_controller.py are distinct only if the former owns freshness/frame validation and port dispatch while the latter owns low-level OS input.
+- `interaction/coordinate_clicks.py` is the coordinate-provenance validation gate; `interaction/mouse_actions.py` compiles pointer intents into Contract commands; `adapters/desktop/mouse_controller.py` performs low-level OS input. `coordinate_clicks.py` must not compile a second click command.
 - interaction/action_sequence.py, visual_controller.py, drawing_interactor.py and application/drawing_workflow.py must not each orchestrate the entire drawing lifecycle. Their ownership is respectively sequence representation, interaction coordination, drawing-step execution and application workflow orchestration.
 - interaction/action_verification.py validates only interaction-dispatch receipts; Domain drawing_verification checks semantic/geometric correctness, and Application drawing_workflow owns the verification lifecycle. Vision only supplies observations.
 - No Android adapter files are added in this phase. First define the required platform capability contract and validate actual target-device/MetaTrader constraints.
@@ -634,4 +634,51 @@ This section assigns one test responsibility to every Python file under `tests/`
 ## Source-root initializer inventory exception
 
 The product-package responsibility count of 197 covers `src/mt5_human/**/*.py`, including `src/mt5_human/__init__.py`. The repository also contains an empty `src/__init__.py` outside that package inventory. It has no demonstrated product runtime consumer and is not the package initializer described by the table above. Retain it temporarily without assigning product behavior; decide whether it is an accidental package marker only after the build/package-discovery configuration is restored and reviewed. At this audit point `pyproject.toml` is empty, so deleting or retaining it as a packaging requirement cannot yet be justified. Do not count it as a product module or claim it provides packaging configuration.
+
+
+
+## Interaction ownership adjudication
+
+The interaction source Docstrings were compared directly. The following ownership is final for the current architecture and supersedes any broader interpretation of the individual source Docstrings.
+
+| File | Final exclusive responsibility | Explicit boundary |
+|---|---|---|
+| `interaction/interaction_policy.py` | Technical allowlist and bounded-capability policy for proposed non-trading input commands | Does not establish user consent or execute input; independently denies order-related shortcuts. |
+| `safety/action_guard.py` | Per-action human authorization and consequential-action precondition checks | Does not define technical input capabilities or dispatch commands. |
+| `safety/manual_trading_policy.py` | Categorical invariant that automated order submission, modification and closure are forbidden | Cannot be overridden by user authorization, toolbar capability or adapter support. |
+| `interaction/coordinate_clicks.py` | Validate that a requested screen coordinate belongs to the current target/chart/frame generation and is still fresh | Returns validated coordinate/target context using existing neutral values. It must not construct a second typed mouse command, dispatch input, or perform image-local/price-time transforms. Its current Docstring's phrase “produce a bounded input command” is a known ownership drift. |
+| `interaction/mouse_actions.py` | Sole compiler of semantic pointer intents (move/click/press/drag/release) into canonical `contracts/interaction.py` command values | Does not validate coordinate freshness, calculate transforms, choose drawing tools, sequence gestures or call OS APIs. |
+| `interaction/keyboard_actions.py` | Compile approved allowlisted keyboard intents into canonical keyboard command values with bounded duration/release semantics | Does not grant authorization, choose unrestricted shortcuts, execute OS input or represent trading commands. |
+| `interaction/chart_navigation.py` | Translate high-level pan/zoom navigation intent and viewport preconditions into an ordered navigation sequence | It composes existing pointer/key command values through the canonical command builders; it must not duplicate mouse/keyboard command compilation or execute the sequence. Its current “typed interaction commands” wording must be narrowed accordingly. |
+| `interaction/action_sequence.py` | Immutable ordered representation and internal-consistency validation of already constructed canonical commands | No command compilation, authorization, dispatch, OS access or visual verification. |
+| `interaction/tool_selector.py` | Resolve a canonical Domain tool ID against verified runtime capability metadata for the active platform/build/context | Catalog membership alone is not proof of runtime support; no toolbar detection or activation. |
+| `interaction/toolbar_navigation.py` | Build the toolbar-activation sub-sequence for an already selected and verified tool capability, using current visual toolbar candidates | Does not choose the tool, detect pixels, dispatch input or own the complete drawing sequence. Its output is a sub-sequence/steps consumed by the drawing-sequence compiler. |
+| `interaction/drawing_interactor.py` | Compile a validated Domain drawing plan plus selected capability into the complete ordered drawing interaction sequence | Does not calculate geometry, validate the plan, choose capability, detect toolbar pixels, dispatch or verify chart results. |
+| `interaction/visual_controller.py` | Sole executor/coordinator of serialized visual-input transactions through injected target-observation and input Ports | Revalidates target/focus/frame immediately before dispatch, enforces deadlines/cancellation/release, and returns correlated dispatch receipts. It does not own authorization, drawing semantics or recovery decisions. |
+| `interaction/action_verification.py` | Validate adapter dispatch receipts against the submitted sequence, including correlation, ordering, partial execution and held-input release state | A valid receipt is not proof of a chart change; no screenshot or semantic object verification. |
+| `adapters/desktop/mouse_controller.py` | Concrete low-level platform mouse input execution and honest dispatch/release outcome reporting | No coordinate meaning, freshness policy, drawing semantics, tool selection or workflow orchestration. |
+| `adapters/desktop/keyboard_controller.py` | Concrete low-level platform keyboard input execution and bounded key-release outcome reporting | No shortcut authorization, tool selection, workflow sequencing or market/terminal command surface. |
+| `adapters/metatrader/analytical_tool_adapter.py` | Map canonical Domain tool identifiers to build/platform-specific, evidence-backed visible MT5 UI capability descriptors | Does not detect toolbar pixels, select/activate tools, dispatch input or claim capability from static catalog membership alone. |
+| `adapters/vision/toolbar_detector.py` | Detect candidate visible toolbar controls and their frame-bound pixel evidence | No capability decision, tool choice, activation or click. |
+| `domain/charts/drawing/specifications.py` | Canonical platform-neutral meaning, anchor semantics and parameters for drawing tools | No catalog registration or platform-specific capability mapping. |
+| `domain/charts/drawing/drawing_tool_catalog.py` | Immutable deterministic composition, uniqueness validation and lookup of canonical Domain drawing specifications | Does not claim runtime support or perform UI selection/interaction. |
+| `application/drawing_workflow.py` | End-to-end orchestration of authorization, planning, tool selection, interaction, independent observation, semantic verification and reconciliation | Does not own specialist algorithms, command compilation, OS input or persistence implementation. |
+| `domain/charts/lifecycle/drawing_verification.py` | Pure per-object semantic/geometric correctness verification | Does not validate dispatch receipts, run screenshots or orchestrate workflow. |
+| `domain/charts/verification/visual_verifier.py` | Pure operation-scoped chart-level before/after invariant verification | Does not replace per-object verification or Application lifecycle orchestration. |
+
+### Required execution order and no-duplication rules
+
+1. Application/Safety establishes explicit human authorization and workflow preconditions; the manual-only policy remains an absolute prohibition on order operations.
+2. Domain supplies the validated drawing plan and canonical tool identity. The catalog defines Domain-known tools; the MetaTrader adapter supplies only evidence-backed platform capability metadata; `tool_selector.py` resolves that metadata.
+3. Vision supplies toolbar-control candidates. `toolbar_navigation.py` builds only the selected tool's activation sub-sequence.
+4. `coordinate_clicks.py` validates screen-coordinate provenance/freshness. `mouse_actions.py` and `keyboard_actions.py` are the only semantic-to-command compilers. `drawing_interactor.py` assembles the complete drawing sequence; `action_sequence.py` represents and validates its structure.
+5. `visual_controller.py` is the only sequence executor. Desktop adapters perform low-level OS input. No other Interaction module may dispatch directly.
+6. `action_verification.py` checks dispatch receipts only. A fresh visual observation then feeds Domain per-object/chart-level verification; Application owns the lifecycle, reconciliation and recovery decision.
+
+### Known source-Docstring drift to correct when source documentation edits are authorized
+
+- `interaction/coordinate_clicks.py` currently says it produces a typed click command; this conflicts with `interaction/mouse_actions.py`, which also claims click-command compilation. Canonical command compilation is assigned solely to `mouse_actions.py`.
+- `interaction/chart_navigation.py` currently says it translates navigation intent into typed commands. Narrow this to sequence composition using canonical command builders; no second pointer/key compiler.
+- `interaction/toolbar_navigation.py` may build only a toolbar-activation sub-sequence; `drawing_interactor.py` owns assembly of the complete drawing sequence.
+- These are documentation-boundary corrections only. No source file, runtime behavior, dependency or test was changed in this audit step.
 
