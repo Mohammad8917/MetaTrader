@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.3.3
+- Document version: 1.3.4
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
