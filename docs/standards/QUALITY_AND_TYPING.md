@@ -1,5 +1,8 @@
 # Code Quality and Type Safety Standard
 
+> **MetaTrader repository notice (2026-12-26):** Preserved as an imported reference from `Mohammad8917/MT5-HUMAN-FOUNDATION`; this document is **not currently normative for `Mohammad8917/MetaTrader`**. Its `MT5HF-*` identifiers, Foundation-specific cross-references, approvals and requirement mappings retain their original provenance and MUST NOT be treated as MetaTrader requirements or evidence. Useful clauses may be adapted only after project-specific applicability, architecture/safety compatibility, ownership, acceptance criteria and approval are established. See [Project Documentation Governance](../PROJECT_DOCUMENTATION_GOVERNANCE.md). No historical content is deleted by this notice.
+
+
 **Document ID:** MT5HF-STD-QUAL-001  
 **Version:** 1.0.26  
 **Status:** Alignment review against proposed Master Policy v1.3.44 is pending; Master Policy v1.3.25 remains the last accepted baseline. This header update records the current review target only; it does not assert semantic alignment, owner acceptance or implementation compliance.  
