@@ -1,12 +1,12 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.10
+- Document version: 0.4.11
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
-This register defines exclusive ownership for the chart foundation files introduced in this change. Existing chart files remain subject to a subsequent file-by-file audit before implementation.
+This register defines exclusive ownership for every tracked Python source file, Python test file and non-Python repository file present at the recorded tree checkpoint. Responsibility assignment is an architecture/documentation decision only; it is not evidence that a module, feature, dependency, test or safety control is implemented.
 
 **Current inventory checkpoint (2026-12-26):** 197 Python source files remain; all 197 have an assigned responsibility and none remain in the unresolved queue (100% responsibility allocation). Seven approved future files are listed but are not yet present in the source tree. The first five consolidation removals are recorded in [ADR-0002](../adr/ADR-0002-remove-unconsumed-duplicate-placeholders.md); the six removals and eight retained decisions from the 14-file queue are recorded in [ADR-0003](../adr/ADR-0003-resolve-broker-and-observation-responsibilities.md). Counts exclude removed files and future files.
 
@@ -972,3 +972,38 @@ The instrument, temporal/market-data and safety source Docstrings were compared 
 ### Repository identity discrepancy
 
 The repository name and chart architecture documents identify the project as MetaTrader, while README.md currently titles it MT5-HUMAN-FOUNDATION. The README was updated to link the chart architecture/register, but the project display-name discrepancy is intentionally unresolved pending owner confirmation. Do not silently rename the repository, package or documentation identity in this audit.
+
+
+## Executable-source and verification proof checkpoint
+
+**Audited tree:** `3d929be51f5a320fa2b4356de4b46530729d02f7` (2026-12-26). The complete recursive Git tree was not truncated. Every Python source blob under `src/mt5_human/` was classified by its Git blob size and content; every non-empty source blob was fetched and inspected after removing its module docstring. Every non-empty test blob was also fetched and inspected.
+
+| Inventory | Count | Verified state |
+|---|---:|---|
+| Product Python source files | 197 | 48 empty; 149 contain only a module Docstring and whitespace/comments; zero executable Python statements found. |
+| Python test files | 48 | 34 empty; 14 contain only Docstrings; zero test functions/classes or executable test statements found. |
+| Non-Python tracked files | 34 | 16 empty; 18 non-empty; responsibilities are recorded in the repository-level inventory above. |
+
+### What this proves — and what it does not
+
+- Responsibility allocation is complete for the 197 product Python paths, 48 test paths and 34 non-Python paths in this tree. This proves that ownership has been documented; it does not prove that the architecture is implemented.
+- No executable Python source exists in the audited product tree. Therefore there is currently no executable import graph, runtime dependency direction, object construction, workflow, adapter behavior, persistence behavior or safety enforcement to inspect. A clean/empty import graph must not be reported as architectural compliance.
+- No executable Python tests exist in the audited test tree. The 14 non-empty test files are scope descriptions only; they do not execute assertions. Test coverage is therefore not established, and no test pass/coverage claim is valid for this tree.
+- Source-level searches for prohibited MT5 APIs, MQL5 bridges, IPC, order submission/modification/closure, credentials and other unsafe mechanisms cannot establish their absence from an implementation that does not exist. The restrictions are documented design constraints only until executable code and security tests exist.
+- The source file inventory was reviewed across all 149 non-empty blobs; after removing each leading module Docstring, no executable statements or imports remained. The remaining 48 product source files have zero-byte blobs. This is stronger evidence than a filename/import search alone, but it does not substitute for a local parser/linter/build run.
+- All 14 non-empty test blobs were fetched and inspected; each contains a module Docstring only. The remaining 34 test blobs are zero bytes. There are no test functions, test classes, fixtures or runnable test assertions in the current tree.
+- The Git tree contains 280 blobs in total at this checkpoint: 197 product Python files, 48 test Python files and 34 non-Python files, plus one source-root initializer counted separately in the tree inventory. Reconcile this total with the exact tree before using it as a future baseline.
+- `pyproject.toml`, `uv.lock`, `.python-version`, `.gitignore` and `.github/workflows/ci.yml` are empty; no reproducible package build, dependency lock, interpreter pin, ignore policy or active CI validation can be demonstrated.
+- No runtime implementation, source Docstring, dependency, test, or configuration file was changed during this proof checkpoint. Only this responsibility/audit register is updated.
+
+### Mandatory evidence gates before implementation can be called proven
+
+1. Populate the canonical project/build/dependency configuration and lockfile, then prove a clean frozen install on the declared Python/platform matrix.
+2. Implement source modules in dependency order with real typed Contracts, Domain rules, callable Ports, concrete Adapters and Application orchestration; do not treat Docstring-only files as working modules.
+3. Add executable architecture tests that parse/import the actual package and fail on forbidden layer edges, import-time side effects, hidden MT5 channels and order-execution surfaces.
+4. Add unit, contract, component, integration, end-to-end, property, performance and security tests only for implemented and approved capabilities; ensure tests assert observable behavior rather than merely import modules.
+5. Execute Ruff, Mypy strict, tests, coverage/branch coverage, build/package checks, dependency/security scans and CI on the actual branch; preserve exact command output and commit SHA as evidence.
+6. Verify real Windows/MT5 visual capture, focus, bounded input, screenshot provenance and recovery on the supported terminal build. Android remains unsupported until a distinct adapter/capability implementation and real-device evidence exist.
+7. Prove the manual-only boundary with architecture and security tests: no automated order submission, modification or closure; no MetaTrader Python API, MQL5 bridge, terminal memory or undocumented IPC; human authorization cannot override these prohibitions.
+
+Until these gates pass, the correct project status is **architecture ownership documented; executable implementation and verification not established**.
