@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.5
+- Document version: 0.4.6
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -754,4 +754,38 @@ No single module may collapse these stages. Image-local-to-screen mapping is not
 - Retain the distinct geometry files; their mathematical inputs/outputs differ and the responsibilities do not justify merging.
 - Retain `scale_observer.py` for now only as a documented consolidation guard. It owns no executable behavior and must not grow a parallel OCR/scale pipeline. This is not a permanent approval of a second scale module.
 - The reviewed geometry/Vision/Interaction files contain Docstrings only. No transform, calibration, detector, mapper or freshness behavior is implemented or verified by these files.
+
+
+
+## Application workflow ownership adjudication
+
+The Application workflow source Docstrings were compared directly. Their responsibilities are separated by scope and lifecycle level; they must coordinate through declared interfaces rather than import or repeat one another's algorithms.
+
+| File | Final exclusive responsibility | Scope boundary |
+|---|---|---|
+| `application/orchestrator.py` | Top-level dispatch of an explicitly initiated application request; establishes operation context, deadline, cancellation, correlation, admission and shutdown | Selects a workflow but does not implement chart-specific workflow logic, implicit retries or adapter mechanics. |
+| `application/chart_workflow.py` | Route and compose one chart-level user use case across observation, analysis and explicitly authorized drawing workflows | Does not capture, decide readiness, analyze, draw, verify, recover or dispatch input. |
+| `application/market_observation.py` | Acquire and accept/reject exactly one provenance-bearing visual observation envelope | No multi-frame state history, chart readiness, detector algorithms, direct capture implementation or hidden market-data fallback. |
+| `application/chart_state_workflow.py` | Compare successive accepted observation snapshots, classify state changes/invalidation and determine readiness for a requested workflow | No capture, raw-image revalidation, chart-object matching or operation-specific drawing verification. |
+| `application/analysis_workflow.py` | Coordinate analytical capabilities over already accepted observations and package findings with provenance/quality/conflicts | No image acquisition, analysis formulas, timeframe UI switching, drawing or trading. |
+| `application/drawing_workflow.py` | Orchestrate one authorized drawing lifecycle: preconditions, plan, authorization, interaction, fresh observation, semantic verification and reconciliation | No geometry/matching algorithms, command compilation, low-level input, persistence implementation or order action. |
+| `application/recovery_workflow.py` | Orchestrate safe recovery after interrupted visual operations using fresh observations and Domain resumability/reconciliation decisions | No Domain recovery algorithms, blind retry, terminal restart/process launch or low-level input mechanics. |
+| `application/terminal_lifecycle.py` | Coordinate terminal-session startup/readiness/shutdown for a user-requested workflow using process/terminal/desktop Ports | No OS process creation, window/focus mechanics, terminal internals or chart-operation recovery. |
+| `application/evidence_workflow.py` | Define/correlate required pre/post/failure evidence, validate manifest completeness and coordinate redaction before persistence | No screenshot capture, image encoding, repository implementation, audit transport or semantic success decision. |
+| `intelligence/analysis_engine.py` | Top-level coordination of focused analysis over one accepted market snapshot | No acquisition, persistence, duplicate timeframe orchestration or Domain formula ownership. |
+| `intelligence/timeframe_analyzer.py` | Coordinate independent analysis of eligible timeframe inputs and delegate Domain aggregation/alignment/reconciliation | No data acquisition, chart timeframe UI switching, temporal semantics or Domain conflict policy. |
+
+### Workflow hand-off rules
+
+- `orchestrator.py` dispatches a top-level request; `chart_workflow.py` routes a chart-level request. They must not both run the same specialist workflow or own competing retry/shutdown policies.
+- `market_observation.py` validates one frame/envelope; `chart_state_workflow.py` compares accepted envelopes over time. One-frame validity is not chart readiness.
+- `analysis_workflow.py` coordinates a request over accepted facts; `analysis_engine.py` and `timeframe_analyzer.py` coordinate analysis capabilities; Domain modules own analytical transformations and reconciliation rules.
+- `drawing_workflow.py` owns the drawing use-case lifecycle; Interaction compiles and executes visual commands; Domain owns geometry, matching, ownership and verification decisions.
+- `recovery_workflow.py` owns chart-operation recovery orchestration; `terminal_lifecycle.py` owns terminal session lifecycle. A chart-operation recovery must not silently restart a terminal, and terminal readiness must not imply chart-operation success.
+- `evidence_workflow.py` coordinates evidence requirements; `observability/evidence_recorder.py` records evidence references; Storage repositories persist records/artifacts. These are three separate stages.
+- `intelligence/timeframe_analyzer.py` may coordinate repeated analysis only after a real, authorized source of timeframe inputs is provided. The current tree does not establish a complete visible-UI timeframe-switching and multi-frame capture capability; do not assume one or introduce hidden MT5 data access.
+
+### Implementation status
+
+All ten Application/Intelligence files listed above were fetched and found to contain Docstrings only, with no executable definitions or imports. Their workflow boundaries are architecture assignments; no workflow, lifecycle, readiness, analysis coordination or recovery behavior is currently verified by those files.
 
