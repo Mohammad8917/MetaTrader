@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.31
+- Document version: 0.4.32
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -641,7 +641,7 @@ This section assigns one test responsibility to every Python file under tests/. 
 | `tests/security/test_no_automated_order_execution.py` | کنترل معماری/وابستگی و runtime برای نبود قابلیت ارسال، اصلاح یا بستن خودکار سفارش | خالی |
 | `tests/security/test_no_mt5_api_bridge.py` | کنترل وابستگی و کد برای منع MetaTrader Python API، MQL5 bridge، terminal memory و IPC مخفی | خالی |
 | `tests/unit/__init__.py` | مرز بستهٔ تست‌های واحد | خالی |
-| `tests/unit/test_analysis_finding.py` | invariantهای مدل Domain یافتهٔ تحلیلی، هویت claim/method/measure، provenance، temporal scope و immutability؛ بدون سیاست confluence | فایل جدیدِ مصوب برای مالکیت آزمون مدل مشترک |
+| `tests/unit/test_analysis_finding.py` | invariantهای مدل Domain یافتهٔ تحلیلی، هویت claim/method/measure، provenance، temporal scope و immutability؛ بدون سیاست confluence | ۸ آزمون اجرایی |
 | `tests/unit/test_analysis_reconciliation.py` | قواعد قطعی توافق، واگرایی و تعارض تحلیل/تایم‌فریم با حفظ شواهد متناقض | Docstring-only |
 | `tests/unit/test_broker_symbol_specification.py` | نگاشت دادهٔ ابزار مالی با واحد/دقت دقیق، provenance و وضعیت unknown/stale | Docstring-only |
 | `tests/unit/test_chart_geometry.py` | قواعد هندسه، مختصات، viewport، calibration، freshness و تبدیل‌های ریاضی خالص | Docstring-only |
@@ -1166,15 +1166,15 @@ Baseline: 83371b7ab67dd60bc83287ac1fd71eabce11188d.
 - The previous 12-file Docstring-drift note is superseded by the read-back and atomic source-Docstring alignment commit 256498392fa0583f1732ed64b11726587b49bd66. No GAP status was changed by this infrastructure work.
 
 
-### Latest verified repository evidence baseline — 2026-12-26
+### Latest verified repository evidence baseline — 2026-12-27
 
-Baseline commit: `5a06bffa3e5ed4b4bf209470ece538da249af14c`  
-Git tree: `efcd268ff123a579fede3d6f8606afc85deac4e8`
+Baseline commit: `9b72ef384616f906cfcdf82d8042002e9dd24b75`  
+Git tree: `e8cae144f6f54705fb22f461f024b21b33bbea4f`
 
-- The source tree contains 198 tracked `src/*.py` files: the separate root `src/__init__.py` is zero-byte; the 197 product files comprise 48 zero-byte files, 146 Docstring-only files and three executable modules: `domain/market_data/temporal.py`, `contracts/market_data.py` and `contracts/analysis.py`.
-- The test tree contains 50 tracked Python files: 32 zero-byte, 14 Docstring-only and four executable test modules. They contain 16 temporal unit tests, 8 market-data contract tests, 10 analysis-contract tests and 6 static architecture tests.
-- CI run [52007611807](https://github.com/Mohammad8917/MetaTrader/actions/runs/52007611807) completed successfully for this exact commit. All CPython 3.13, 3.14 and 3.15 jobs passed compilation, unit-test discovery, contract-test discovery and static architecture guards.
-- This is schema-shape, temporal-unit-test and static-guard evidence only. It does not prove that Application/Vision/specialist consumers use these contracts, that market-data acquisition is approved, or that analysis/confluence policies, statistical independence, analytical validity, visual accuracy, drawing accuracy or real MT5 integration are implemented.
+- The source tree contains 199 tracked `src/*.py` files: the separate root `src/__init__.py` is zero-byte; the 198 product files comprise 47 zero-byte files, 146 Docstring-only files and five executable modules: `domain/market_data/temporal.py`, `domain/market_data/price_series.py`, `domain/analysis/finding.py`, `contracts/market_data.py` and `contracts/analysis.py`.
+- The test tree contains 51 tracked Python files: 32 zero-byte, 13 Docstring-only and six executable test modules. They contain 21 temporal tests, 4 market-data identity/invariant tests, 8 Domain finding-model tests, 18 Contract-shape tests and 6 static architecture tests.
+- CI run [52008415294](https://github.com/Mohammad8917/MetaTrader/actions/runs/52008415294) completed successfully for this exact commit. All CPython 3.13, 3.14 and 3.15 jobs passed compilation, unit-test discovery, contract-test discovery and static architecture guards.
+- This is Domain value-model, Contract-shape, temporal-unit-test and static-guard evidence only. It does not prove Contract-to-Domain mapping, specialist producer/consumer integration, confluence policy, statistical independence, analytical validity, visual accuracy, drawing accuracy or real MT5 integration.
 - `.python-version` contains `3.15.3`. `pyproject.toml` and `uv.lock` remain zero-byte. Dependency resolution, package build/install, Ruff, Mypy strict and coverage enforcement are not established.
 - These counts and claims are scoped to the exact commit/tree above. Any later source/test tree change requires a fresh inventory and evidence read-back before the figures are reused.
 
@@ -1213,13 +1213,13 @@ The live test tree contains these relevant paths and states:
 
 | Existing test path | Read-back state | Permitted conclusion |
 |---|---|---|
-| `tests/unit/test_analysis_finding.py` | Approved new test owner; not yet present at this checkpoint | No executable shared Domain finding-model test |
+| `tests/unit/test_analysis_finding.py` | 8 executable Domain finding-model tests | Shared finding-model invariants are executable; confluence policy is not covered here |
 | `tests/unit/test_analysis_reconciliation.py` | Docstring-only | No executable conflict/reconciliation test |
 | `tests/unit/test_entry_exit_validation.py` | Empty | No executable candidate-level validation test |
 | `tests/unit/test_support_resistance.py` | Empty | No executable support/resistance test |
 | `tests/unit/test_multitimeframe_alignment.py` | Empty | No executable alignment test |
 | `tests/unit/test_scenario_risk.py` | Empty | No executable scenario test |
-| `tests/unit/test_market_data_invariants.py` | Docstring-only | No executable market-data/price-series identity invariant test |
+| `tests/unit/test_market_data_invariants.py` | 4 executable tests | Covers canonical source-record and price-series identity invariants only |
 | `tests/performance/test_chart_analysis_performance.py` | Empty | No executable analysis performance test |
 | `tests/fixtures/market_data_fixtures.py` | Empty | No reusable market-data fixture corpus is present here |
 
@@ -1278,3 +1278,17 @@ Before closing `GAP-ANA-01`, each implemented specialist method must have one ve
 - `tests/contract/test_market_data_contracts.py` contains 8 executable contract-shape tests; the newly created `tests/contract/test_analysis_contracts.py` contains 10. CI discovers `tests/contract` on all supported CPython matrix versions.
 - CI run [52007611807](https://github.com/Mohammad8917/MetaTrader/actions/runs/52007611807) succeeded for the exact code commit across CPython 3.13/3.14/3.15.
 - This proves the Contract shapes and their current test vectors only. No consumer mapping, source acquisition, confluence algorithm, lineage graph validation, positive INDEPENDENT disposition, confidence calibration or runtime integration is established. ANA-03 remains **OPEN** until its Domain policy, consumer integration, labelled validation and independent evidence are complete.
+
+
+## Canonical Domain finding model implementation checkpoint — 2026-12-27
+
+**Exact code baseline:** branch `feature/chart-architecture-foundation`; commit `9b72ef384616f906cfcdf82d8042002e9dd24b75`; tree `e8cae144f6f54705fb22f461f024b21b33bbea4f`.
+
+- The newly created `domain/analysis/finding.py` owns the canonical immutable Domain finding model, including finding identity/revision, target claim/revision, explicit instrument/timeframe scope, method and measure versions/parameters/upstream references, parent findings, source/evidence references, provenance completeness/field states and specialist-specific confidence metadata.
+- The existing `domain/market_data/price_series.py` now owns immutable source-record and price-series identity/revision value objects. The Domain finding model reuses these and the canonical temporal value objects; it does not import Contracts.
+- `AnalysisFinding` rejects input-series references whose instrument or timeframe identity/revision differs from the finding's explicit scope. This prevents a timestamp-overlap comparison from accidentally crossing instrument/timeframe boundaries.
+- The existing `domain/market_data/temporal.py` now also preserves each source timestamp's clock ID, timezone ID, timezone-database version and supplied UTC offset; interval endpoints retain their individual provenance while the semantic interval remains half-open.
+- `tests/unit/test_analysis_finding.py` contains 8 executable Domain-model tests; the existing `tests/unit/test_market_data_invariants.py` now contains 4 source/series identity tests; `tests/unit/test_temporal.py` contains 21 temporal/provenance tests.
+- CI run [52008415294](https://github.com/Mohammad8917/MetaTrader/actions/runs/52008415294) succeeded for the exact code commit on CPython 3.13/3.14/3.15.
+- This establishes value-model behavior and scope invariants only. It does not implement `domain/analysis/confluence.py`, graph-cycle/dangling-reference validation, the Contract-to-Domain mapping boundary, producer/consumer integration or any positive INDEPENDENT disposition. ANA-03 remains **OPEN**.
+
