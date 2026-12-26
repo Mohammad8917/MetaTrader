@@ -1,7 +1,7 @@
 # Chart Architecture
 
 - Project: MetaTrader
-- Document version: 0.2.7
+- Document version: 0.2.8
 - Python target: CPython 3.13, 3.14 and 3.15; latest stable maintenance release of each supported series preferred. Latest stable CPython at this review: 3.15.3 (2026-12-26). Later stable feature series only after compatibility verification.
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -20,8 +20,9 @@ Do not restate ownership or architectural rules in the gap register. A capabilit
 
 ## Ownership
 
-- Domain: chart identity/state, geometry semantics, drawing specifications/constraints and lifecycle policy.
-- Application: workflow orchestration, deadlines, cancellation, readiness and recovery decisions.
+- Domain: chart identity/state, geometry semantics, drawing specifications/constraints and lifecycle policy. `domain/market_state/market_regime.py` owns final regime classification from validated specialist findings; specialists own their source measures/findings, and `market_snapshot.py` only assembles the point-in-time snapshot.
+- Domain drawing planning owns the semantic mapping from an accepted finding/intent and validated market context to a canonical drawing-tool ID and side-effect-free plan. Interaction `tool_selector.py` performs only the later runtime match against verified per-build capability data; it does not decide analytical or market suitability.
+- Application: workflow orchestration, deadlines, cancellation, readiness and recovery decisions. `analysis_engine.py` coordinates analysis execution but does not classify regimes or own specialist formulas.
 - Contracts: platform-neutral data schemas only (requests, results, statuses, errors and evidence metadata); they contain no callable Protocols or I/O.
 - Ports: callable Protocols only; each Protocol consumes/returns canonical Contract types and must not redeclare their data schemas. The shared visual-frame acquisition Port is an approved future boundary and is not yet materialized.
 - Vision: screenshot quality assessment and visual observations with explicit confidence, uncertainty, provenance and freshness.
@@ -67,7 +68,7 @@ The MT5 observation pipeline is visual-only. It derives chart facts from an expl
 The intended single-frame lifecycle is:
 
 1. Application identifies the target terminal/chart and requests desktop target/focus/geometry observations through the desktop capability Port.
-2. Application requests one frame through the shared `ports/visual_observation_port.py` boundary. The Port uses the canonical future `contracts/visual_frame.py` metadata and an explicitly bounded payload ownership/lifetime model.
+2. Application requests one frame through the shared `ports/visual_observation_port.py` boundary. The Port uses the canonical future `contracts/visual_frame.py` contract, which owns both frame metadata and one immutable `bytes` pixel snapshot. The capture adapter creates the snapshot and transfers ownership at publication; the contract does not expose borrowed buffers, memoryviews, native handles or image-library objects. Resource ceilings remain profile-specific acceptance gates.
 3. Vision evaluates image quality and emits typed, provenance-bearing observations through the future `contracts/vision_observations.py` boundary.
 4. `application/market_observation.py` validates target/frame identity, freshness, completeness, confidence and uncertainty, then returns one accepted or rejected observation envelope.
 5. Application evidence coordination persists structured observation/evidence metadata through its repository boundary; raw frame bytes are persisted separately by the screenshot artifact repository.
