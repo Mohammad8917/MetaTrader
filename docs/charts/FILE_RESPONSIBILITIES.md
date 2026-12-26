@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.7
+- Document version: 0.4.8
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -820,3 +820,37 @@ The terminal and desktop source Docstrings were compared directly. Their respons
 - The current terminal_session.py Docstring describes “reconnection adapter”. This is broader than its assigned read-only observation role and must be narrowed when Source Docstring edits are authorized.
 - ports/desktop_port.py, ports/terminal_port.py and ports/repository_port.py currently describe request/result or data-contract ownership in their Docstrings. Their canonical role is callable Protocols only; all data schemas remain in the appropriate Contracts/Domain owners.
 - The reviewed existing terminal/desktop source files contain only Docstrings or are empty. The future Process/Terminal/Visual files are absent. No process-launch, session-readiness, window-focus or frame-capture capability is implemented or verified by these files.
+
+
+## Storage and observability ownership adjudication
+
+The Storage and Observability source files were compared directly. Their responsibilities are distinct by record meaning, payload type, sensitivity and lifecycle. They must not be collapsed into a generic repository/logger or made responsible for Application decisions.
+
+| File | Final exclusive responsibility | Must not own |
+|---|---|---|
+| `observability/audit_trail.py` | Append-oriented, tamper-evident record of security-relevant and consequential activity with actor/action/target/outcome provenance | General debug events, metrics aggregation, screenshot bytes or workflow decisions. |
+| `observability/event_log.py` | Structured operational lifecycle events for diagnosis and traceability | Security audit policy, metric aggregation, raw evidence storage or secret collection. |
+| `observability/failure_recorder.py` | Normalize and record failure/partial/unknown outcomes with correlation and safe diagnostic context | Retrying, recovering, swallowing errors, or logging credentials/account-sensitive values. |
+| `observability/evidence_recorder.py` | Record/correlate references to screenshots, observations, UI dispatch receipts and verification outcomes | Evidence requirement policy, capture mechanics, binary artifact persistence or semantic success decisions. |
+| `observability/metrics.py` | Bounded low-cardinality performance/reliability measurements | Business decisions, audit records, high-cardinality personal data or evidence payloads. |
+| `storage/observation_repository.py` | Persist structured accepted/rejected observation envelopes, provenance/status and references to frame artifacts | Raw screenshot bytes, Vision extraction or acceptance decisions. |
+| `storage/screenshot_repository.py` | Persist/retrieve bounded binary screenshot/frame artifacts with integrity, access and retention lifecycle | Observation metadata semantics, evidence acceptance or chart interpretation. |
+| `storage/evidence_repository.py` | Persist/retrieve evidence manifests and correlated references with access/redaction/retention metadata | Capture, image processing or an undifferentiated raw-image store. |
+| `storage/analysis_repository.py` | Persist/retrieve analysis reports/findings and their provenance/evidence links | Analysis formulas, conflict policy or deciding whether a finding is correct. |
+| `storage/drawing_repository.py` | Persist intended/observed drawing records and lifecycle/version references | Geometry, matching, ownership policy, mutation or verification decisions. |
+| `storage/scenario_repository.py` | Persist/retrieve composed analytical scenarios and source-finding/version references | Scenario construction, risk validation, trade authorization or execution. |
+| `storage/market_data_repository.py` | Persist/retrieve normalized market-data records only from a separately approved source, preserving source/timeframe/provenance | Data acquisition, hidden MT5 access, freshness policy or analysis. Until a source is approved, this capability remains unavailable. |
+| `storage/market_session_repository.py` | Persist/retrieve approved market/instrument calendar definitions and versions | Calendar acquisition, wall-clock access or session-membership policy. |
+| `storage/session_repository.py` | Persist/retrieve application/terminal session identity and lifecycle snapshots for audit/recovery context | Process/window control, live readiness decisions or a second session state machine. |
+| `ports/repository_port.py` | Declare narrow callable persistence Protocols for the records actually consumed by Application use cases | Save/load/query data-schema ownership, universal CRUD, database/filesystem implementation or business rules. |
+
+### Record and payload separation
+
+- An observation repository stores structured observation metadata and references; a screenshot repository stores the binary frame artifact. Neither may duplicate the other's payload lifecycle.
+- An evidence recorder creates/correlates evidence references; an evidence workflow decides which evidence is required and whether its manifest is complete/redacted; an evidence repository durably stores the manifest. These are not interchangeable stages.
+- Audit trail records security-relevant actions; event log records operational lifecycle events; failure recorder preserves failure/unknown diagnostics; metrics records bounded aggregate measurements. Do not send sensitive screen content or credentials into ordinary logs/metrics.
+- Analysis, drawing, scenario, market-data, market-session and session repositories remain separate because their domain meaning, provenance, sensitivity, consistency and retention requirements differ. Similar storage mechanics do not justify merging their aggregate boundaries.
+- Repository Protocol methods must be driven by actual Application consumers. Do not create a repository per filename merely to mirror the directory, and do not invent a universal CRUD Contract.
+- Persisted metadata does not prove a referenced screenshot exists or is intact. Artifact integrity, atomicity, access control, size limits, retention and deletion must be explicit in the binary repository contract.
+- Storage must not silently fill missing observations or act as a market-data source. Market-data persistence is conditional on a separately approved source and cannot bypass the visual-only MT5 observation rule.
+- The reviewed non-empty Observability/Storage files contain Docstrings only; the remaining listed modules are empty. No database, filesystem persistence, audit integrity, event transport, failure recording, metrics or evidence storage behavior is implemented or verified.
