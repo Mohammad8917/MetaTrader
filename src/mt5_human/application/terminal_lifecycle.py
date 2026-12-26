@@ -8,7 +8,9 @@ Single responsibility:
 Owns:
     - Checking configured terminal-session prerequisites.
     - Requesting session discovery/readiness and validating target identity.
-    - Coordinating bounded startup/readiness waits when startup is permitted.
+    - Coordinating bounded startup/readiness waits when startup is permitted,
+      using the narrow process-launch port for launch requests and the
+      terminal/desktop ports for independent readiness evidence.
     - Ensuring the target session is ready before chart workflows proceed.
     - Coordinating orderly shutdown/cleanup of resources owned by the
       application operation.
@@ -23,8 +25,9 @@ Does not own:
 
 Inputs:
     An explicit session request, approved terminal configuration, platform
-    capability declarations, operation deadline/cancellation context, and
-    terminal-session port interfaces.
+    capability declarations, operation deadline/cancellation context, the
+    process-launch port when startup is permitted, and terminal/desktop
+    observation port interfaces.
 
 Outputs:
     A typed session state/result with target identity, readiness evidence,
@@ -32,9 +35,10 @@ Outputs:
     status. A launched process alone does not mean the chart is ready.
 
 Dependencies:
-    May coordinate terminal/desktop port interfaces and application
-    configuration contracts. Must not import concrete OS, desktop,
-    MetaTrader, broker, or process-management adapters.
+    May coordinate process-launch, terminal-session and desktop-observation
+    port interfaces and application configuration contracts. Must not
+    import concrete OS, desktop, MetaTrader, broker, or process-management
+    adapters.
 
 Reliability and security:
     Use bounded readiness waits and explicit executable policy. Do not
