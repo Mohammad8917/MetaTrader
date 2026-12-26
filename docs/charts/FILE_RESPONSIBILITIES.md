@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.20
+- Document version: 0.4.21
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -597,7 +597,7 @@ No Windows/Android parity is claimed. Desktop capture must be validated on the a
 
 This section assigns one test responsibility to every Python file under tests/. Test filenames describe intended scope only. The architecture guard is executable static AST inspection; it does not prove runtime behavior, adapter conformance or platform support. Package initializers define namespace boundaries only. Fixture modules provide deterministic test data and must not perform live acquisition.
 
-**Verified test inventory at commit `13731d53a2ee13e0768a3d006b44a88a43aa8a36` (tree `ff0f6af2970f0803cdff23fe5cff6c412c30e685`):** 48 Python test files: 33 zero-byte, 14 Docstring-only and one executable static architecture-test module. The architecture module contains six unittest methods. All 14 non-empty non-architecture test files were fetched and inspected; each contains only a module Docstring. The six architecture checks inspect syntax trees and declared import boundaries; they are not product-behavior or runtime integration tests.
+**Verified test inventory at commit `dd1853628318324d5909f59f24da03956abaa07b` (tree `268f18d549df564c7fca095a081a490f140c1948`):** 48 Python test files: 33 zero-byte, 14 Docstring-only and one executable static architecture-test module. The architecture module contains six unittest methods. All 14 non-empty non-architecture test files were fetched and inspected; each contains only a module Docstring. The six architecture checks inspect syntax trees and declared import boundaries; they are not product-behavior or runtime integration tests.
 
 | Test file | Exclusive test responsibility | Current file state |
 |---|---|---|
@@ -658,6 +658,10 @@ This section assigns one test responsibility to every Python file under tests/. 
 - `test_visual_recovery.py` targets `application/recovery_workflow.py` and existing Domain recovery/reconciliation decisions; do not create `visual_recovery.py`.
 - The integration tests that refer to Market Watch, terminal and visual capture remain blocked by their documented contract/adapter prerequisites. Do not write mocks that falsely claim real platform integration.
 - Security tests must fail closed if the project adds an order-execution surface or a hidden MT5 data/control channel. They must not be limited to checking current imports if runtime/plugin loading could bypass the boundary.
+- The current specialist-to-test mapping is incomplete. No dedicated named test files are listed for `chart_patterns.py`, `confluence.py`, `entry_exit_levels.py`, `liquidity.py`, `market_bias.py`, `market_structure.py`, `momentum.py`, `price_action.py`, `supply_demand.py`, `trend_analysis.py` or `volatility.py`; there is also no `market_regime` test. Existing shared tests may be assigned only when their scope is explicit and comprehensive. A filename or Docstring does not establish coverage.
+- Drawing tests are not executable: `test_chart_tool_catalog.py`, `test_tool_selection.py` and `test_drawing_verification.py` are zero-byte; `test_tool_registry.py` is zero-byte; `test_chart_geometry.py` is Docstring-only. Each canonical tool ID must map to an explicit existing test owner or a justified shared per-tool test matrix before implementation is accepted.
+- No visual-frame dataset is present in the reviewed tree. `tests/fixtures/` contains only zero-byte `__init__.py` and zero-byte `market_data_fixtures.py`; the repository tree contains no image/frame fixture assets. No labelled real-client visual corpus, train/validation/held-out split or visual detector metric is established.
+- The runtime safety test owners are also unimplemented: `test_no_automated_order_execution.py` and `test_no_mt5_api_bridge.py` are zero-byte, while `test_manual_trading_boundary.py` is Docstring-only. The six AST architecture checks do not prove runtime/plugin-loading safety.
 
 ## Source-root initializer inventory exception
 
@@ -1158,13 +1162,13 @@ Baseline: 83371b7ab67dd60bc83287ac1fd71eabce11188d.
 - The previous 12-file Docstring-drift note is superseded by the read-back and atomic source-Docstring alignment commit 256498392fa0583f1732ed64b11726587b49bd66. No GAP status was changed by this infrastructure work.
 
 
-### Current repository evidence checkpoint — 2026-12-26
+### Latest verified repository evidence baseline — 2026-12-26
 
-Baseline commit: `13731d53a2ee13e0768a3d006b44a88a43aa8a36`  
-Git tree: `ff0f6af2970f0803cdff23fe5cff6c412c30e685`
+Baseline commit: `dd1853628318324d5909f59f24da03956abaa07b`  
+Git tree: `268f18d549df564c7fca095a081a490f140c1948`
 
 - The source tree contains 198 tracked `src/*.py` files: the separate root `src/__init__.py` is zero-byte; the 197 product files comprise 48 zero-byte files and 149 Docstring-only files. No executable product implementation is established by this inventory.
 - The test tree contains 48 tracked Python files: 33 zero-byte, 14 Docstring-only and one executable architecture-test module with six unittest methods. The 14 Docstring-only files were fetched and inspected at this checkpoint.
-- CI run [51994673680](https://github.com/Mohammad8917/MetaTrader/actions/runs/51994673680) completed successfully for this exact HEAD. Its matrix covers CPython 3.13, 3.14 and 3.15, but its only commands are `compileall -q src tests/architecture` and unittest discovery under `tests/architecture`. This is syntax/static-guard evidence only—not product behavior, packaging, security runtime, visual analysis, drawing accuracy or MT5 integration evidence.
+- CI run [51999169694](https://github.com/Mohammad8917/MetaTrader/actions/runs/51999169694) completed successfully for this exact baseline commit; all three Python 3.13/3.14/3.15 jobs and both compile/static-guard steps passed. Its matrix covers CPython 3.13, 3.14 and 3.15, but its only commands are `compileall -q src tests/architecture` and unittest discovery under `tests/architecture`. This is syntax/static-guard evidence only—not product behavior, packaging, security runtime, visual analysis, drawing accuracy or MT5 integration evidence.
 - `.python-version` contains `3.15.3`. `pyproject.toml` and `uv.lock` are zero-byte. Dependency resolution, package build/install, Ruff, Mypy strict, coverage and product test enforcement are not established.
 - These counts and claims are scoped to the exact commit/tree above. Any later source/test tree change requires a fresh inventory and evidence read-back before the figures are reused.
