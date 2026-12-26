@@ -10,7 +10,7 @@ This register defines exclusive ownership for every tracked Python source file, 
 
 ## Normative product-specification authority
 
-[CHART_DRAWING_ANALYSIS_SPECIFICATION.md](CHART_DRAWING_ANALYSIS_SPECIFICATION.md) is the normative behavior and acceptance specification for chart understanding, drawing and analysis. This register remains the exclusive file-ownership/inventory authority; it must not attempt to duplicate the full behavioral specification. A responsibility row is incomplete as an implementation contract until it is traceable to the relevant normative requirements, canonical types, allowed dependencies and executable acceptance tests.
+[CHART_DRAWING_ANALYSIS_SPECIFICATION.md](CHART_DRAWING_ANALYSIS_SPECIFICATION.md) is the single register for unresolved capability-level specification gaps. This document remains the exclusive authority for file/test ownership, inventory and responsibility boundaries. It must not duplicate the gap register's method-specific details. A responsibility row is incomplete as an implementation contract until it is traceable to the relevant gap/closure record, canonical types, allowed dependencies and executable acceptance tests.
 
 The minimum ownership crosswalk is:
 
