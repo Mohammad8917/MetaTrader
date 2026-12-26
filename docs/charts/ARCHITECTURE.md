@@ -2,7 +2,7 @@
 
 - Project: MetaTrader
 - Document version: 0.2.6
-- Python target: 3.13, 3.14 and 3.15; later stable releases only after compatibility verification.
+- Python target: CPython 3.13, 3.14 and 3.15; latest stable maintenance release of each supported series preferred. Latest stable CPython at this review: 3.15.3 (2026-12-26). Later stable feature series only after compatibility verification.
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -115,4 +115,12 @@ Complete typing, Mypy strict, Ruff, explicit errors, deterministic tests, finite
 
 ## Python compatibility
 
-Python 3.13–3.15 are target series. A later stable release is supported only after runtime dependencies, tooling and the full test suite pass. Python 3.12 is outside policy.
+The intended interpreter policy is **CPython 3.13 as the minimum**, with **3.13, 3.14 and 3.15 all supported** while each series remains within the upstream security-support lifecycle. Python 3.12 and earlier are outside the target.
+
+- The project MUST test every supported minor series, not only the oldest and newest endpoints.
+- The latest stable maintenance release in each supported minor series SHOULD be used for compatibility verification. At the 2026-12-26 review point, the latest stable CPython release is **3.15.3**, published on 2026-12-08. See [Python 3.15.3 release](https://www.python.org/downloads/release/python-3153/) and [Python active release status](https://www.python.org/downloads/).
+- Every new stable CPython feature series MUST trigger a tracked compatibility review covering runtime behavior, standard library, dependencies/wheels, typing tools, build tooling, platform support, performance and regression risk. It becomes supported only after the full required quality/test matrix passes.
+- Maintenance releases within a supported series SHOULD be adopted promptly after dependency and regression checks. A newer patch release does not change the declared minor-series support range.
+- The canonical package metadata, developer tooling, lockfile and CI matrix MUST agree with this policy. A documentation statement alone is not proof of support.
+
+**Current evidence limitation:** `pyproject.toml`, `.python-version` and `.github/workflows/ci.yml` are empty at the audited branch checkpoint. Therefore the 3.13–3.15 target is documented architecture intent, not yet executable/enforced compatibility. Do not claim Python support until package metadata, dependency resolution and the full CI matrix prove it.
