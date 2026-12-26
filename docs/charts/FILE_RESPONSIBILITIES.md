@@ -1165,12 +1165,12 @@ Baseline: 83371b7ab67dd60bc83287ac1fd71eabce11188d.
 
 ### Latest verified repository evidence baseline — 2026-12-26
 
-Baseline commit: `4cdcaf6a141e867271316b6ed4e59d37b09652e7`  
-Git tree: `f3f90f817aceb13081df89a5c33a33930c97265e`
+Baseline commit: `79f2ba8dbcb8085ff6d2b49b16bca46c141574df`  
+Git tree: `b35911e8247962a51c47d4aea4b0149e59414cec`
 
 - The source tree contains 198 tracked `src/*.py` files: the separate root `src/__init__.py` is zero-byte; the 197 product files comprise 48 zero-byte files, 148 Docstring-only files and one executable Domain module: `domain/market_data/temporal.py`.
-- The test tree contains 49 tracked Python files: 33 zero-byte, 14 Docstring-only and two executable unittest modules. The architecture module contains six static-guard tests; `tests/unit/test_temporal.py` contains 15 temporal acceptance tests.
-- CI run [52004998808](https://github.com/Mohammad8917/MetaTrader/actions/runs/52004998808) completed successfully for this exact commit. All CPython 3.13, 3.14 and 3.15 jobs passed compilation, unit-test discovery and static architecture guards. This is executable temporal-unit-test and static-guard evidence, not proof of package compatibility, statistical independence, analytical validity, visual accuracy, drawing accuracy or real MT5 integration.
+- The test tree contains 49 tracked Python files: 33 zero-byte, 14 Docstring-only and two executable unittest modules. The architecture module contains six static-guard tests; `tests/unit/test_temporal.py` contains 16 temporal acceptance tests.
+- CI run [52005274181](https://github.com/Mohammad8917/MetaTrader/actions/runs/52005274181) completed successfully for this exact commit. All CPython 3.13, 3.14 and 3.15 jobs passed compilation, unit-test discovery and static architecture guards. This is executable temporal-unit-test and static-guard evidence, not proof of package compatibility, statistical independence, analytical validity, visual accuracy, drawing accuracy or real MT5 integration.
 - `.python-version` contains `3.15.3`. `pyproject.toml` and `uv.lock` remain zero-byte. Dependency resolution, package build/install, Ruff, Mypy strict and coverage enforcement are not established.
 - These counts and claims are scoped to this exact commit/tree. Any later source/test tree change requires a fresh inventory and evidence read-back before the figures are reused.
 
