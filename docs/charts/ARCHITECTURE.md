@@ -1,10 +1,12 @@
 # Chart Architecture
 
 - Project: MetaTrader
-- Document version: 0.2.3
+- Document version: 0.2.4
 - Python target: 3.13, 3.14 and 3.15; later stable releases only after compatibility verification.
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
+
+**Status note:** This document defines target architectural ownership and approved future boundaries. It is not evidence that a module is implemented, a capability is available, or a platform is supported. Current implementation status is recorded separately in the responsibility register and execution backlog.
 
 ## Objective
 
@@ -46,9 +48,9 @@ A process being alive, a terminal window being visible/focused, a terminal sessi
 - The future `ports/process_port.py` will declare the bounded process-start capability and neutral request/result contracts; the future `adapters/desktop/process_controller.py` will implement it for verified Windows Desktop environments. Neither file currently exists. Android remains explicitly unsupported for process launch until a separate Android implementation and real-device evidence establish a safe supported mechanism.
 - Desktop adapters own OS process/window primitives and desktop focus/capture/input mechanics; Application requests capabilities through Ports. Process creation is isolated in the process-controller adapter, while window observation/focus remains in `window_observer.py` and `desktop_port.py`.
 - The shared visual-observation Port does not expose platform-specific window handles or image-library objects.
-- The terminal-session adapter observes and normalizes terminal-specific session state.
+- The terminal-session adapter is assigned to observe and normalize terminal-specific session state; its current module is docstring-only, so no runtime observation capability is claimed.
 - Terminal-health collection is not yet an established capability. `adapters/metatrader/terminal_health.py` remains unresolved until a distinct approved visual health-signal source, typed evidence contract and independent consumer are demonstrated; it must not create a competing session/readiness state machine.
-- Application orchestrates launch, bounded wait, readiness evaluation, loss detection, cancellation and recovery.
+- Application is assigned to orchestrate launch, bounded wait, readiness evaluation, loss detection, cancellation and recovery; the current lifecycle module is architectural documentation only, not an implemented workflow.
 - Chart readiness is decided only from fresh, valid observations and the capabilities required by the requested workflow.
 
 ## Drawing interaction lifecycle
