@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.0
+- Document version: 0.4.1
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -511,3 +511,55 @@ The current tree contains nine distinct storage modules: analysis, drawing, evid
 ### Evidence and status limits
 
 The audit resolved ownership from the current feature-branch source tree and existing responsibility register. It did not implement source code, tests, persistence, adapters or platform capabilities. No test, Mypy, Ruff, coverage, security-test or CI pass is claimed. Empty/Docstring-only files remain planned responsibility declarations, not functioning features.
+
+
+## Visual observation and source-authority follow-up
+
+This determination is based on the exact feature-branch tree at the time of this audit. The listed source files are empty or Docstring-only where stated; no executable capability is implied.
+
+### Visual capture-to-observation lifecycle
+
+| File | Final responsibility | Current evidence and gate |
+|---|---|---|
+| ports/desktop_port.py | Desktop-only callable Protocols for target discovery, window identity, focus and geometry. | Source is Docstring-only. It must not own shared frame capture, frame schemas, mouse/keyboard dispatch or process launch. Request/result data must use neutral identifiers/existing types; a new Contract requires a concrete shared schema and independent consumer. |
+| adapters/desktop/screen_capture.py | Concrete Windows Desktop capture mechanics for a target already selected and authorized through the desktop/capture boundaries. | Source is Docstring-only. It is not a shared Port, chart-observation workflow or quality policy. It must preserve capture errors, target/frame identity and bounded resource use when implemented. |
+| ports/visual_observation_port.py | The single shared callable frame-acquisition Protocol for platform-supported visual capture. | Approved future file, not present. It must consume/return canonical contracts/visual_frame.py data and must not duplicate desktop target/focus operations or embed OS/image-library types. |
+| contracts/visual_frame.py | Shared frame metadata: identity, target association, capture instant, dimensions, pixel/color format, coordinate space and explicit payload ownership/lifetime semantics. | Approved future file, not present. Before implementation, define immutable metadata, payload mutability, buffer ownership, copy policy, lifetime/release semantics, maximum dimensions/bytes and cancellation behavior. Do not assume a library-specific image object is a portable contract. |
+| adapters/vision/screenshot_quality.py | Vision-side image-quality evidence such as blur, contrast, clipping, occlusion and completeness. | Source is Docstring-only. It reports quality facts only; Application market_observation applies acceptance policy. It does not capture or persist images and does not declare chart readiness. |
+| application/market_observation.py | Coordinate one visual frame request, Vision extraction and acceptance/rejection of one provenance-bearing observation envelope. | Source is Docstring-only and references future frame/observation contracts and visual/Vision Ports. It is a target workflow definition, not an executable pipeline. It must not acquire hidden market data, capture directly or own chart-state history. |
+| contracts/vision_observations.py | Canonical typed data schemas for OCR/axis/candle/object/toolbar observation results, confidence, uncertainty and frame provenance. | Approved future file, not present. Define only data exchanged across the Vision/Application boundary; no detector algorithms or callable Protocols. |
+| storage/observation_repository.py | Persist structured accepted/rejected observation records, provenance, status and references to frame artifacts. | Source is Docstring-only. It must not persist raw image bytes or decide whether the observation is correct. |
+| storage/screenshot_repository.py | Persist/retrieve bounded binary screenshot/frame artifacts with access, retention, integrity and lifecycle metadata. | File is empty. Retain it; no binary persistence behavior is implemented or verified. Define size limits, content integrity, atomicity, access control, retention/deletion and failure/partial-write outcomes before implementation. |
+| application/evidence_workflow.py | Coordinate which evidence is required, correlation, completeness and redaction before handing it to persistence. | Source is Docstring-only. It does not capture images, implement storage or decide semantic observation/action success. |
+
+The lifecycle is intentionally split: desktop target/focus/geometry observation -> shared visual-frame acquisition Port -> frame quality and typed Vision extraction -> Application acceptance of one observation envelope -> structured observation/evidence persistence plus separate screenshot artifact persistence. A successful screen-capture call is not proof of a valid chart observation; a valid observation is not proof of chart readiness; persisted metadata is not proof that its referenced binary artifact is intact. Each transition requires explicit result states and provenance.
+
+No duplicate capture Port is approved. `desktop_port.py` remains desktop target/window capability only; `visual_observation_port.py` is the shared frame acquisition boundary. Do not move capture into `market_observation.py`, `screenshot_quality.py`, or `evidence_workflow.py`.
+
+### Market-data source restriction
+
+The project’s MT5 observation boundary is visual-only. Accordingly:
+
+- `application/market_observation.py` obtains facts from a captured, provenance-bearing visual frame and typed Vision observations. It must not call `ports/market_data_port.py` to fill missing, unreadable, clipped or uncertain screen values.
+- `ports/market_data_port.py` and `contracts/market_data.py` may remain as a conditional, separately governed boundary for an independently approved read-only data source, but they are not an approved source for MT5 terminal observations and must not be wired into the visual observation pipeline.
+- No broker API, MetaTrader Python API, MQL5 bridge, terminal memory/IPC, undocumented terminal protocol or account/trading interface is permitted as an implementation of that Port. No adapter/source is approved by this register.
+- Until a distinct source, licensing/permission basis, provenance semantics, freshness model, security review and explicit project approval exist, the market-data Port capability is unavailable. The absence of that source must remain explicit; visual uncertainty must never be silently replaced with non-visual data.
+- `contracts/market_data.py` remains a schema boundary, not evidence that market data is acquired, and not permission to introduce an alternate data channel. Its schemas must preserve source type and provenance so visual-derived facts cannot be confused with independently sourced facts.
+
+### Additional source Docstring ownership drift
+
+The following source Docstrings are not yet aligned with the canonical Contract/Port split:
+
+- `ports/broker_metadata_port.py`: currently claims ownership of neutral instrument metadata contracts. Canonical schema owner is `contracts/instruments.py`; Port owns callable Protocols only.
+- `ports/market_data_port.py`: currently claims request/response schema ownership. Canonical schema owner is `contracts/market_data.py`; Port owns callable Protocols only.
+- `ports/terminal_port.py`: currently claims terminal identity/session/readiness/capability contract ownership. The future canonical data owner is `contracts/terminal.py`; Port owns callable Protocols only.
+- `ports/desktop_port.py`: currently claims request/result boundaries in addition to Protocols. Keep its callable surface limited to desktop target/focus/geometry; use existing neutral identifiers/types and do not invent a mirrored desktop Contract.
+- `ports/repository_port.py`: currently claims typed persistence outcome ownership. Repository Protocols may use canonical aggregate/domain values and already approved result types; the Port must not define data schemas.
+
+These are documentation defects in source Docstrings, not accepted alternate designs. They remain unedited in this register-only phase. The register is the governing ownership decision until source documentation can be changed under the project’s no-code-writing restriction.
+
+### Implementation status and acceptance gate
+
+At this audit point, `market_observation.py`, `screen_capture.py`, `screenshot_quality.py`, `evidence_workflow.py` and `observation_repository.py` contain Docstrings only; `screenshot_repository.py` is empty; the three shared visual Contract/Port files are absent. Therefore the visual capture-to-observation-to-persistence path is not implemented. Before calling it complete, require contract tests for frame metadata/payload lifecycle, adapter conformance tests, Vision schema tests, Application acceptance/rejection tests, storage integrity/retention tests, and an authorized real-device integration test for each claimed platform. Mocks alone cannot establish real capture behavior.
+
+No Windows/Android parity is claimed. Desktop capture must be validated on the actual supported Windows/MetaTrader setup. Android remains unsupported until a separate capability implementation and real-device evidence exist.
