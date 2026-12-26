@@ -8,9 +8,10 @@ Single responsibility:
 Owns:
     - Checking configured terminal-session prerequisites.
     - Requesting session discovery/readiness and validating target identity.
-    - Coordinating bounded startup/readiness waits when startup is permitted,
-      using `ports/process_port.py` for launch requests and the
-      terminal/desktop ports for independent readiness evidence.
+    - Coordinating bounded startup/readiness waits when startup is permitted;
+      the approved future `ports/process_port.py` contract is the designated
+      launch boundary but is not yet implemented; terminal/desktop ports
+      provide independent readiness evidence.
     - Ensuring the target session is ready before chart workflows proceed.
     - Coordinating orderly shutdown/cleanup of resources owned by the
       application operation.
@@ -26,8 +27,8 @@ Does not own:
 Inputs:
     An explicit session request, approved terminal configuration, platform
     capability declarations, operation deadline/cancellation context, the
-    process-launch port when startup is permitted, and terminal/desktop
-    observation port interfaces.
+    future process-launch port once implemented and permitted, and the
+    terminal/desktop observation port interfaces.
 
 Outputs:
     A typed session state/result with target identity, readiness evidence,
@@ -35,8 +36,9 @@ Outputs:
     status. A launched process alone does not mean the chart is ready.
 
 Dependencies:
-    May coordinate process-launch, terminal-session and desktop-observation
-    port interfaces and application configuration contracts. Must not
+    May coordinate the approved future process-launch port once implemented,
+    terminal-session and desktop-observation port interfaces, and
+    application configuration contracts. Must not
     import concrete OS, desktop, MetaTrader, broker, or process-management
     adapters.
 
