@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.26
+- Document version: 0.4.27
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1238,3 +1238,13 @@ Before closing `GAP-ANA-01`, each implemented specialist method must have one ve
 - The change set was limited to the existing temporal Domain module, its approved unit-test owner and the CI workflow. No Contract, Port, confluence, analysis-conflict or platform adapter was added or altered.
 - This is implementation and unit-test evidence for the temporal primitives only. It does not establish that Contracts carry the required provenance fields, that confluence enforces series identity before using interval overlap, that freshness/session/alignment policies are integrated, or that statistical independence has been validated.
 - `GAP-TEMP-01` remains **OPEN** pending independent code review, boundary/integration review, any additional edge cases identified by that review, and confirmation that the canonical Contract mapping consumes these primitives without duplicate time semantics. ANA-03 remains **OPEN**; no pair is eligible for positive INDEPENDENT disposition until method-specific validation evidence exists.
+
+
+### Temporal timezone-hardening follow-up — 2026-12-26
+
+**Exact code baseline:** commit `79f2ba8dbcb8085ff6d2b49b16bca46c141574df`; tree `b35911e8247962a51c47d4aea4b0149e59414cec`.
+
+- The temporal boundary now accepts only standard-library `ZoneInfo` named zones and fixed-offset `datetime.timezone` instances. Other custom `tzinfo` implementations are rejected because their DST ambiguity/nonexistence behavior cannot be safely inferred by this implementation.
+- Added one executable rejection test; the approved temporal test owner now contains 16 unittest methods.
+- CI run [52005274181](https://github.com/Mohammad8917/MetaTrader/actions/runs/52005274181) succeeded for the exact code commit. Each CPython 3.13/3.14/3.15 job passed compilation, unit tests and static architecture guards.
+- This is a conservative input-boundary restriction, not a claim that every timezone database/version or external timestamp source has been validated. Source clock, timezone identity and timezone-database provenance still require explicit Contract-level representation and review.
