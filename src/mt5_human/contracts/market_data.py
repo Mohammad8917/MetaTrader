@@ -1,30 +1,105 @@
-"""Boundary data schemas for normalized market observations.
+"""Platform-neutral market-observation and source-provenance schemas.
 
-Single responsibility:
-    Define typed request/response and transport-neutral data shapes for
-    quotes, candles, volume, timeframe identity, temporal metadata and
-    market-data quality/freshness outcomes crossing an adapter boundary.
-
-Owns:
-    - Field names, types, units, identity and provenance required at the
-      market-data boundary.
-    - Explicit complete, partial, stale, unavailable, unsupported and failed
-      response states.
-    - Schema-level validation requirements and compatibility/version markers.
-
-Does not own:
-    - Canonical candle/quote invariants or temporal calculations; Domain
-      market_data models own those semantics.
-    - Broker source selection/approval, data acquisition or market analysis.
-    - Database schemas, ORM entities, serialization implementation or
-      terminal-specific data structures.
-
-Dependencies:
-    Neutral contract primitives and stable domain identifiers only. No
-    concrete broker, MetaTrader, Vision, GUI or storage implementation.
-
-Acceptance criteria:
-    Units and timeframe are explicit; timestamps carry timezone/provenance;
-    missing values remain explicit; mapping to Domain models is a separate
-    validated boundary operation.
+This module defines boundary data only. It does not acquire market data,
+validate domain invariants, interpret time, select a source, or authorize a
+non-visual MetaTrader data path.
 """
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Literal
+
+
+MarketDataStatus = Literal[
+    "complete",
+    "partial",
+    "stale",
+    "unavailable",
+    "unsupported",
+    "failed",
+]
+ProvenanceCompleteness = Literal["complete", "partial", "unknown"]
+IntervalBoundary = Literal["start_inclusive_end_exclusive"]
+
+
+@dataclass(frozen=True, slots=True)
+class SourceRecordReference:
+    """Immutable identity of one source record and its source revision."""
+
+    source_id: str
+    source_revision: str
+    record_id: str
+    record_revision: str
+
+
+@dataclass(frozen=True, slots=True)
+class InputSeriesReference:
+    """Identity and scope of one immutable input-series revision."""
+
+    series_id: str
+    series_revision: str
+    instrument_id: str
+    instrument_revision: str
+    timeframe_id: str
+    timeframe_revision: str
+    source_id: str
+    source_revision: str
+    unit: str
+
+
+@dataclass(frozen=True, slots=True)
+class TimestampProvenance:
+    """A timestamp plus the source clock and timezone facts actually known."""
+
+    value: datetime
+    source_clock_id: str | None
+    source_timezone_id: str | None
+    source_timezone_database_version: str | None
+    source_utc_offset_seconds: int | None
+
+
+@dataclass(frozen=True, slots=True)
+class TemporalIntervalData:
+    """Neutral interval endpoints; Domain owns interpretation and validation."""
+
+    start: TimestampProvenance
+    end: TimestampProvenance
+    boundary: IntervalBoundary = "start_inclusive_end_exclusive"
+
+
+@dataclass(frozen=True, slots=True)
+class MarketTemporalProvenance:
+    """Keep event, observation and ingestion clocks semantically distinct."""
+
+    event_time: TimestampProvenance | None
+    observation_time: TimestampProvenance | None
+    ingestion_time: TimestampProvenance | None
+    reference_interval: TemporalIntervalData | None
+
+
+@dataclass(frozen=True, slots=True)
+class MarketObservationProvenance:
+    """Stable provenance envelope for one normalized market observation."""
+
+    observation_id: str
+    observation_revision: str
+    instrument_id: str
+    instrument_revision: str
+    timeframe_id: str
+    timeframe_revision: str
+    input_series: InputSeriesReference
+    source_records: tuple[SourceRecordReference, ...]
+    temporal: MarketTemporalProvenance
+    completeness: ProvenanceCompleteness
+    missing_reason_codes: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class MarketDataResult:
+    """Explicit boundary result without embedding acquisition behavior."""
+
+    status: MarketDataStatus
+    observation: MarketObservationProvenance | None
+    reason_codes: tuple[str, ...]

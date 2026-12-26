@@ -1,0 +1,137 @@
+"""Contract-shape tests for analysis findings and lineage references."""
+
+from __future__ import annotations
+
+import unittest
+from dataclasses import FrozenInstanceError
+
+from mt5_human.contracts.analysis import (
+    AnalysisFinding,
+    ConfidenceMetadata,
+    EvidenceReference,
+    FindingProvenance,
+    FindingReference,
+    MeasureReference,
+    MethodParameter,
+    MethodReference,
+    PairwiseDependencyOutcome,
+    SourceObservationReference,
+    TargetClaimReference,
+)
+from mt5_human.contracts.market_data import InputSeriesReference, SourceRecordReference
+
+
+class AnalysisContractTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.finding_ref = FindingReference("finding-swing-high-17", "r2")
+        self.parent_ref = FindingReference("finding-pivot-9", "r4")
+        self.claim_ref = TargetClaimReference("claim-eurusd-structure", "r1")
+        self.observation_ref = SourceObservationReference(
+            "vision_observation", "vision-observation-31", "r5", "swing.high"
+        )
+        self.evidence_ref = EvidenceReference(
+            "visual_frame", "frame-31", "r1", "chart-pane-1/candle-17"
+        )
+        self.record_ref = SourceRecordReference("visual-source", "r1", "frame-31", "r1")
+        self.series_ref = InputSeriesReference(
+            "series-eurusd-m1",
+            "r3",
+            "instrument-eurusd",
+            "r2",
+            "timeframe-m1",
+            "r1",
+            "visual-source",
+            "r1",
+            "price",
+        )
+        self.method = MethodReference(
+            "swing-pivot", "2.1", "structure",
+            (MethodParameter("left_bars", 3, "bars"), MethodParameter("right_bars", 2, "bars")),
+        )
+        self.measure = MeasureReference(
+            "swing-prominence", "1.2", "domain.analysis.market_structure",
+            "2.1", (MethodParameter("minimum_prominence", 0.0004, "price"),), "price"
+        )
+
+    def test_finding_preserves_claim_method_measure_and_parent_revisions(self) -> None:
+        provenance = FindingProvenance(
+            (self.observation_ref,),
+            (self.evidence_ref,),
+            (self.record_ref,),
+            (self.series_ref,),
+            None,
+            "complete",
+            (),
+        )
+        finding = AnalysisFinding(
+            self.finding_ref,
+            self.claim_ref,
+            "structure",
+            "swing_high",
+            self.method,
+            (self.measure,),
+            (self.parent_ref,),
+            provenance,
+            None,
+        )
+        self.assertEqual(finding.identity.finding_revision, "r2")
+        self.assertEqual(finding.target_claim.claim_revision, "r1")
+        self.assertEqual(finding.method.parameters[0].value, 3)
+        self.assertEqual(finding.measures[0].owner_version, "2.1")
+        self.assertEqual(finding.parent_findings, (self.parent_ref,))
+
+    def test_visual_evidence_retains_exact_field_reference(self) -> None:
+        self.assertEqual(self.evidence_ref.evidence_revision, "r1")
+        self.assertEqual(self.evidence_ref.field_reference, "chart-pane-1/candle-17")
+        self.assertEqual(self.observation_ref.field_reference, "swing.high")
+
+    def test_incomplete_provenance_is_explicit_and_not_filled(self) -> None:
+        provenance = FindingProvenance(
+            (), (), (), (), None, "unknown", ("LINEAGE_MISSING_SOURCE",)
+        )
+        self.assertEqual(provenance.completeness, "unknown")
+        self.assertEqual(provenance.missing_reason_codes, ("LINEAGE_MISSING_SOURCE",))
+
+    def test_confidence_keeps_specialist_scale_and_calibration_identity(self) -> None:
+        confidence = ConfidenceMetadata(
+            0.73, "structure-confidence-v2", "swing-quality", "2",
+            "calibration-structure-2026q2", "3"
+        )
+        self.assertEqual(confidence.value, 0.73)
+        self.assertEqual(confidence.scale_id, "structure-confidence-v2")
+        self.assertEqual(confidence.semantics_id, "swing-quality")
+        self.assertEqual(confidence.calibration_version, "3")
+
+    def test_pairwise_unknown_outcome_and_policy_provenance_are_representable(self) -> None:
+        outcome = PairwiseDependencyOutcome(
+            "comparison-1",
+            "r1",
+            self.finding_ref,
+            self.parent_ref,
+            "claim-eurusd-structure/r1",
+            "ana03-pairwise-lineage",
+            "1",
+            "unknown",
+            ("INDEPENDENCE_VALIDATION_INSUFFICIENT",),
+            (self.evidence_ref,),
+        )
+        self.assertEqual(outcome.disposition, "unknown")
+        self.assertEqual(outcome.policy_version, "1")
+        self.assertEqual(outcome.validation_evidence, (self.evidence_ref,))
+
+    def test_pairwise_outcome_retains_both_immutable_finding_revisions(self) -> None:
+        outcome = PairwiseDependencyOutcome(
+            "comparison-2", "r1", self.finding_ref, self.parent_ref,
+            "scope-1", "policy-1", "1", "dependent",
+            ("SHARED_PRIMARY_ORIGIN",), ()
+        )
+        self.assertEqual(outcome.left_finding.finding_revision, "r2")
+        self.assertEqual(outcome.right_finding.finding_revision, "r4")
+
+    def test_contract_values_are_frozen(self) -> None:
+        with self.assertRaises(FrozenInstanceError):
+            self.finding_ref.finding_id = "mutated"  # type: ignore[misc]
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,30 +1,173 @@
-"""Boundary schemas for validated market-analysis findings.
+"""Platform-neutral schemas for analysis findings and evidence lineage.
 
-Single responsibility:
-    Define typed, versionable data shapes for analysis requests and findings
-    exchanged between analysis capabilities and their consumers.
-
-Owns:
-    - Finding identity, category, timeframe, confidence, provenance and
-      evidence references.
-    - Explicit result states for complete, partial, insufficient,
-      contradictory and unsupported analysis.
-    - Stable boundary representations for multi-timeframe result exchange.
-
-Does not own:
-    - Market-analysis formulas, timeframe alignment or conflict-resolution
-      policy; those belong to focused Domain owners.
-    - General analysis workflow orchestration, acquisition, persistence,
-      recommendations or order execution.
-    - UI rendering or platform-specific data types.
-
-Dependencies:
-    Neutral identifiers, temporal metadata and platform-neutral contract
-    primitives. Avoid importing concrete Domain implementation classes or
-    adapters; mapping/validation belongs at the designated boundary.
-
-Acceptance criteria:
-    Confidence is bounded and defined; every finding is traceable to inputs;
-    partial and conflicting evidence remain explicit; schemas do not encode
-    executable trading actions.
+The module carries immutable references and specialist-owned confidence
+metadata. It does not calculate findings, classify regimes, resolve conflicts,
+decide dependency, aggregate confidence, or orchestrate analysis.
 """
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Literal, TypeAlias
+
+from mt5_human.contracts.market_data import (
+    InputSeriesReference,
+    SourceRecordReference,
+    TemporalIntervalData,
+)
+
+
+ParameterValue: TypeAlias = str | int | float | bool | None
+PairwiseDisposition = Literal["independent", "dependent", "unknown"]
+FindingCompleteness = Literal["complete", "partial", "unknown"]
+ObservationKind = Literal[
+    "market_observation",
+    "vision_observation",
+    "chart_state",
+    "other",
+]
+DependencyReasonCode = Literal[
+    "SHARED_PRIMARY_ORIGIN",
+    "SHARED_DERIVATION",
+    "OVERLAPPING_SOURCE_RECORDS",
+    "OVERLAPPING_SERIES_INTERVAL",
+    "COMMON_CAUSAL_INPUT",
+    "LINEAGE_MISSING_SOURCE",
+    "LINEAGE_MISSING_SERIES_IDENTITY",
+    "LINEAGE_MISSING_SERIES_VERSION",
+    "LINEAGE_MISSING_REFERENCE_INTERVAL",
+    "LINEAGE_MISSING_METHOD_VERSION",
+    "LINEAGE_MISSING_MEASURE_VERSION",
+    "LINEAGE_MISSING_PARAMETERS",
+    "LINEAGE_INCOMPLETE_PARENT",
+    "LINEAGE_CYCLE_OR_DANGLING_REFERENCE",
+    "INPUT_STALE",
+    "SAME_SCOPE_CONFLICT_UNRESOLVED",
+    "METHOD_UNSUPPORTED",
+    "POLICY_UNSUPPORTED",
+    "INDEPENDENCE_VALIDATION_INSUFFICIENT",
+    "INDEPENDENCE_VALIDATED",
+]
+
+
+@dataclass(frozen=True, slots=True)
+class FindingReference:
+    """Stable identity of one immutable finding revision."""
+
+    finding_id: str
+    finding_revision: str
+
+
+@dataclass(frozen=True, slots=True)
+class TargetClaimReference:
+    """Identity of the exact analysis question/claim being evaluated."""
+
+    claim_id: str
+    claim_revision: str
+
+
+@dataclass(frozen=True, slots=True)
+class EvidenceReference:
+    """Reference to an immutable evidence artifact and optional exact field."""
+
+    evidence_kind: str
+    evidence_id: str
+    evidence_revision: str
+    field_reference: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class SourceObservationReference:
+    """Reference to one observation without copying its producing schema."""
+
+    observation_kind: ObservationKind
+    observation_id: str
+    observation_revision: str
+    field_reference: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class MethodParameter:
+    """Inspectable method parameter; a digest alone is not a substitute."""
+
+    name: str
+    value: ParameterValue
+    unit: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class MethodReference:
+    """Versioned method identity and its explicit parameter values."""
+
+    method_id: str
+    method_version: str
+    method_family: str
+    parameters: tuple[MethodParameter, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class MeasureReference:
+    """Versioned derived measure and its unique formula-owner reference."""
+
+    measure_id: str
+    measure_version: str
+    owner_id: str
+    owner_version: str
+    parameters: tuple[MethodParameter, ...]
+    unit: str
+
+
+@dataclass(frozen=True, slots=True)
+class ConfidenceMetadata:
+    """Specialist-defined confidence semantics; never a universal score."""
+
+    value: float | None
+    scale_id: str
+    semantics_id: str
+    semantics_version: str
+    calibration_id: str | None
+    calibration_version: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class FindingProvenance:
+    """Complete trace references and exact temporal scope for one finding."""
+
+    source_observations: tuple[SourceObservationReference, ...]
+    evidence_references: tuple[EvidenceReference, ...]
+    source_records: tuple[SourceRecordReference, ...]
+    input_series: tuple[InputSeriesReference, ...]
+    temporal_scope: TemporalIntervalData | None
+    completeness: FindingCompleteness
+    missing_reason_codes: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class AnalysisFinding:
+    """Immutable analysis finding envelope, not an analytical algorithm."""
+
+    identity: FindingReference
+    target_claim: TargetClaimReference
+    finding_family: str
+    finding_type: str
+    method: MethodReference
+    measures: tuple[MeasureReference, ...]
+    parent_findings: tuple[FindingReference, ...]
+    provenance: FindingProvenance
+    confidence: ConfidenceMetadata | None
+
+
+@dataclass(frozen=True, slots=True)
+class PairwiseDependencyOutcome:
+    """Recorded pairwise disposition; Domain owns how it is determined."""
+
+    comparison_id: str
+    comparison_revision: str
+    left_finding: FindingReference
+    right_finding: FindingReference
+    comparison_scope_id: str
+    policy_id: str
+    policy_version: str
+    disposition: PairwiseDisposition
+    reason_codes: tuple[DependencyReasonCode, ...]
+    validation_evidence: tuple[EvidenceReference, ...]
