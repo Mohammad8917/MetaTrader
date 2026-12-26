@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.3.1
+- Document version: 0.3.2
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -36,18 +36,24 @@ These are architectural ownership decisions for existing paths, not claims that 
 | File | Exclusive responsibility | Must not own |
 |---|---|---|
 | adapters/desktop/screen_capture.py | Implement the Windows Desktop visual-frame acquisition capability and attach validated capture metadata | Shared capture policy, OCR, chart interpretation, calibration or persistent storage |
+| adapters/desktop/process_controller.py | Implement the bounded `ports/process_port.py` process-start capability for verified Windows Desktop environments, using structured arguments and explicit executable policy | MetaTrader-specific configuration, terminal readiness, window discovery/focus, arbitrary shell/command execution or trading operations |
 | adapters/desktop/window_observer.py | Discover desktop windows and observe window identity, focus state and geometry | MT5 chart semantics, terminal readiness policy, drawing decisions |
 | adapters/desktop/mouse_controller.py | Execute authorized low-level mouse input and report execution/uncertainty | Coordinate meaning, drawing geometry, tool selection, ownership or verification |
 | adapters/desktop/keyboard_controller.py | Execute allowlisted low-level key input with bounded duration and safe key release | Tool selection policy, trading commands, focus policy or market analysis |
 | adapters/metatrader/terminal_launcher.py | Resolve terminal-specific launch configuration and request launch through a platform process capability | Direct OS process management in Application, arbitrary shell execution, order execution |
 | adapters/metatrader/terminal_session.py | Observe and normalize MetaTrader-specific session state through ports | OS window focus, input execution, final workflow readiness decisions |
 | adapters/metatrader/terminal_health.py | Collect terminal health signals and report evidence with freshness/provenance | Owning a second session state machine or deciding chart readiness |
-| application/terminal_lifecycle.py | Orchestrate launch, wait, readiness evaluation, loss detection, reconnect and bounded recovery | Direct process/window/input APIs or vendor-specific implementation |
+| application/terminal_lifecycle.py | Orchestrate optional launch requests through `ports/process_port.py`, bounded waits, independent readiness evaluation, loss detection and bounded recovery | Direct process/window/input APIs or vendor-specific implementation |
 | ports/desktop_port.py | Declare desktop-specific target discovery, window identity, focus and geometry observation capabilities | Shared frame capture contract, platform implementation or MT5-specific policy |
+| ports/process_port.py | Declare a narrow, platform-neutral, bounded process-start request/result capability with explicit executable identity, structured arguments, cancellation and unsupported/uncertain outcomes | OS process implementation, terminal-specific configuration, window/focus observation, arbitrary shell strings, generic command execution or trading operations |
 | ports/visual_observation_port.py | Declare the shared platform-neutral request/result boundary for bounded visual-frame acquisition across supported platforms | Window enumeration/focus mechanics, pixel-processing algorithms, OS/vendor types or terminal-specific policy |
 | ports/terminal_port.py | Declare terminal observation and supported non-trading UI capability contracts | Concrete terminal implementation or trading/order APIs |
 | ports/input_port.py | Declare explicit, bounded mouse/keyboard interaction contracts | OS implementation or semantic chart geometry |
 | contracts/interaction.py | Define bounded platform-neutral mouse/keyboard commands and dispatch receipts, including partial/unknown/release states | OS calls, chart-object schemas, drawing-plan semantics, image observations or semantic verification |
+
+## Process-launch boundary decision
+
+The process-launch contract is an approved architectural addition, not an implemented capability. The required future files are `ports/process_port.py` and `adapters/desktop/process_controller.py`; do not create empty placeholders. Implement them only with typed request/result contracts, executable allowlisting, structured argument handling, bounded execution, cancellation, explicit unsupported/denied/failed/uncertain states, and contract/adapter tests. The existing `adapters/metatrader/terminal_launcher.py` remains the MetaTrader-specific configuration adapter and delegates process creation; `application/terminal_lifecycle.py` coordinates the workflow. Android process launch is not claimed and requires a separate capability implementation plus real-device verification.
 
 ## Vision ownership
 
