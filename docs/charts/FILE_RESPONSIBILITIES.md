@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.3
+- Document version: 0.4.4
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -681,4 +681,38 @@ The interaction source Docstrings were compared directly. The following ownershi
 - `interaction/chart_navigation.py` currently says it translates navigation intent into typed commands. Narrow this to sequence composition using canonical command builders; no second pointer/key compiler.
 - `interaction/toolbar_navigation.py` may build only a toolbar-activation sub-sequence; `drawing_interactor.py` owns assembly of the complete drawing sequence.
 - These are documentation-boundary corrections only. No source file, runtime behavior, dependency or test was changed in this audit step.
+
+
+
+## Domain chart-object lifecycle adjudication
+
+The Domain lifecycle source Docstrings were compared directly. Their responsibilities are distinct when the following input/output boundaries are preserved; none is a workflow, UI adapter or persistence implementation.
+
+| File | Final exclusive responsibility | Consumes / produces | Must not cross into |
+|---|---|---|---|
+| `adapters/vision/object_detector.py` | Detect non-candle drawing-object pixel candidates from an already acquired frame | Image/frame evidence -> pixel-space candidate observations with confidence/provenance | Domain identity, ownership, matching or mutation |
+| `domain/charts/lifecycle/object_detection.py` | Validate and normalize structured candidates already emitted by Vision | Typed candidate descriptors -> valid/incomplete/inconsistent/unsupported normalized descriptors | Pixel processing, OCR or screenshot capture |
+| `domain/charts/lifecycle/duplicate_detection.py` | Group duplicates/near-duplicates within one normalized observed-candidate set using explicit semantic/geometric criteria | Normalized candidate set + explicit tolerances -> deterministic duplicate groups and ambiguity | Intended-to-observed matching, ownership, destructive winner selection or persistence |
+| `domain/charts/lifecycle/matching.py` | Match an intended drawing specification against normalized observed candidates, optionally consuming duplicate groups | Intended specification + normalized candidates + tolerances -> matched/missing/mismatched/duplicate/ambiguous classification | Pixel detection, ownership authorization, mutation or recovery sequencing |
+| `domain/charts/lifecycle/ownership.py` | Classify ownership/protection from trusted creation provenance and identity facts | Provenance/identity facts -> application-owned/user-owned/unknown and protection decision | Inferring ownership from appearance/similarity, discovery, matching or mutation |
+| `domain/charts/lifecycle/object_lifecycle.py` | Define one object operation's lifecycle states and legal transitions | Current immutable state + proposed transition/evidence -> allowed transition or typed rejection | Workflow sequencing, clicking, persistence, retry or terminal control |
+| `domain/charts/lifecycle/object_update.py` | Pure eligibility/invariant validation for a proposed update to an identified object | Current/proposed normalized object + geometry/ownership facts -> allow/deny/indeterminate | Locating, selecting, applying or verifying the update |
+| `domain/charts/lifecycle/object_deletion.py` | Pure deletion eligibility from identity certainty, ownership, protection and scoped intent | Normalized identity + ownership/protection + deletion intent -> allow/deny/indeterminate | UI deletion, confirmation collection, retries or claiming deletion occurred |
+| `domain/charts/lifecycle/object_recovery.py` | Decide whether a particular interrupted object operation is safe to resume | Original intent + lifecycle/matching/ownership/evidence facts -> safe/unsafe/indeterminate resumability | Requesting fresh observations, retry sequencing or human-review workflow |
+| `domain/charts/lifecycle/reconciliation.py` | Classify intended-versus-observed object discrepancies using existing match/ownership/lifecycle facts | Intended state + match/ownership/lifecycle results -> satisfied/partial/conflict/ambiguous/unresolved classification | Re-running matching, requesting observations, retrying or mutating objects |
+| `domain/charts/lifecycle/drawing_verification.py` | Verify semantic/geometric correctness of one normalized observed drawing against its intended specification | Intended spec + normalized observed object + explicit constraints -> verified/mismatched/incomplete/indeterminate | Dispatch-receipt validation, image processing, freshness/target validation or workflow orchestration |
+| `domain/charts/verification/visual_verifier.py` | Verify operation-scoped chart-level invariants against before/after snapshots | Before/after accepted chart snapshots + invariant set -> operation-level verification result | Per-object geometry verification, capture, readiness history or recovery workflow |
+| `application/drawing_workflow.py` | Orchestrate the complete authorized drawing lifecycle and invoke the specialist Domain/Interaction decisions | User intent, authorization, accepted observations and specialist results -> traceable operation outcome | Owning any of the algorithms above, low-level input, persistence implementation or trading actions |
+| `application/recovery_workflow.py` | Orchestrate recovery after obtaining fresh observations and Domain resumability/reconciliation decisions | Interrupted operation + fresh evidence + Domain decisions -> stop/resume/review/safe-retry workflow outcome | Deciding domain matching/resumability algorithms, blind retry, terminal process mechanics or direct input dispatch |
+
+### Lifecycle invariants and adjudication
+
+- Vision `object_detector.py` identifies pixel candidates; Domain `object_detection.py` validates structured candidate semantics. These are separate representations and stages, not duplicate detectors.
+- `duplicate_detection.py` performs within-set duplicate grouping; `matching.py` performs intended-to-observed correspondence. The grouping algorithm is distinct and remains retained, while `matching.py` is its intended consumer. No executable consumer currently exists; implementation must prove the call path and avoid creating a second general matcher.
+- Ownership is never inferred from visual similarity. Matching does not imply ownership. Unknown or user-owned objects remain protected by default.
+- `object_update.py` and `object_deletion.py` are separate pure eligibility decisions. Neither applies the action or substitutes for Application authorization/confirmation.
+- `object_lifecycle.py` validates state transitions; `object_recovery.py` decides domain resumability; `reconciliation.py` classifies discrepancies. Application owns observation acquisition, recovery sequencing and any permitted retry after fresh reconciliation.
+- `drawing_verification.py` is per-object semantic/geometric verification. `visual_verifier.py` checks operation-level chart invariants. `interaction/action_verification.py` checks dispatch receipts only. A successful result at one level cannot be promoted into success at another.
+- The ten Domain lifecycle files fetched in this review contain Docstrings only; no functions, classes, import graph or runtime behavior was found in those files. Their responsibilities are architectural assignments, not implemented policies.
+- Retain these files; no deletion or merge is justified by naming similarity. Any future consolidation requires evidence that a distinct algorithm/consumer is absent and that the owning responsibility can be preserved without loss.
 
