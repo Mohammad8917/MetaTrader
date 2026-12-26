@@ -18,10 +18,10 @@ SOURCE_ROOT = REPOSITORY_ROOT / "src" / "mt5_human"
 
 FORBIDDEN_LAYER_IMPORTS: dict[str, frozenset[str]] = {
     "domain": frozenset(
-        {"application", "adapters", "ports", "storage", "interaction", "intelligence"}
+        {"application", "adapters", "ports", "storage", "interaction", "intelligence", "contracts"}
     ),
     "safety": frozenset(
-        {"application", "adapters", "ports", "storage", "interaction", "intelligence"}
+        {"application", "adapters", "ports", "storage", "interaction", "intelligence", "contracts"}
     ),
     "contracts": frozenset(
         {"application", "adapters", "ports", "storage", "interaction", "intelligence"}
@@ -67,9 +67,18 @@ FORBIDDEN_METATRADER_IMPORT_ROOTS = frozenset(
         "mmap",
         "mql5",
         "mql5_bridge",
+        "httpx",
+        "multiprocessing",
         "posix_ipc",
+        "requests",
+        "socket",
+        "subprocess",
+        "urllib",
         "sysv_ipc",
+        "win32api",
+        "win32con",
         "win32file",
+        "win32gui",
         "win32pipe",
     }
 )
