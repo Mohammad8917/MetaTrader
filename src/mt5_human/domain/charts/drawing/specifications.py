@@ -1,32 +1,37 @@
-"""Canonical domain drawing-tool specifications and anchor contracts.
-
-Project: MetaTrader; version: 0.1.0; Python: 3.13–3.15 plus later verified stable releases; author: mohamad hasanzadeh; repository: https://github.com/Mohammad8917/MetaTrader.
+"""Canonical platform-neutral drawing-tool schemas and anchor contracts.
 
 Single responsibility:
-    Define the canonical, platform-neutral schema for a drawing tool:
-    stable domain identifier, tool family, anchor roles/cardinality,
-    required parameters, and semantic properties.
+    Define the stable Domain schema for each drawing tool: canonical
+    identifier, family, anchor roles/cardinality/order, required parameters,
+    static semantic properties and declarative references to applicable
+    shared geometric constraints.
 
 Owns:
     - Canonical tool-kind identifiers and immutable specification structures.
-    - Required/optional anchor roles, order, count, and coordinate-space
+    - Required/optional anchor roles, order, count and coordinate-space
       requirements.
-    - Parameter schema references, capability declarations, and versioning
-      metadata for domain definitions.
-    - Cross-tool invariants common to every drawing specification.
+    - Static property schemas/defaults and declarative constraint references.
+    - Domain-side operation requirements as declarations only; these do not
+      assert that an MT5 build supports create/select/edit/delete.
+    - Specification versioning and schema-level consistency.
 
 Does not own:
-    - Family-specific geometric algorithms; dedicated modules own those.
+    - Family-specific geometric algorithms or evaluation of shared geometric
+      predicates; family modules and constraints.py own those separately.
     - Catalog registration/lookup (drawing_tool_catalog.py owns composition).
-    - Toolbar selection, native MT5 enum mapping, UI execution, screenshot
-      verification, persistence, or market signal generation.
+    - Build-specific capability evidence, vendor mapping, toolbar selection,
+      UI execution, screenshot verification, persistence or market signals.
+
+Boundary:
+    A specification describes what a tool means and requires. The catalog
+    composes specifications. The MetaTrader adapter reports actual
+    per-build/per-operation support. No declaration here proves availability.
 
 Dependencies:
     Domain geometry and drawing primitives only. No adapters, Vision,
-    Application, storage, or MetaTrader SDK imports.
+    Application, storage or MetaTrader SDK.
 
-Acceptance criteria:
-    Every supported domain tool has exactly one canonical specification;
-    anchor semantics are explicit; platform capability is not inferred from
-    the existence of a specification; no executable side effect exists.
+Status:
+    This file currently contains documentation only; no executable schema
+    or validation behavior is implemented here.
 """

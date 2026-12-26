@@ -150,7 +150,7 @@ Boundary changes:
 | application/chart_state_workflow.py | Classify chart state changes and readiness from accepted observations | Operation-specific before/after verification |
 | domain/charts/lifecycle/reconciliation.py | Classify intended-versus-observed lifecycle discrepancies | Re-running matching or orchestrating recovery |
 | domain/charts/lifecycle/object_recovery.py | Pure domain decision whether a specific operation is safe to resume | Recovery sequencing or retries |
-| domain/charts/drawing/specifications.py | Canonical schema for each drawing tool and anchor semantics | Catalog registration or runtime platform mapping |
+| domain/charts/drawing/specifications.py | Canonical schema for each drawing tool: stable ID, family, anchor semantics, static property schema/defaults and declarative shared-constraint references | Constraint evaluation, family geometry algorithms, catalog registration or runtime platform mapping |
 | domain/charts/drawing/drawing_tool_catalog.py | Single canonical catalog composition and lookup | Tool geometry or runtime support claims |
 
 ## MetaTrader visual-adapter ownership
@@ -497,7 +497,7 @@ This section records the source-level follow-up audit against the current featur
 | ports/desktop_port.py | Retain; callable desktop target/window observation Protocols only. | Request/result schemas must use existing neutral identifiers/types or a separately justified shared Contract. Its current source Docstring must not be read as permission for the Port to own data schemas. Do not create a generic desktop Contract merely to mirror each method. |
 | ports/input_port.py | Retain; boundary already follows the intended split. | Callable dispatch Protocols belong here; command and receipt data belong to contracts/interaction.py. Do not redeclare either side. |
 
-The five pre-existing Port Docstring drift items remain `broker_metadata_port.py`, `market_data_port.py`, `terminal_port.py`, `desktop_port.py` and `repository_port.py`; they are not changed by this chart-boundary alignment. The six chart-boundary source Docstrings (`market_regime.py`, `market_snapshot.py`, drawing `planning.py`, `analytical_tool_adapter.py`, `tool_selector.py` and geometry `coordinates.py`) were aligned to the exclusive ownership decisions in this register. These edits change documentation strings only: no executable definition, import, dependency, runtime behavior or test was added or changed. The source files remain non-executable placeholders where previously identified.
+The five pre-existing Port Docstring drift items remain `broker_metadata_port.py`, `market_data_port.py`, `terminal_port.py`, `desktop_port.py` and `repository_port.py`; they are not changed by this chart-boundary alignment. The eight chart-boundary source Docstrings (`market_regime.py`, `market_snapshot.py`, drawing `planning.py`, `analytical_tool_adapter.py`, `tool_selector.py`, geometry `coordinates.py`, drawing `specifications.py` and `drawing_interactor.py`) were aligned to the exclusive ownership decisions in this register. These edits change documentation strings only: no executable definition, import, dependency, runtime behavior or test was added or changed. The source files remain non-executable placeholders where previously identified.
 
 ### Repository and storage determination
 
