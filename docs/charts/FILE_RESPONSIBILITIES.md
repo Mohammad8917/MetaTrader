@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.18
+- Document version: 0.4.19
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1146,7 +1146,7 @@ These edits change module Docstrings only. No imports, executable definitions, r
 
 Baseline: 83371b7ab67dd60bc83287ac1fd71eabce11188d.
 
-- Replaced the empty tests/architecture/test_layer_boundaries.py with six standard-library unittest checks. They parse the complete source tree and enforce the currently approved inward dependency direction, no I/O imports in Domain/Contracts/Ports/Safety, no callable Protocols in Contracts, no data-model classes or module-level functions in Ports, and selected direct prohibitions on MT5 hidden channels and order-execution symbols.
+- Replaced the empty tests/architecture/test_layer_boundaries.py with six standard-library unittest checks. They parse the complete source tree and enforce the currently approved inward dependency direction, no I/O imports in Domain/Contracts/Ports/Safety/Application/Intelligence/Interaction, no callable Protocols in Contracts, no data-model classes or module-level functions in Ports, and selected direct prohibitions on MT5 hidden channels and order-execution symbols.
 - Populated .github/workflows/ci.yml with a CPython 3.13/3.14/3.15 matrix. It compiles source and architecture tests, then runs the static architecture suite. It has read-only repository permissions, bounded execution time and concurrency cancellation.
 - Pinned actions/checkout v7.0.1 to 3d3c42e5aac5ba805825da76410c181273ba90b1 and actions/setup-python v7.1.0 to 6d4fd22b20465ccc0f7354476588e8df7c9ca0e0.
 - Populated .python-version with 3.15.3. The CI matrix deliberately specifies each supported minor series separately, allowing the action to resolve its latest patch release.
