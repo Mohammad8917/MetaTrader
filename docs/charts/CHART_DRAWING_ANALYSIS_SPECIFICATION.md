@@ -71,12 +71,12 @@ A gap may not be marked SPECIFIED from a file name, short Docstring, catalogue e
 
 ### GAP-VIS-01 — Proposed payload contract (IN REVIEW)
 
-This is a candidate design for review, not an approved implementation contract. It resolves the main ambiguity without creating another Contract, Port or capture path.
+The architectural representation decision is fixed: the existing future `contracts/visual_frame.py` carries one immutable `bytes` snapshot with frame metadata. This gap remains IN REVIEW because the concrete pixel-layout vocabulary, named-platform resource ceilings, cancellation/failure evidence and real capture-adapter behavior are not yet independently validated. No additional Contract, Port or capture path is approved.
 
 **Boundary and representation**
 
 - Keep frame identity, capture timestamps/timebase, target association, dimensions, pixel format, color space, orientation, row stride, crop and image-local-to-screen mapping in the existing future `contracts/visual_frame.py` boundary. The shared `ports/visual_observation_port.py` remains the only frame-acquisition Protocol.
-- Prefer one self-contained immutable `bytes` snapshot as the initial payload representation. The capture adapter owns creation of the snapshot; after publication, no producer may mutate or reuse its storage. Consumers retain an ordinary reference for the duration of their work; normal object lifetime releases it. This avoids a borrowed-buffer lease/release protocol in the first implementation.
+- Use one self-contained immutable `bytes` snapshot as the payload representation. The capture adapter owns creation of the snapshot; after publication, no producer may mutate or reuse its storage. Consumers retain an ordinary reference for the duration of their work; normal object lifetime releases it. No borrowed-buffer lease/release protocol is part of the approved design.
 - Do not expose `memoryview` over mutable/reusable capture storage, native window handles, OS buffers, Pillow images, NumPy arrays, OpenCV matrices, GPU resources or other library/platform objects through Contracts or Ports.
 - A single bounded copy at the adapter boundary is acceptable if required to establish immutable ownership. Repeated or unbounded copies are not. Record and measure the actual copy count and peak memory.
 - The byte layout must be unambiguous: width, height, pixel format, color space, orientation and row stride must describe the exact byte sequence. Validate the required payload length using checked arithmetic before any pixel access; reject inconsistent dimensions, stride, format or length. Do not silently reinterpret, crop, rotate or normalize pixels without recording the transformation in frame metadata.
@@ -98,7 +98,7 @@ This is a candidate design for review, not an approved implementation contract. 
 
 **Review and closure evidence**
 
-Before changing this gap to SPECIFIED, independently approve the representation, pixel-layout vocabulary, copy policy, failure mapping and named-platform resource profile. Then require contract tests for immutable ownership, exact buffer-length/layout validation, overflow/degenerate dimensions, cancellation before/during/after capture, malformed/truncated data, concurrent requests, repeated captures, producer-buffer reuse and bounded peak memory. Adapter tests must prove the real capture implementation conforms; mocks alone are insufficient. Preserve the target Windows/MetaTrader build, display/DPI envelope, fixture version, command, measurements and commit SHA. No Android support claim follows from Windows evidence.
+Before changing this gap to SPECIFIED, independently review the fixed immutable-`bytes` representation and approve the concrete pixel-layout vocabulary, failure mapping and named-platform resource profile; verify the one-copy ceiling and bounded in-flight memory. Then require contract tests for immutable ownership, exact buffer-length/layout validation, overflow/degenerate dimensions, cancellation before/during/after capture, malformed/truncated data, concurrent requests, repeated captures, producer-buffer reuse and bounded peak memory. Adapter tests must prove the real capture implementation conforms; mocks alone are insufficient. Preserve the target Windows/MetaTrader build, display/DPI envelope, fixture version, command, measurements and commit SHA. No Android support claim follows from Windows evidence.
 
 ### GAP-VIS-03 — Chart evidence inventory and epistemic boundaries (IN REVIEW)
 
