@@ -7,7 +7,7 @@
 - **Date:** 2026-12-26
 - **Decision owner:** Repository/Project Owner
 - **Scope:** Chart-object adapters, drawing-tool catalog, visual interaction recovery, desktop window focus
-- **Related work:** WB-001 (existing in-progress architecture and ownership audit)
+- **Related work:** MetaTrader chart-architecture and file-responsibility review. The imported Foundation WB-001 report is not a MetaTrader work item or evidence source.
 
 ## Context
 
