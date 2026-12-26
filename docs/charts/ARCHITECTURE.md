@@ -1,7 +1,7 @@
 # Chart Architecture
 
 - Project: MetaTrader
-- Document version: 0.2.8
+- Document version: 0.2.9
 - Python target: CPython 3.13, 3.14 and 3.15; latest stable maintenance release of each supported series preferred. Latest stable CPython at this review: 3.15.3 (2026-12-26). Later stable feature series only after compatibility verification.
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -130,4 +130,4 @@ The intended interpreter policy is **CPython 3.13 as the minimum**, with **3.13,
 - Maintenance releases within a supported series SHOULD be adopted promptly after dependency and regression checks. A newer patch release does not change the declared minor-series support range.
 - The canonical package metadata, developer tooling, lockfile and CI matrix MUST agree with this policy. A documentation statement alone is not proof of support.
 
-**Current evidence limitation:** `pyproject.toml`, `.python-version` and `.github/workflows/ci.yml` are empty at the audited branch checkpoint. Therefore the 3.13–3.15 target is documented architecture intent, not yet executable/enforced compatibility. Do not claim Python support until package metadata, dependency resolution and the full CI matrix prove it.
+**Current evidence checkpoint (commit `13731d53a2ee13e0768a3d006b44a88a43aa8a36`, tree `ff0f6af2970f0803cdff23fe5cff6c412c30e685`):** `.python-version` contains `3.15.3`; `.github/workflows/ci.yml` is populated with CPython `3.13`, `3.14` and `3.15` jobs. The workflow run [51994673680](https://github.com/Mohammad8917/MetaTrader/actions/runs/51994673680) succeeded for this exact HEAD. However, the workflow only runs `compileall -q src tests/architecture` and the six static AST architecture tests under `tests/architecture`. It does not run product behavior tests, build/install the package, resolve dependencies, run Ruff/Mypy/coverage/security suites, or exercise a real MetaTrader client. `pyproject.toml` and `uv.lock` remain zero-byte. Consequently, the workflow proves only syntax and the currently encoded static architecture guards; it does not yet prove full CPython compatibility or product/platform support. The 3.13–3.15 range remains the declared target and must not be described as fully validated support until the complete quality, package and runtime test matrix passes. Re-read these values whenever the branch HEAD changes.

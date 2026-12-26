@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.19
+- Document version: 0.4.20
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -264,11 +264,11 @@ The analysis modules are separate only where they own distinct evidence transfor
 
 | File | Exclusive responsibility | Must not own |
 |---|---|---|
-| domain/analysis/market_structure.py | Classify validated swing points and structural sequences (including higher/lower highs and lows and structural breaks) | Pixel/candle detection, trend-strength scoring, market-bias conclusions or scenario composition |
-| domain/analysis/trend_analysis.py | Assess trend direction, persistence, strength and explicit invalidation from validated structural/price evidence | Swing extraction, momentum measurement, market-bias aggregation or trade execution |
+| domain/analysis/market_structure.py | Classify validated swing points and structural sequences; own structural range/balance, structural breaks/breakouts and retest findings derived from validated swing/price structure | Pixel/candle detection, volatility measurement, trend-strength scoring, final regime classification, final reversal confirmation, market-bias conclusions or scenario composition |
+| domain/analysis/trend_analysis.py | Assess trend direction, persistence, strength and explicit invalidation; emit trend weakening/failure evidence consumed by composite reversal-candidate assessment | Swing extraction, structural range/balance or retest ownership, momentum measurement, market-bias aggregation, final reversal/regime classification or trade execution |
 | domain/analysis/market_bias.py | Classify directional market bias from independently produced trend, structure and context findings | Recomputing source analyses, resolving evidence conflicts or issuing orders |
 | domain/analysis/momentum.py | Measure and classify momentum from normalized price/volume series with explicit lookback and units | Trend/market-bias ownership, volatility regime classification or signal execution |
-| domain/analysis/volatility.py | Measure realized/range volatility and volatility expansion/contraction from validated series | Market-regime policy, risk sizing, stop placement or market-data acquisition |
+| domain/analysis/volatility.py | Measure realized/range volatility and volatility expansion/contraction from validated series | Structural range/balance classification, market-regime policy, risk sizing, stop placement or market-data acquisition |
 | domain/analysis/price_action.py | Classify local candle/price-behavior formations and sequences from normalized OHLC observations | Pixel candle detection, multi-swing chart formations or named chart-pattern catalog ownership |
 | domain/analysis/chart_patterns.py | Classify multi-swing chart formations from validated structural pivots and price geometry | Pixel detection, raw candle extraction or generic price-action classification |
 | domain/analysis/support_resistance.py | Derive and represent support/resistance levels or zones from validated price/structure evidence, including strength and invalidation evidence | Supply/demand methodology, liquidity-sweep classification or drawing execution |
@@ -281,7 +281,9 @@ The analysis modules are separate only where they own distinct evidence transfor
 | intelligence/decision_engine.py | Coordinate approved analysis outputs into a traceable, human-reviewable conclusion while preserving conflicts, uncertainty and missing evidence | Domain calculations, acquisition, autonomous trading decisions, order submission or modification |
 
 Boundary clarifications:
-- `market_structure.py` extracts structural relationships from validated pivots; `trend_analysis.py` assesses trend behavior; `market_bias.py` classifies directional context from those findings. These must not become three competing trend engines.
+- `market_structure.py` owns structural range/balance, structural breaks/breakouts and retest findings from validated swing/price structure. `volatility.py` supplies volatility evidence only; low volatility/compression alone cannot establish a range. `trend_analysis.py` supplies trend direction/strength/persistence and invalidation/failure evidence; `market_bias.py` classifies directional context from independently produced findings. These must not become competing trend/regime engines.
+- A reversal candidate is a provisional composite hypothesis based on explicitly specified structural and trend evidence; no specialist may independently emit the final regime or assert a confirmed reversal. Preserve contradictory and insufficient evidence; final regime classification remains solely with `market_regime.py`.
+- A reusable derived-measure formula has one canonical owner in an existing specialist. Method consumers reference its output/version rather than copying the formula. Method-local intermediate calculations stay local and are not promoted into a duplicate measure inventory. ANA-01 specifies specialist interpretation; ANA-02 inventories only independently reusable measures.
 - `price_action.py` concerns local OHLC behavior; `chart_patterns.py` concerns multi-swing geometric formations. Both consume validated market data, never screenshot pixels.
 - `support_resistance.py`, `supply_demand.py` and `liquidity.py` represent distinct analytical concepts. Their outputs may overlap spatially but must retain method, evidence and provenance; do not merge them into one generic "levels" result.
 - `confluence.py` combines compatible evidence; `analysis_conflicts.py` classifies contradictions. Confluence must not hide a conflict or count correlated evidence as independent.
@@ -595,7 +597,7 @@ No Windows/Android parity is claimed. Desktop capture must be validated on the a
 
 This section assigns one test responsibility to every Python file under tests/. Test filenames describe intended scope only. The architecture guard is executable static AST inspection; it does not prove runtime behavior, adapter conformance or platform support. Package initializers define namespace boundaries only. Fixture modules provide deterministic test data and must not perform live acquisition.
 
-**Verified test inventory at tree d2c8b0baa17975a12fdce5c98ebe032fa3884f7d (commit c3aa7ed5c08dd999555b5f11a1642befe71ac91a):** 48 Python test files: 33 empty, 13 Docstring-only and one executable static architecture-test module. The architecture module contains six unittest test methods. The other 13 non-empty test files were fetched and inspected; each contains only a module Docstring. The six architecture checks inspect syntax trees and declared import boundaries; they are not product-behavior or runtime integration tests.
+**Verified test inventory at commit `13731d53a2ee13e0768a3d006b44a88a43aa8a36` (tree `ff0f6af2970f0803cdff23fe5cff6c412c30e685`):** 48 Python test files: 33 zero-byte, 14 Docstring-only and one executable static architecture-test module. The architecture module contains six unittest methods. All 14 non-empty non-architecture test files were fetched and inspected; each contains only a module Docstring. The six architecture checks inspect syntax trees and declared import boundaries; they are not product-behavior or runtime integration tests.
 
 | Test file | Exclusive test responsibility | Current file state |
 |---|---|---|
@@ -1139,7 +1141,7 @@ This follow-up supersedes the earlier outstanding source-Docstring drift notes a
 - `interaction/toolbar_navigation.py` builds only the toolbar-activation sub-sequence; `drawing_interactor.py` assembles the complete drawing sequence.
 - `application/drawing_workflow.py` consumes Domain ownership/protection and operation-eligibility decisions; it does not classify ownership or define lifecycle policy.
 
-These edits change module Docstrings only. No imports, executable definitions, runtime behavior, tests, configuration, CI workflow, GAP status or platform-support claim is added or changed. The repository remains documentation-only at this checkpoint; the empty project/test configuration and absence of executable tests remain blocking implementation and verification gaps.
+At the historical checkpoint represented by this source-Docstring alignment note, the edits changed module Docstrings only and no executable definitions, tests, configuration, CI workflow, GAP status or platform-support claim. The statement that the repository had no executable tests is historical and is superseded by the following infrastructure follow-up and the current checkpoint recorded below.
 
 
 ### Follow-up after register 0.4.17 — first executable architecture guard and CPython CI matrix
@@ -1150,7 +1152,19 @@ Baseline: 83371b7ab67dd60bc83287ac1fd71eabce11188d.
 - Populated .github/workflows/ci.yml with a CPython 3.13/3.14/3.15 matrix. It compiles source and architecture tests, then runs the static architecture suite. It has read-only repository permissions, bounded execution time and concurrency cancellation.
 - Pinned actions/checkout v7.0.1 to 3d3c42e5aac5ba805825da76410c181273ba90b1 and actions/setup-python v7.1.0 to 6d4fd22b20465ccc0f7354476588e8df7c9ca0e0.
 - Populated .python-version with 3.15.3. The CI matrix deliberately specifies each supported minor series separately, allowing the action to resolve its latest patch release.
-- Exact CI run 51994481478 completed success; all three matrix jobs and both compile/test steps succeeded on the exact commit above.
-- This is the first executable test infrastructure, not an implementation milestone. The product source remains 48 empty files plus 149 Docstring-only files. The AST checks currently guard an empty executable import graph; passing them does not verify any runtime boundary or capability.
+- Exact CI run 51994481478 completed successfully on its own historical commit; it is not the current-HEAD evidence reference. The current HEAD run is recorded in the current repository checkpoint below.
+- This is the first executable test infrastructure, not an implementation milestone. The product source inventory remains 197 files: 48 zero-byte and 149 Docstring-only; the separate `src/__init__.py` marker is outside the product package count. The AST checks guard declared syntax/import boundaries; passing them does not verify runtime behavior or capability.
 - pyproject.toml and uv.lock remain empty by deliberate deferral: packaging backend, distribution metadata, dependency policy and lock generation have not yet been selected and independently validated. Do not mark packaging, dependency management, Ruff, Mypy or coverage as enforced.
 - The previous 12-file Docstring-drift note is superseded by the read-back and atomic source-Docstring alignment commit 256498392fa0583f1732ed64b11726587b49bd66. No GAP status was changed by this infrastructure work.
+
+
+### Current repository evidence checkpoint — 2026-12-26
+
+Baseline commit: `13731d53a2ee13e0768a3d006b44a88a43aa8a36`  
+Git tree: `ff0f6af2970f0803cdff23fe5cff6c412c30e685`
+
+- The source tree contains 198 tracked `src/*.py` files: the separate root `src/__init__.py` is zero-byte; the 197 product files comprise 48 zero-byte files and 149 Docstring-only files. No executable product implementation is established by this inventory.
+- The test tree contains 48 tracked Python files: 33 zero-byte, 14 Docstring-only and one executable architecture-test module with six unittest methods. The 14 Docstring-only files were fetched and inspected at this checkpoint.
+- CI run [51994673680](https://github.com/Mohammad8917/MetaTrader/actions/runs/51994673680) completed successfully for this exact HEAD. Its matrix covers CPython 3.13, 3.14 and 3.15, but its only commands are `compileall -q src tests/architecture` and unittest discovery under `tests/architecture`. This is syntax/static-guard evidence only—not product behavior, packaging, security runtime, visual analysis, drawing accuracy or MT5 integration evidence.
+- `.python-version` contains `3.15.3`. `pyproject.toml` and `uv.lock` are zero-byte. Dependency resolution, package build/install, Ruff, Mypy strict, coverage and product test enforcement are not established.
+- These counts and claims are scoped to the exact commit/tree above. Any later source/test tree change requires a fresh inventory and evidence read-back before the figures are reused.
