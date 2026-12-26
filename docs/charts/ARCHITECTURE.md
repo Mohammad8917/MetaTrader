@@ -14,9 +14,9 @@ Build a visual-only, verifiable MT5 chart understanding and drawing subsystem. I
 
 ## Normative chart, drawing and analysis specification
 
-[CHART_DRAWING_ANALYSIS_SPECIFICATION.md](CHART_DRAWING_ANALYSIS_SPECIFICATION.md) is the normative product-behavior specification for chart perception, chart geometry, drawing tools and lifecycle, market analysis, analysis-to-drawing integration, visual autonomy, safety and acceptance evidence. This architecture document defines layer/platform boundaries; the normative specification defines what the product must do. The [File Responsibility Register](FILE_RESPONSIBILITIES.md) assigns exclusive source/test ownership. These documents must be kept consistent.
+[CHART_DRAWING_ANALYSIS_SPECIFICATION.md](CHART_DRAWING_ANALYSIS_SPECIFICATION.md) is the single register for unresolved capability-level specification gaps in chart perception, geometry, drawing tools and market analysis. It supplements, but does not duplicate, the architecture and ownership decisions. This document defines layer/platform boundaries; the [File Responsibility Register](FILE_RESPONSIBILITIES.md) remains the exclusive authority for file/test ownership and responsibility boundaries; the gap register records only unresolved method-, geometry-, capability- and evidence-level details.
 
-No chart/drawing/analysis capability may be considered fully specified merely because a source path has a responsibility entry. Each capability must satisfy the specification's input/output, algorithm or geometry semantics, preconditions, uncertainty, failure, authorization, verification and acceptance requirements. No implementation or platform-support claim follows from documentation alone.
+Do not restate ownership or architectural rules in the gap register. A capability is not fully specified or accepted merely because its owner is assigned or a gap is marked specified. Implementation, tests and platform support require independent, reproducible evidence.
 
 ## Ownership
 
