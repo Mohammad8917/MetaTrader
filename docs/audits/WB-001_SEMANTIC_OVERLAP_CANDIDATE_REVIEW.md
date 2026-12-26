@@ -1,9 +1,9 @@
 # WB-001 Semantic-Overlap Candidate Review
 
 **Report ID:** MT5HF-AUDIT-WB001-OVERLAP-001  
-**Version:** 1.3.56  
+**Version:** 1.3.57  
 **Review type:** Definition-level disposition, full-row cross-domain screening and source-mapping reconciliation  
-**Status:** Current review snapshot: Matrix v1.3.272 (731 unique rows; 700 active `Not assessed`, 31 `Not applicable`); proposed Master Policy v1.3.51 and Governance v1.1.21 remain pending formal acceptance; specialist-standard alignment targets are not yet synchronized to Master v1.3.51. §§149–160 retain prior findings; §161 clarifies the remaining GOV-070 gap as absence of a reconciled per-row disposition index, not absence of all prior row/family reviews; §162 establishes that the 300 parser candidates are canonical-plus-supporting Source-field co-occurrences, not 300 proven direct cross-domain relationships; §163 adds the 300-row snapshot index and distinguishes exact audit/XDOM text hits from completed semantic dispositions. The accepted Master Policy v1.3.25 remains authoritative. No implementation compliance is inferred; WB-001 remains `IN_PROGRESS`.
+**Status:** Current review snapshot: Matrix v1.3.273 (731 unique rows; 700 active `Not assessed`, 31 `Not applicable`); proposed Master Policy v1.3.51 and Governance v1.1.21 remain pending formal acceptance; specialist-standard alignment targets are not yet synchronized to Master v1.3.51. §§149–160 retain prior findings; §161 clarifies the remaining GOV-070 gap as absence of a reconciled per-row disposition index, not absence of all prior row/family reviews; §162 establishes that the 300 parser candidates are canonical-plus-supporting Source-field co-occurrences, not 300 proven direct cross-domain relationships; §163 adds the 300-row snapshot index and distinguishes exact audit/XDOM text hits from completed semantic dispositions; §164 revalidates the 20 supplemental audit-hit candidates against current source clauses, refreshes XDOM-023–027 source evidence, corrects six parenthetical Source-segment parsing errors and records the remaining seven partial evidence-pointer gaps. The accepted Master Policy v1.3.25 remains authoritative. No implementation compliance is inferred; WB-001 remains `IN_PROGRESS`.
 **Repository:** `Mohammad8917/MT5-HUMAN-FOUNDATION`  
 **Historical initial Matrix review baseline:** v1.3.230; v1.3.176 corrected GOV-020's unsupported supporting-source attribution; v1.3.177 narrowed GOV-017 to atomicity; v1.3.178 aligned GOV-001's verification method with its implementation/evidence traceability criterion; v1.3.179 narrowed DEL-012's verification to committed-lockfile presence, leaving consistency and frozen-install checks with DEL-002 and DEL-014; v1.3.180 added the dedicated Lead Owner field; v1.3.181 narrowed GOV-020's criterion to avoid restating Accountable Requirement Owner uniqueness. Governance v1.1.19 defines the role boundaries, separates cross-domain relationship inventory from acceptance-conflict prevention, and now separates required-check policy, failed-check blocking and mandatory-check disablement ownership. Delivery v1.0.30 separates non-mandatory CI exception transparency, anti-suppression behavior and a version-controlled mandatory-gate/status-context inventory. No requirement was removed or weakened.  
 **Reviewed Matrix state:** 731 unique rows; 700 active rows `Not assessed`; 31 `Not applicable`; 640 Mandatory, 88 Recommended and 3 Optional; no `Compliant` or `Waived` rows.
@@ -4239,7 +4239,7 @@ The `evidence pointer` state is copied from the Matrix. `Partial pointer only` m
 | `ARCH-065` | Architecture §4.2 | Master §2.0.3 (supporting parent-policy requirement) | — | §71 | Not recorded | Architecture and Boundaries | Not assessed |
 | `ARCH-074` | Architecture §3.1.2 | Master §23.1 (module/package ownership) | — | §71 | Not recorded | Architecture and Boundaries | Not assessed |
 | `ARCH-078` | Architecture §3.1.11 | Master §2.0.3 (supporting parent-policy requirement) | — | §71 | Not recorded | Architecture and Boundaries | Not assessed |
-| `DEL-001` | Delivery §1.1 (canonical | stricter specialist control requiring uv without an alternative-manager exception); Master §13.2.1 (supporting parent-policy requirement with a general approved-alternative allowance); Master §2.0.7 (supporting reproducibility principle) | — | §67 | Not recorded | Dependency, Build, Release and CI | Not assessed |
+| `DEL-001` | Delivery §1.1 (canonical; stricter specialist control requiring uv without an alternative-manager exception) | Master §13.2.1 (supporting parent-policy requirement with a general approved-alternative allowance); Master §2.0.7 (supporting reproducibility principle) | — | §67 | Not recorded | Dependency, Build, Release and CI | Not assessed |
 | `DEL-003` | Delivery §4.1 (canonical) | Master §2.0.7 (supporting reproducibility principle); Master §13.6 (supporting clean-environment command documentation) | — | §67 | Not recorded | Dependency, Build, Release and CI | Not assessed |
 | `DEL-004` | Delivery §2.2 (canonical) | Delivery §3.1.8 (non-normative cross-reference to DEL-050); Testing §6.1.3 (supporting per-interpreter coverage gate) | XDOM-025 | §87 | Not recorded | Dependency, Build, Release and CI | Not assessed |
 | `DEL-007` | Delivery §7.1 (canonical) | Master §19.2 (supporting component-level evidence requirement); Master §15.11 (supporting exact-commit CI-evidence rule) | — | §67 | Not recorded | Dependency, Build, Release and CI | Not assessed |
@@ -4284,9 +4284,9 @@ The `evidence pointer` state is copied from the Matrix. `Partial pointer only` m
 | `GOV-019` | Governance §9.2.1 | Master §23.5 (non-normative process cross-reference); Master §2.0.9 (supporting no-unnecessary-abstraction principle) | — | §65 | Not recorded | Governance and Compliance Evidence | Not assessed |
 | `GOV-021` | Governance §9.4.1 (canonical) | Master §23.6 (accepted parent-policy overlap; proposed v1.3.44 §23.6 non-normative process cross-reference pending acceptance) | XDOM-001, XDOM-002, XDOM-006, XDOM-007, XDOM-009, XDOM-010, XDOM-011, XDOM-012, XDOM-013, XDOM-014, XDOM-015, XDOM-016, XDOM-017, XDOM-019, XDOM-020, XDOM-029, XDOM-030 | §64, §65, §66, §67, §68, §69, §70, §71, §72, §73, §74, §75, §76 | Partial pointer only | Governance and Compliance Evidence | Not assessed |
 | `GOV-022` | Governance §9.5.1 (canonical) | Master §23.7 v1.3.25 (accepted normative parent-policy overlap; proposed v1.3.44 non-normative process cross-reference pending acceptance) | XDOM-002 | §65 | Not recorded | Governance and Compliance Evidence | Not assessed |
-| `GOV-023` | Governance §9.6.1 (proposed canonical | pending accepted-Master alignment); Master §23.6 v1.3.25 (accepted normative overlap; proposed v1.3.44 §23.6 non-normative cross-reference pending acceptance) | XDOM-001 | §65 | Not recorded | Governance and Compliance Evidence | Not assessed |
-| `GOV-112` | Governance §9.6.2 (proposed canonical | pending accepted-Master alignment); Master §23.6 v1.3.25 (accepted normative overlap; proposed v1.3.44 §23.6 non-normative cross-reference pending acceptance) | XDOM-001, XDOM-002, XDOM-007, XDOM-009, XDOM-011, XDOM-012, XDOM-013, XDOM-014, XDOM-015, XDOM-016 | §65, §67, §68, §69, §70, §71, §72, §73, §74, §75, §76 | Partial pointer only | Governance and Compliance Evidence | Not assessed |
-| `GOV-114` | Governance §9.6.3 (proposed canonical | pending accepted-Master alignment); Master §23.6 v1.3.25 (accepted normative overlap; proposed v1.3.44 §23.6 non-normative cross-reference pending acceptance) | XDOM-001, XDOM-002, XDOM-007, XDOM-009, XDOM-011, XDOM-012, XDOM-013, XDOM-014, XDOM-015, XDOM-016 | §65, §67, §68, §69, §70, §71, §72, §73, §74, §75, §76 | Partial pointer only | Governance and Compliance Evidence | Not assessed |
+| `GOV-023` | Governance §9.6.1 (proposed canonical; pending accepted-Master alignment) | Master §23.6 v1.3.25 (accepted normative overlap; proposed v1.3.44 §23.6 non-normative cross-reference pending acceptance) | XDOM-001 | §65 | Not recorded | Governance and Compliance Evidence | Not assessed |
+| `GOV-112` | Governance §9.6.2 (proposed canonical; pending accepted-Master alignment) | Master §23.6 v1.3.25 (accepted normative overlap; proposed v1.3.44 §23.6 non-normative cross-reference pending acceptance) | XDOM-001, XDOM-002, XDOM-007, XDOM-009, XDOM-011, XDOM-012, XDOM-013, XDOM-014, XDOM-015, XDOM-016 | §65, §67, §68, §69, §70, §71, §72, §73, §74, §75, §76 | Partial pointer only | Governance and Compliance Evidence | Not assessed |
+| `GOV-114` | Governance §9.6.3 (proposed canonical; pending accepted-Master alignment) | Master §23.6 v1.3.25 (accepted normative overlap; proposed v1.3.44 §23.6 non-normative cross-reference pending acceptance) | XDOM-001, XDOM-002, XDOM-007, XDOM-009, XDOM-011, XDOM-012, XDOM-013, XDOM-014, XDOM-015, XDOM-016 | §65, §67, §68, §69, §70, §71, §72, §73, §74, §75, §76 | Partial pointer only | Governance and Compliance Evidence | Not assessed |
 | `GOV-104` | Governance §1.11 (canonical) | specialist-standard Normative language headers (supporting summaries); Master §1.1.1 (non-normative cross-reference); Master §1.1.2 (non-normative cross-reference); Master §1.1.3 (supporting drafting-correction requirement); Master §1.1.4 (supporting examples/descriptive-text boundary); Master §1.1.5 (supporting normative-term consistency) | — | §65 | Not recorded | Governance and Compliance Evidence | Not assessed |
 | `GOV-033` | Master §22.2 (canonical) | Governance §1.6 (non-normative authority cross-reference); Master §§1.2.1–1.2.4 (supporting policy hierarchy and precedence) | — | §65 | Not recorded | Governance and Compliance Evidence | Not assessed |
 | `GOV-036` | Master §21.5 (canonical) | Master §21.2 (supporting prohibition on informal policy replacement or circumvention); Governance §4.5 (supporting specialist policy-history audit control) | XDOM-028 | §87, §156, §157 | Not recorded | Governance and Compliance Evidence | Not assessed |
@@ -4315,7 +4315,7 @@ The `evidence pointer` state is copied from the Matrix. `Partial pointer only` m
 | `GOV-072` | Governance §9.5.2 (canonical) | Master §23.7 v1.3.25 (supporting parent-policy planning; proposed v1.3.44 non-normative process cross-reference pending acceptance) | XDOM-002 | §65 | Not recorded | Governance and Compliance Evidence | Not assessed |
 | `GOV-113` | Governance §9.5.2.1 (canonical) | Master §23.7 v1.3.25 (supporting parent-policy planning; proposed v1.3.44 non-normative process cross-reference pending acceptance) | XDOM-002 | §65 | Not recorded | Governance and Compliance Evidence | Not assessed |
 | `GOV-073` | Governance §9.5.3 (canonical) | Master §23.7 v1.3.25 (accepted normative parent-policy deprecation-plan requirement; proposed v1.3.44 non-normative process cross-reference pending acceptance) | XDOM-002 | §65 | Not recorded | Governance and Compliance Evidence | Not assessed |
-| `GOV-074` | Governance §9.5.4 (proposed canonical | pending accepted-Master alignment); Master §23.7 v1.3.25 (accepted normative overlap; proposed v1.3.44 §23.7 non-normative cross-reference pending acceptance) | XDOM-002 | §65 | Not recorded | Governance and Compliance Evidence | Not assessed |
+| `GOV-074` | Governance §9.5.4 (proposed canonical; pending accepted-Master alignment) | Master §23.7 v1.3.25 (accepted normative overlap; proposed v1.3.44 §23.7 non-normative cross-reference pending acceptance) | XDOM-002 | §65 | Not recorded | Governance and Compliance Evidence | Not assessed |
 | `GOV-075` | Governance §11.2 (canonical) | Governance §11.1 (non-normative cross-reference to GOV-005); Master §24.6 (non-normative process cross-reference to GOV-075) | — | §65 | Not recorded | Governance and Compliance Evidence | Not assessed |
 | `GOV-080` | Master §22.2 (canonical) | Governance §1.7 (non-normative authority cross-reference); Master §1.2 (supporting policy scope and precedence); Master §21.1 (supporting mandatory repository-wide policy authority); Master §22.1 (supporting parent-policy authority); Master §23.4 (supporting Master Policy ownership) | — | §65 | Not recorded | Governance and Compliance Evidence | Not assessed |
 | `GOV-081` | Master §22.2 (canonical) | Governance §1.8 (non-normative authority cross-reference); Master §22.1 (supporting specialist-standard authority); Master §23.4 (supporting specialist-domain ownership); Master §1.2.1 (supporting parent-policy requirement); Master §1.2.3 (supporting parent-policy requirement); Master §2.1.2 (supporting parent-policy requirement); Master §19.1 (supporting parent-policy rule) | — | — | Not recorded | Governance and Compliance Evidence | Not assessed |
@@ -4509,10 +4509,86 @@ The `evidence pointer` state is copied from the Matrix. `Partial pointer only` m
 | `DEL-059` | Delivery §2.7.3 (canonical) | Master §14 (supporting canonical toolchain requirements) | — | — | Not recorded | Dependency, Build, Release and CI | Not assessed |
 | `DEL-060` | Delivery §3.2.2 (canonical) | Master §17.19 (non-normative cross-reference to DEL-060/TEST-016/SEC-058) | — | §66, §67, §150 | Not recorded | Dependency, Build, Release and CI | Not assessed |
 | `DEL-061` | Delivery §1.7.2 (canonical) | Master §13.4.3 (non-normative cross-reference to DEL-061); Testing §2.3 (supporting; mock-only tests do not prove real integration) | XDOM-031 | §150, §158 | Not recorded | Dependency, Build, Release and CI | Not assessed |
-| `GOV-109` | Master §21.7 (canonical policy-violation acceptance gate | non-waivable Python-version constraints are separately traced by PY-026/PY-027); Master §21.1 (supporting mandatory-policy compliance condition); Master §21.2 (supporting no-local-override or circumvention rule); Master §3.10.3 (supporting section-specific acceptance-blocking rule); Governance §5.1 and Master §18 (non-normative cross-reference to the canonical Governance waiver process) | — | §65 | Not recorded | Governance and Compliance Evidence | Not assessed |
+| `GOV-109` | Master §21.7 (canonical policy-violation acceptance gate; non-waivable Python-version constraints are separately traced by PY-026/PY-027) | Master §21.1 (supporting mandatory-policy compliance condition); Master §21.2 (supporting no-local-override or circumvention rule); Master §3.10.3 (supporting section-specific acceptance-blocking rule); Governance §5.1 and Master §18 (non-normative cross-reference to the canonical Governance waiver process) | — | §65 | Not recorded | Governance and Compliance Evidence | Not assessed |
 
 ### D. Remaining acceptance boundary
 
 This index closes the *reconciliation/navigation artifact* gap, not the semantic disposition itself. Every row still needs a recorded outcome: direct relationship with justified XDOM; explicit non-normative cross-reference; supporting parent-policy context; multi-standard co-occurrence without direct relationship; false-positive source attribution; or unresolved pending deeper clause comparison. Each disposition must cite the exact canonical and supporting clauses and explain whether a new or existing XDOM is applicable, or why none is.
 
 GOV-070 remains `Not assessed` until the index is reviewed against the complete standards/work-stage inventory and all 300 row dispositions are supported and accepted. GOV-111 remains `Not assessed` until acceptance criteria are compared across the identified relationships and conflicts are dispositioned. GOV-021, GOV-068, GOV-071, GOV-112 and GOV-114 retain their separate direct-overlap, duplicate, comparison and transitive-overlap acceptance requirements. No XDOM, requirement ID, owner, Lead Owner, Source field, acceptance criterion or compliance status was changed. No implementation or compliance proof is claimed.
+
+
+## 164. Current-source review of supplemental audit-hit candidates and Source-segment parser correction (2026-12-26)
+
+**Exact review base:** feature branch `feature/chart-architecture-foundation`, pre-review HEAD `57bc346983a86949185257b11e12114d3e36509e`; Matrix v1.3.272 blob `75631821ae428a9e4bfdfaba8922d5a143762a08`; this report v1.3.56 blob `802860b3693edd58c4cac86fcacdad425219e2fb`. The current-source readback was performed against that exact feature-branch snapshot. Matrix v1.3.273 subsequently refreshes the evidence pointers for XDOM-023–027 to this section; no requirement or XDOM definition was changed.
+
+### A. Disposition of the 20 supplemental audit-hit rows
+
+The 20 rows whose §163 locator appears only in §87 or §§149–158, rather than in the family-review sections §§64–76, were checked against their current Matrix source mapping, acceptance criterion, and current specialist clause text:
+
+| Existing relationship / classification | Candidate rows | Current clause-level disposition |
+|---|---|---|
+| XDOM-023 — operational behavior ↔ verification | REL-001, REL-029, REL-050, TEST-054, TEST-055 | Complementary, bounded relationship. Reliability owns operational states, partial-completion detection and reconciliation; Testing owns the corresponding recovery, cancellation and partial-completion test obligations. A test obligation does not prove the production recovery/reconciliation path exists or is complete. |
+| XDOM-024 — broad input validation ↔ security-specific validation | QUAL-066, SEC-038 | Complementary, non-duplicate scopes. Quality §7.5 owns input validation at applicable trust boundaries; Security §2.3 adds the security-specific encoding and range checks for untrusted input. Neither acceptance criterion replaces the other. |
+| XDOM-025 — interpreter policy ↔ CI/support matrix ↔ coverage | DEL-004, DEL-021, DEL-022, PY-004, TEST-030 | Complementary, three-domain relationship. Master owns interpreter lifecycle and complete quality-gate policy; Delivery owns the OS/dependency matrix, support-evidence prerequisite and end-of-life matrix update; Testing owns per-interpreter coverage. Coverage is one component and cannot prove the whole quality gate or OS/dependency support. |
+| XDOM-026 — requirement-to-test traceability ↔ observable assertions | QUAL-070 | Complementary. Quality §7.9 requires tests tied to observable requirements; Testing §3.1 requires each test to contain an observable assertion tied to intended behavior. Requirement-level traceability and per-test assertion quality remain distinct. |
+| XDOM-027 — security/authorization contract ↔ fail-closed verification | ARCH-039, SEC-064 | Complementary. Architecture §5.8 defines applicable security and authorization requirements in boundary contracts; Security §7.9 requires tests proving fail-closed behavior. Contract definition is not implementation proof, and a negative test does not replace the contract. |
+| XDOM-028 — accepted policy-history safeguards ↔ specialist auditability | GOV-036, GOV-051 | Confirmed partial scope overlap, not a resolved duplicate. Master §21.5 contains the successor, traceable-change and policy-owner-approval preconditions; Governance §4.5 states the broader auditability obligation. Retain both records pending canonical-source, duplicate and conflict disposition and owner approval. §§156–157 remain the current bounded disposition. |
+| XDOM-031 — dependency/security evidence handoff and distinct test triggers | DEL-046, DEL-061 | Complementary triggers. DEL-046 applies to Python-code changes; DEL-061 applies to dependency/lockfile changes and requires affected-integration evidence or a scope-specific evidence-backed non-applicability rationale. Exact-commit evidence may be reused only when both triggers apply and the same evidence independently meets both criteria. §§150 and 158 already record this boundary. |
+| Already explicitly cross-referenced; no XDOM | TEST-019 | Master §11.2.2 explicitly points to Testing §3.5. The Master SHOULD-level recommendation to avoid opaque fixtures/broad global `autouse` use is distinct from Testing's MUST-level fixture-explicitness requirement. No additional XDOM is justified. |
+
+**Candidate set:** ARCH-039; DEL-004, DEL-021, DEL-022, DEL-046, DEL-061; GOV-036, GOV-051; PY-004; QUAL-066, QUAL-070; REL-001, REL-029, REL-050; SEC-038, SEC-064; TEST-019, TEST-030, TEST-054, TEST-055 — exactly 20 distinct requirement rows. Eighteen are supported by §87; DEL-046 and DEL-061 are supported by §§150/158.
+
+No new XDOM is justified by this bounded review. The existing XDOM-023–028 and XDOM-031 records preserve distinct owners and acceptance outcomes. TEST-019 is already explicitly linked. This is definition-level disposition only; all linked requirement rows remain `Not assessed`.
+
+### B. Current source snapshots and limitations
+
+The current branch source clauses were re-read at these exact snapshots:
+
+- Architecture v1.1.15 — blob `1afa2e06d3e63e4971d97aef6b6edb882efadfec`; clause §5.8.
+- Delivery v1.0.33 — blob `cc3f6f57db0ed6eed5133adeb8440a80378ac6af`; clauses §§1.7.2, 2.2, 2.4, 2.5 and 3.1.4.
+- Proposed Master Policy v1.3.51 — blob `43474e75480507a7b09848cbf9442c41c9264579`; clauses §§3.3.1, 3.5, 11.2.2, 21.4.3–21.4.4 and 21.5. This proposal remains unaccepted. The accepted v1.3.25 baseline remains authoritative; its historical blob could not be re-read through the current repository file/blob path in this bounded pass. Therefore this readback does not establish accepted-baseline alignment for XDOM-025.
+- Governance v1.1.21 — blob `e77f11d5d2999aeedf4fc1cb494a39d239f9b694`; clauses §§4.5, 9.5.4 and 9.6.1–9.6.3.
+- Quality v1.0.26 — blob `035d556357daa1f3550dfb2c3b1b320a91eaaeba`; clauses §§7.5 and 7.9.
+- Reliability v1.0.14 — blob `05828f1f0a30c2db7c7edb75bae8df618d29549a`; clauses §§1.3, 5.5 and 5.6.
+- Security v1.1.19 — blob `53c3a9e557f1a30e123cfd03fb2f8c3a892ed2ab`; clauses §§2.3 and 7.9.
+- Testing v1.1.28 — blob `7d31f51f0b276e96d87eead8f4aee97275ae384d`; clauses §§2.3, 3.1, 3.5, 4.2.2, 4.2.3, 4.2.5 and 6.1.3.
+
+The readback supports the bounded relationship descriptions above. It does not prove full-document alignment, implementation, CI execution, test execution, runtime safety or compliance. Matrix v1.3.273 adds these current source references to XDOM-023–027 while retaining all existing relationship definitions and Not assessed statuses. XDOM-028 and XDOM-031 already have current-source revalidation recorded in §§157–158.
+
+### C. Seven partial evidence pointers in the 300-row candidate index
+
+The seven partial pointers are not accepted evidence and do not close their respective requirements:
+
+| Requirement | What the existing pointer supports | What remains missing |
+|---|---|---|
+| GOV-021 | §82 provides a partial policy-level comparison for XDOM-001/002. | The required per-overlap comparison of component/module responsibility, inputs/outputs, state ownership, side effects and dependencies; independent review. |
+| GOV-112 | §82 partially maps the direct-overlap control to XDOM-001. | The actual direct-overlap register and same-change evidence for each applicable responsibility-boundary change. |
+| GOV-114 | §82 partially maps the transitive-overlap control to XDOM-001. | Actual dependency-path evidence and same-change transitive-overlap review. |
+| GOV-067 | §§93, 95, 100 and 101 document selected local non-normative-summary corrections. | A complete inventory of all summaries, their normative markings and independent validation of the global inventory. |
+| GOV-116 | §§89–90, 95, 100 and 101 show selected stable-ID corrections. | A complete summary-to-canonical-ID inventory and independent validation. |
+| GOV-117 | §§89–90, 95, 100 and 101 show selected direct-link corrections. | A complete summary-to-canonical-source direct-link inventory and independent validation. |
+| GOV-068 | §§82–83, 87, 97–98 and 152–157 contain selected duplicate/scope comparisons. | Owner-approved canonical disposition for every candidate, proof-distinct or consolidation decisions, and where applicable consumer/evidence migration and actual record/approval evidence. No duplicate is declared resolved. |
+
+GOV-070, GOV-071 and GOV-111 have separate partial evidence and acceptance gates outside this 300-row candidate set; their status remains Not assessed. The 300-row index is not a substitute for their complete relationship inventory, acceptance/evidence comparison or conflict-disposition requirements.
+
+### D. Parenthetical Source-segment parsing correction
+
+The §163 index was initially generated by treating every semicolon as a Source-field delimiter. The Matrix rule is semicolon-delimited source ordering, but a semicolon inside balanced parentheses is part of the same source segment and is not a delimiter. A parenthesis-aware re-read of all 300 indexed Source fields found exactly six affected rows:
+
+- DEL-001
+- GOV-023
+- GOV-074
+- GOV-109
+- GOV-112
+- GOV-114
+
+Their §163 Canonical Source segment and Supporting Source references cells have been corrected to preserve the complete first source segment and the true supporting remainder. The Matrix Source fields themselves were not changed. The 300-row set, its standard memberships, 342 unordered distinct-standard pair incidences and 21 pair families remain unchanged; 279 rows contain two distinct standards and 21 contain three. No requirement ID, XDOM ID, source mapping, owner, Lead Owner, acceptance criterion, normative class or compliance status changed.
+
+### E. Controlled disposition
+
+- The 20 supplemental rows have a bounded current-source disposition; no additional XDOM or owner assignment is justified.
+- The seven partial pointers remain partial; GOV-021, GOV-067, GOV-068, GOV-112, GOV-114, GOV-116 and GOV-117 remain Not assessed.
+- GOV-070 and GOV-111 remain Not assessed; GOV-068 and GOV-071 retain their separate open acceptance gates.
+- WB-001 remains `IN_PROGRESS`; WB-002 and WB-003 remain `QUEUED` and MUST NOT start before WB-001 is accepted and closed.
+- No source code, tests, dependencies, build configuration or CI files changed. No test, build, CI, security scan, implementation compliance or independent acceptance is claimed.
