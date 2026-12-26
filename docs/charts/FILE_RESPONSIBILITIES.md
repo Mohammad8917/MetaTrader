@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.3.5
+- Document version: 0.3.6
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -34,7 +34,7 @@ These are architectural ownership decisions for existing paths, not claims that 
 | File | Exclusive responsibility | Must not own |
 |---|---|---|
 | adapters/desktop/screen_capture.py | Implement the Windows Desktop visual-frame acquisition capability and attach validated capture metadata | Shared capture policy, OCR, chart interpretation, calibration or persistent storage |
-| adapters/desktop/process_controller.py | Implement the bounded `ports/process_port.py` process-start capability for verified Windows Desktop environments, using structured arguments and explicit executable policy | MetaTrader-specific configuration, terminal readiness, window discovery/focus, arbitrary shell/command execution or trading operations |
+| adapters/desktop/process_controller.py | Future Windows Desktop implementation of the bounded `ports/process_port.py` process-start capability, using structured arguments and explicit executable policy; neither file is materialized yet | MetaTrader-specific configuration, terminal readiness, window discovery/focus, arbitrary shell/command execution or trading operations |
 | adapters/desktop/window_observer.py | Discover desktop windows and observe window identity, focus state and geometry | MT5 chart semantics, terminal readiness policy, drawing decisions |
 | adapters/desktop/mouse_controller.py | Execute authorized low-level mouse input and report execution/uncertainty | Coordinate meaning, drawing geometry, tool selection, ownership or verification |
 | adapters/desktop/keyboard_controller.py | Execute allowlisted low-level key input with bounded duration and safe key release | Tool selection policy, trading commands, focus policy or market analysis |
@@ -189,7 +189,7 @@ Existing files are not silently reassigned or deleted. Before implementation, ev
 
 ## Provisional overlap decisions
 
-- terminal_health.py and terminal_session.py must not maintain competing lifecycle state. Keep health-signal collection separate from session observation only if independent consumers and contracts justify it; otherwise consolidate.
+- `terminal_session.py` is currently docstring-only and is assigned the terminal-specific observation boundary; no runtime observation is implemented. `terminal_health.py` is empty and unresolved. Do not claim health collection or create a competing lifecycle state machine; a separate health module requires an approved visual signal source, typed evidence contract and independent consumer.
 - interaction/coordinate_clicks.py and adapters/desktop/mouse_controller.py are distinct only if the former owns freshness/frame validation and port dispatch while the latter owns low-level OS input.
 - interaction/action_sequence.py, visual_controller.py, drawing_interactor.py and application/drawing_workflow.py must not each orchestrate the entire drawing lifecycle. Their ownership is respectively sequence representation, interaction coordination, drawing-step execution and application workflow orchestration.
 - interaction/action_verification.py validates only interaction-dispatch receipts; Domain drawing_verification checks semantic/geometric correctness, and Application drawing_workflow owns the verification lifecycle. Vision only supplies observations.
