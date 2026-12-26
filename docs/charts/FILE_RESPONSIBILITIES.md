@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.32
+- Document version: 0.4.33
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -33,7 +33,7 @@ The minimum ownership crosswalk is:
 If a proposed requirement has no unambiguous owner, record it as an unresolved specification gap before creating a new file. If two rows claim the same decision or calculation, resolve the overlap before implementation. This crosswalk does not authorize implementation and does not change any existing source file.
 
 
-**Current inventory checkpoint (2026-12-26):** 197 Python source files remain; all 197 have an assigned responsibility and none remain in the unresolved queue (100% responsibility allocation). Seven approved future files are listed but are not yet present in the source tree. The first five consolidation removals are recorded in [ADR-0002](../adr/ADR-0002-remove-unconsumed-duplicate-placeholders.md); the six removals and eight retained decisions from the 14-file queue are recorded in [ADR-0003](../adr/ADR-0003-resolve-broker-and-observation-responsibilities.md). Counts exclude removed files and future files.
+**Current inventory checkpoint (2026-12-27):** 198 product Python source files remain; all 198 have an assigned responsibility and none remain in the unresolved queue (100% responsibility allocation). Six approved future files are listed but are not yet present in the source tree. The first five consolidation removals are recorded in [ADR-0002](../adr/ADR-0002-remove-unconsumed-duplicate-placeholders.md); the six removals and eight retained decisions from the 14-file queue are recorded in [ADR-0003](../adr/ADR-0003-resolve-broker-and-observation-responsibilities.md). Counts exclude removed files and future files.
 
 | File | Exclusive responsibility | Must not own |
 |---|---|---|
@@ -648,7 +648,8 @@ This section assigns one test responsibility to every Python file under tests/. 
 | `tests/unit/test_entry_exit_validation.py` | اعتبارسنجی قیمت‌های ورود/خروج، جهت، واحد و هم‌ترازی tick | خالی |
 | `tests/unit/test_instrument_constraints.py` | سازگاری متقابل SymbolSpecification و BrokerConstraints؛ بدون تکرار اعتبارسنجی فیلدهای منفرد | Docstring-only |
 | `tests/unit/test_market_data_freshness.py` | طبقه‌بندی freshness بر اساس timestamp/reference instant/thresholdهای ورودی؛ بدون clock/I/O | خالی |
-| `tests/unit/test_market_data_invariants.py` | invariantهای مدل‌های market data و هویت سری/رکورد منبع، و تفکیک دادهٔ ناقص/نامعتبر از مقدار صفر | Docstring-only؛ مالک آزمون موجود، بدون ایجاد فایل موازی |
+| `tests/unit/test_market_data_invariants.py` | invariantهای مدل‌های market data و هویت سری/رکورد منبع، و تفکیک دادهٔ ناقص/نامعتبر از مقدار صفر | ۴ آزمون اجرایی؛ مالک آزمون موجود، بدون ایجاد فایل موازی |
+| `tests/unit/test_temporal.py` | instant/interval semantics، timezone/DST، provenance ساعت منبع، نیمه‌بازبودن بازه و محاسبهٔ قطعی سن | ۲۱ آزمون اجرایی |
 | `tests/unit/test_multitimeframe_alignment.py` | هم‌ترازی پنجره‌های زمانی معتبر میان timeframeها؛ مستقل از تحلیل و conflict reconciliation | خالی |
 | `tests/unit/test_scenario_risk.py` | اعتبارسنجی ساختاری سناریو و محاسبات مستقل risk/reward با واحدهای دقیق؛ بدون مجوز یا اجرا | خالی |
 | `tests/unit/test_support_resistance.py` | استخراج/اعتبارسنجی سطوح حمایت و مقاومت از ساختار قیمت نرمال‌شده؛ مستقل از supply/demand و liquidity | خالی |
@@ -994,7 +995,7 @@ The instrument, temporal/market-data and safety source Docstrings were compared 
 - The separate market-data Port remains unavailable until an independent source is explicitly approved. It must not be used to fill missing, clipped, stale or uncertain visual values in market_observation.py.
 - The domain data policies remain separate: temporal semantics != freshness classification != batch quality != cross-record integrity != market-session membership != per-timeframe stream state. Their outputs may be composed, not duplicated.
 - The safety validators remain narrow; risk_validation.py composes their results. Manual-only prohibition, human authorization and technical input allowlisting are separate controls and all fail closed.
-- All reviewed instrument/market-data/safety source files are empty or Docstring-only. No instrument model, market-data policy, source adapter or safety validator is currently executable or verified by these files.
+- At the historical source-authority audit baseline, reviewed instrument/market-data/safety files were empty or Docstring-only. Since then, `domain/market_data/temporal.py`, `domain/market_data/price_series.py` and `domain/analysis/finding.py` have executable pure-Domain value semantics. No concrete market-data acquisition source, source adapter or safety validator is established by those additions.
 
 ### Remaining Source-Docstring ownership drift
 
@@ -1161,7 +1162,7 @@ Baseline: 83371b7ab67dd60bc83287ac1fd71eabce11188d.
 - Pinned actions/checkout v7.0.1 to 3d3c42e5aac5ba805825da76410c181273ba90b1 and actions/setup-python v7.1.0 to 6d4fd22b20465ccc0f7354476588e8df7c9ca0e0.
 - Populated .python-version with 3.15.3. The CI matrix deliberately specifies each supported minor series separately, allowing the action to resolve its latest patch release.
 - Exact CI run 51994481478 completed successfully on its own historical commit; it is not the current-HEAD evidence reference. The current HEAD run is recorded in the current repository checkpoint below.
-- This is the first executable test infrastructure, not an implementation milestone. The product source inventory remains 197 files: 48 zero-byte and 149 Docstring-only; the separate `src/__init__.py` marker is outside the product package count. The AST checks guard declared syntax/import boundaries; passing them does not verify runtime behavior or capability.
+- At that historical checkpoint this was the first executable test infrastructure, not an implementation milestone. The product source inventory then contained 197 files: 48 zero-byte and 149 Docstring-only; the separate `src/__init__.py` marker was outside the product package count. The AST checks guard declared syntax/import boundaries; passing them does not verify runtime behavior or capability.
 - pyproject.toml and uv.lock remain empty by deliberate deferral: packaging backend, distribution metadata, dependency policy and lock generation have not yet been selected and independently validated. Do not mark packaging, dependency management, Ruff, Mypy or coverage as enforced.
 - The previous 12-file Docstring-drift note is superseded by the read-back and atomic source-Docstring alignment commit 256498392fa0583f1732ed64b11726587b49bd66. No GAP status was changed by this infrastructure work.
 
