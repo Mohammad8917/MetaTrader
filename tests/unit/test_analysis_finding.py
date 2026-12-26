@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import unittest
 from dataclasses import FrozenInstanceError
+from datetime import datetime, timezone
 
 from mt5_human.domain.analysis.finding import (
     AnalysisFinding,
@@ -67,16 +68,16 @@ class AnalysisFindingModelTests(unittest.TestCase):
         )
         self.temporal = TemporalProvenance(
             event_time=SourceTimestamp(
-                __import__("datetime").datetime(2026, 6, 1, 10, tzinfo=__import__("datetime").timezone.utc),
+                datetime(2026, 6, 1, 10, tzinfo=timezone.utc),
                 "exchange-clock", "UTC", None, 0,
             ),
             observation_time=SourceTimestamp(
-                __import__("datetime").datetime(2026, 6, 1, 10, 0, 1, tzinfo=__import__("datetime").timezone.utc),
+                datetime(2026, 6, 1, 10, 0, 1, tzinfo=timezone.utc),
                 "capture-clock", "UTC", None, 0,
             ),
             reference_interval=TemporalIntervalProvenance(
-                SourceTimestamp(__import__("datetime").datetime(2026, 6, 1, 10, tzinfo=__import__("datetime").timezone.utc)),
-                SourceTimestamp(__import__("datetime").datetime(2026, 6, 1, 10, 1, tzinfo=__import__("datetime").timezone.utc)),
+                SourceTimestamp(datetime(2026, 6, 1, 10, tzinfo=timezone.utc)),
+                SourceTimestamp(datetime(2026, 6, 1, 10, 1, tzinfo=timezone.utc)),
             ),
         )
 
