@@ -443,6 +443,6 @@ Boundary clarifications:
 
 ## Responsibility queue status
 
-<badge>Resolved</badge> The 14-file queue has been fully adjudicated in [ADR-0003](../adr/ADR-0003-resolve-broker-and-observation-responsibilities.md): six empty, out-of-scope or duplicative modules were removed; eight modules were retained with exclusive responsibilities. No unresolved file remains in this queue. This is responsibility allocation, not implementation evidence.
+**Status: Resolved.** The 14-file queue has been fully adjudicated in [ADR-0003](../adr/ADR-0003-resolve-broker-and-observation-responsibilities.md): six empty, out-of-scope or duplicative modules were removed; eight modules were retained with exclusive responsibilities. No unresolved file remains in this queue. This is responsibility allocation, not implementation evidence.
 
 The approved future additions (`ports/process_port.py`, `adapters/desktop/process_controller.py`, `ports/visual_observation_port.py`, `contracts/visual_frame.py` and `contracts/vision_observations.py`) remain separate from the current source inventory and must not be created as empty placeholders.
