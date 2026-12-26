@@ -1,14 +1,14 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.3.6
+- Document version: 0.3.7
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
 This register defines exclusive ownership for the chart foundation files introduced in this change. Existing chart files remain subject to a subsequent file-by-file audit before implementation.
 
-**Current inventory checkpoint (2026-12-26):** 203 Python source files remain; 189 have an assigned responsibility and 14 remain in the unresolved queue (93.1% assigned). Five approved future files are listed but are not yet present in the source tree. The five consolidation removals and their evidence are recorded in [ADR-0002](../adr/ADR-0002-remove-unconsumed-duplicate-placeholders.md); counts exclude removed files and future files.
+**Current inventory checkpoint (2026-12-26):** 197 Python source files remain; all 197 have an assigned responsibility and none remain in the unresolved queue (100% responsibility allocation). Five approved future files are listed but are not yet present in the source tree. The first five consolidation removals are recorded in [ADR-0002](../adr/ADR-0002-remove-unconsumed-duplicate-placeholders.md); the six removals and eight retained decisions from the 14-file queue are recorded in [ADR-0003](../adr/ADR-0003-resolve-broker-and-observation-responsibilities.md). Counts exclude removed files and future files.
 
 | File | Exclusive responsibility | Must not own |
 |---|---|---|
@@ -116,8 +116,9 @@ Boundary changes:
 | File | Exclusive responsibility | Must not own |
 |---|---|---|
 | domain/charts/lifecycle/object_detection.py | Validate and normalize structured candidates already produced by Vision | Pixel-level detection or OCR |
-| domain/charts/lifecycle/matching.py | Match intended drawings to normalized observed objects | Image detection, ownership policy or mutation |
+| domain/charts/lifecycle/matching.py | Match intended drawings to normalized observed objects and consume optional deterministic duplicate-group results | Image detection, ownership policy or mutation |
 | domain/charts/lifecycle/drawing_verification.py | Verify one drawing object's semantic and geometric correctness | Chart-wide invariants, screenshot processing or recovery |
+| domain/charts/lifecycle/duplicate_detection.py | Pure deterministic grouping of duplicate/near-duplicate normalized chart-object observations, preserving ambiguity for matching.py | Pixel detection, intended-to-observed matching, ownership, destructive winner selection, mutation or persistence |
 | domain/charts/verification/visual_verifier.py | Verify operation-scoped chart-level invariants against before/after snapshots | Per-object geometry verification or ongoing readiness |
 | application/chart_state_workflow.py | Classify chart state changes and readiness from accepted observations | Operation-specific before/after verification |
 | domain/charts/lifecycle/reconciliation.py | Classify intended-versus-observed lifecycle discrepancies | Re-running matching or orchestrating recovery |
@@ -189,13 +190,13 @@ Existing files are not silently reassigned or deleted. Before implementation, ev
 
 ## Provisional overlap decisions
 
-- `terminal_session.py` is currently docstring-only and is assigned the terminal-specific observation boundary; no runtime observation is implemented. `terminal_health.py` is empty and unresolved. Do not claim health collection or create a competing lifecycle state machine; a separate health module requires an approved visual signal source, typed evidence contract and independent consumer.
+- `terminal_session.py` is currently docstring-only and is assigned the terminal-specific observation boundary; no runtime observation is implemented. `application/terminal_lifecycle.py` owns readiness/lifecycle coordination. A separate terminal-health module was removed because it had no distinct signal source, contract or consumer and would duplicate these owners.
 - interaction/coordinate_clicks.py and adapters/desktop/mouse_controller.py are distinct only if the former owns freshness/frame validation and port dispatch while the latter owns low-level OS input.
 - interaction/action_sequence.py, visual_controller.py, drawing_interactor.py and application/drawing_workflow.py must not each orchestrate the entire drawing lifecycle. Their ownership is respectively sequence representation, interaction coordination, drawing-step execution and application workflow orchestration.
 - interaction/action_verification.py validates only interaction-dispatch receipts; Domain drawing_verification checks semantic/geometric correctness, and Application drawing_workflow owns the verification lifecycle. Vision only supplies observations.
 - No Android adapter files are added in this phase. First define the required platform capability contract and validate actual target-device/MetaTrader constraints.
 - adapters/vision/scale_observer.py has no separate extraction responsibility while chart_scale_reader composes price_axis_reader and time_axis_reader; inspect references before removal.
-- domain/charts/lifecycle/duplicate_detection.py is a consolidation candidate unless a distinct algorithm and independent consumer from matching.py are demonstrated.
+- domain/charts/lifecycle/duplicate_detection.py is retained as a distinct pure duplicate-grouping helper; `matching.py` is its intended consumer of grouped results. It must not become a second general matching engine.
 - ports/input_port.py owns the callable Protocol boundary; contracts/interaction.py owns the command/result data schemas. Neither may redeclare the other's types.
 
 ## Temporal and multi-timeframe analysis ownership
@@ -272,6 +273,7 @@ These modules define normalized domain facts and their invariants. They do not a
 | domain/instruments/symbol_specification.py | Canonical instrument identity and intrinsic specification semantics, including price digits, tick size/value, contract units and explicit precision | Broker-specific limits, metadata acquisition or order execution |
 | domain/instruments/instrument_catalog.py | Validated catalogue, canonical lookup and selection metadata for known instruments | Reading terminal UI, broker connections or deciding trading eligibility |
 | domain/instruments/broker_constraints.py | Represent and validate source-labelled broker-specific instrument constraints such as minimum/maximum/step volume, stop/freeze distances and broker session restrictions | Broker connectivity, order submission, generic instrument invariants or metadata acquisition |
+| domain/instruments/instrument_constraints.py | Pure cross-model compatibility policy for SymbolSpecification and BrokerConstraints, including instrument identity, units and precision/tick consistency | Repeating either model's field invariants, metadata acquisition, broker connectivity, order validation or execution |
 | domain/instruments/trading_session.py | Instrument-specific session schedule definitions and exceptions supplied as validated calendar data | Clock access, calendar acquisition, generic temporal primitives or freshness classification |
 | contracts/instruments.py | Platform-neutral boundary schemas for instrument specifications, broker constraints, source/provenance and explicit unknown/unavailable states | Domain invariants, broker SDK types, acquisition or storage schemas |
 | ports/broker_metadata_port.py | Read-only Application capability contract for approved instrument/broker metadata with provenance, freshness and unavailable states | Broker login/session management, account context, orders, hidden MT5 APIs/IPC or Domain policy |
@@ -287,7 +289,7 @@ These modules define normalized domain facts and their invariants. They do not a
 
 Boundary clarifications:
 - `symbol_specification.py` owns instrument-intrinsic precision and tick semantics; `broker_constraints.py` owns broker/source-specific restrictions. A broker constraint must never overwrite canonical instrument facts.
-- `instrument_constraints.py` remains unassigned pending a consumer/algorithm audit. Intrinsic precision/tick invariants belong to `symbol_specification.py`; broker-specific limits belong to `broker_constraints.py`. A separate constraints module is justified only by a genuinely cross-cutting invariant family that neither owner can express cleanly and an independent consumer.
+- `instrument_constraints.py` owns only cross-model invariants requiring both `symbol_specification.py` and `broker_constraints.py` (instrument identity, units and precision/tick compatibility). Each model retains its own field-level invariants; no acquisition or order execution belongs here.
 - `trading_session.py` is retained as a distinct instrument-calendar schedule model; `market_data/market_session.py` owns membership evaluation against supplied calendar intervals. Calendar acquisition and current-time access remain outside both.
 - `trading_session.py` describes instrument-specific session schedules; `domain/market_data/market_session.py` evaluates membership in supplied session/calendar intervals; neither owns a wall clock or external calendar acquisition.
 - `quote.py`, `tick.py`, `spread.py` and `volume.py` are distinct value semantics, not separate acquisition pipelines. `price_series.py` composes validated ordered records; it does not duplicate their invariants.
@@ -330,8 +332,8 @@ These modules support human-supervised analysis and visual chart interaction onl
 
 Boundary clarifications:
 - `action_guard.py` evaluates whether a specifically requested consequential visual action has the required human authorization and preconditions. `interaction/interaction_policy.py` separately enforces the technical allowlist and bounds of commands. Neither dispatches input.
-- `manual_trading_policy.py` is the canonical manual-only invariant; `interaction/interaction_policy.py` owns technical input allowlisting/bounds; `action_guard.py` owns per-action human authorization/preconditions. `manual_execution_boundary.py` remains unassigned pending proof of a distinct, enforceable cross-boundary control and independent consumer; it must not duplicate any of those owners.
-- `terminal_session.py` owns MetaTrader-specific session observations and `terminal_lifecycle.py` owns readiness/lifecycle coordination. `terminal_health.py` is unresolved until a separate approved visual health signal, typed evidence contract and independent consumer are demonstrated; no second lifecycle state machine is permitted.
+- `manual_trading_policy.py` is the canonical manual-only invariant; `interaction/interaction_policy.py` owns technical input allowlisting/bounds; `action_guard.py` owns per-action human authorization/preconditions. The redundant empty `manual_execution_boundary.py` module was removed; architecture/security tests must prove these canonical controls remain effective.
+- `terminal_session.py` owns MetaTrader-specific session observations and `terminal_lifecycle.py` owns readiness/lifecycle coordination. There is no separate terminal-health module or competing readiness state machine.
 - `entry_exit_validation.py`, `risk_reward.py`, `stop_loss.py` and `take_profit.py` own narrow deterministic checks/calculations. `risk_validation.py` composes their results; it must not copy their formulas. All values are informational and for human review, not a recommendation to place an order.
 - `scenario_validation.py` checks structural consistency of a composed scenario; `safety/risk_validation.py` checks numerical risk/level consistency. Neither owns the scenario model or source analysis.
 - `application/evidence_workflow.py` decides when evidence is required and correlates it; `observability/evidence_recorder.py` records event/evidence references; `storage/evidence_repository.py` persists manifests; `storage/screenshot_repository.py` persists raw screenshot artifacts. These are separate only while these distinct consumers and data lifecycles remain.
@@ -382,7 +384,7 @@ Boundary clarifications:
 - `coordinates.py` defines coordinate values; `viewport.py` defines the visible chart domain; `calibration.py` solves mapping parameters; `calibration_quality.py` judges solution quality; `transform.py` applies an accepted transform. These are separate mathematical responsibilities.
 - `object_lifecycle.py` owns valid state transitions; Application workflows own sequencing; `object_update.py` and `object_deletion.py` are pure eligibility policies; adapters only dispatch approved visual operations.
 - `object_registry.py` is a deterministic domain index, not durable storage. Repositories remain the persistence source of truth.
-- `duplicate_detection.py` remains a consolidation candidate: retain it only if its duplicate-grouping algorithm and independent consumer are proven distinct from `matching.py`.
+- `duplicate_detection.py` is retained as a pure helper with a distinct grouping algorithm; `matching.py` is the intended consumer. Its implementation and tests remain pending.
 - `observation_repository.py` stores structured observation records and references; `screenshot_repository.py` stores the raw screenshot/frame artifacts. Do not duplicate image bytes in the observation repository.
 - Drawing geometry files are justified by distinct mathematical constructions, not by the number of toolbar buttons. Shared validation/primitive logic belongs in canonical shared modules and must not be copied into every family.
 
