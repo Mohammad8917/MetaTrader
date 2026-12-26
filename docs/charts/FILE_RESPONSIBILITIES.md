@@ -1,14 +1,14 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.3.7
+- Document version: 0.3.8
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
 This register defines exclusive ownership for the chart foundation files introduced in this change. Existing chart files remain subject to a subsequent file-by-file audit before implementation.
 
-**Current inventory checkpoint (2026-12-26):** 197 Python source files remain; all 197 have an assigned responsibility and none remain in the unresolved queue (100% responsibility allocation). Five approved future files are listed but are not yet present in the source tree. The first five consolidation removals are recorded in [ADR-0002](../adr/ADR-0002-remove-unconsumed-duplicate-placeholders.md); the six removals and eight retained decisions from the 14-file queue are recorded in [ADR-0003](../adr/ADR-0003-resolve-broker-and-observation-responsibilities.md). Counts exclude removed files and future files.
+**Current inventory checkpoint (2026-12-26):** 197 Python source files remain; all 197 have an assigned responsibility and none remain in the unresolved queue (100% responsibility allocation). Seven approved future files are listed but are not yet present in the source tree. The first five consolidation removals are recorded in [ADR-0002](../adr/ADR-0002-remove-unconsumed-duplicate-placeholders.md); the six removals and eight retained decisions from the 14-file queue are recorded in [ADR-0003](../adr/ADR-0003-resolve-broker-and-observation-responsibilities.md). Counts exclude removed files and future files.
 
 | File | Exclusive responsibility | Must not own |
 |---|---|---|
@@ -41,16 +41,18 @@ These are architectural ownership decisions for existing paths, not claims that 
 | adapters/metatrader/terminal_launcher.py | Resolve terminal-specific launch configuration and, when implemented, translate it into a request for the approved future platform process capability | Direct OS process management in Application, arbitrary shell execution, order execution |
 | adapters/metatrader/terminal_session.py | Observe and normalize MetaTrader-specific session state through ports | OS window focus, input execution, final workflow readiness decisions |
 | application/terminal_lifecycle.py | Orchestrate optional launch requests through the approved future `ports/process_port.py` once implemented, plus bounded waits, independent readiness evaluation, loss detection and bounded recovery | Direct process/window/input APIs or vendor-specific implementation |
-| ports/desktop_port.py | Declare desktop-specific target discovery, window identity, focus and geometry observation capabilities | Shared frame capture contract, platform implementation or MT5-specific policy |
-| ports/process_port.py | Declare a narrow, platform-neutral, bounded process-start request/result capability with explicit executable identity, structured arguments, cancellation and unsupported/uncertain outcomes | OS process implementation, terminal-specific configuration, window/focus observation, arbitrary shell strings, generic command execution or trading operations |
-| ports/visual_observation_port.py | Declare the shared platform-neutral request/result boundary for bounded visual-frame acquisition across supported platforms | Window enumeration/focus mechanics, pixel-processing algorithms, OS/vendor types or terminal-specific policy |
-| ports/terminal_port.py | Declare terminal observation and supported non-trading UI capability contracts | Concrete terminal implementation or trading/order APIs |
-| ports/input_port.py | Declare explicit, bounded mouse/keyboard interaction contracts | OS implementation or semantic chart geometry |
+| ports/desktop_port.py | Declare callable desktop target/window observation Protocols only; use simple signature types or already-approved neutral identifiers for inputs/results | Request/result schema ownership, shared frame capture, platform implementation or MT5-specific policy |
+| contracts/process.py | Own platform-neutral process-start request/result/status/error data, including executable identity, structured arguments, deadlines, cancellation and explicit uncertain outcomes | Callable Protocols, OS APIs, terminal readiness policy or arbitrary command execution |
+| ports/process_port.py | Declare only the callable, narrow, bounded process-start Protocol; consume/return canonical `contracts/process.py` types | Request/result/status schema ownership, OS implementation, terminal configuration, window/focus observation, shell strings or trading operations |
+| contracts/terminal.py | Own platform-neutral terminal identity, session observations, readiness evidence and declared non-trading capability data | Process-start data, callable Protocols, OS/MT5 types, workflow orchestration or trading operations |
+| ports/visual_observation_port.py | Declare the shared callable Protocol for bounded visual-frame acquisition; consume/return `contracts/visual_frame.py` types | Frame metadata schema ownership, window enumeration/focus mechanics, pixel-processing algorithms, OS/vendor types or terminal-specific policy |
+| ports/terminal_port.py | Declare callable terminal-session observation and explicitly enumerated non-trading capability Protocols; consume/return canonical `contracts/terminal.py` data | Terminal data-schema ownership, process launch, concrete terminal implementation, MT5 hidden APIs or trading/order operations |
+| ports/input_port.py | Declare callable mouse/keyboard dispatch Protocols only; consume/return canonical `contracts/interaction.py` types | Command/result schema ownership, OS implementation or semantic chart geometry |
 | contracts/interaction.py | Define bounded platform-neutral mouse/keyboard commands and dispatch receipts, including partial/unknown/release states | OS calls, chart-object schemas, drawing-plan semantics, image observations or semantic verification |
 
 ## Process-launch boundary decision
 
-The process-launch contract is an approved architectural addition, not an implemented capability. The required future files are `ports/process_port.py` and `adapters/desktop/process_controller.py`; do not create empty placeholders. Implement them only with typed request/result contracts, executable allowlisting, structured argument handling, bounded execution, cancellation, explicit unsupported/denied/failed/uncertain states, and contract/adapter tests. The existing `adapters/metatrader/terminal_launcher.py` remains the MetaTrader-specific configuration adapter and delegates process creation; `application/terminal_lifecycle.py` coordinates the workflow. Android process launch is not claimed and requires a separate capability implementation plus real-device verification.
+The process-launch boundary is an approved architectural addition, not an implemented capability. Its four future files are `contracts/process.py` (data schemas), `ports/process_port.py` (callable Protocol only), `adapters/desktop/process_controller.py` (Windows process implementation) and `contracts/terminal.py` (terminal/session data schemas). Do not create empty placeholders. Implement them only with typed request/result/status/error data, Protocol conformance, executable allowlisting, structured argument handling, bounded execution, cancellation, explicit unsupported/denied/failed/uncertain states, and contract/adapter tests. Process start, process presence, window readiness, terminal-session readiness and chart readiness must remain distinct states. The existing `adapters/metatrader/terminal_launcher.py` remains the MetaTrader-specific configuration adapter and delegates process creation; `application/terminal_lifecycle.py` coordinates the workflow. Android process launch is not claimed and requires a separate capability implementation plus real-device verification.
 
 ## Vision ownership
 
@@ -219,7 +221,7 @@ The following records define the temporal and multi-timeframe analysis boundarie
 | intelligence/analysis_engine.py | Top-level coordination of focused analyses for one accepted market snapshot | Duplicating timeframe analysis, alignment/reconciliation, acquisition or persistence |
 | adapters/vision/time_axis_reader.py | Extract visible time/date label candidates, pixel positions, confidence and provenance from a chart frame | Price-axis extraction, timezone interpretation, candle timestamp reconstruction or transforms |
 | contracts/market_data.py | Platform-neutral schemas for normalized market observations, units, timeframe, provenance and explicit result states | Domain invariants, data acquisition, analysis formulas or storage schemas |
-| ports/market_data_port.py | Application-facing read-only port for a separately approved market-data source | Domain dependency, concrete acquisition, MetaTrader hidden APIs/IPC/bridge or order operations |
+| ports/market_data_port.py | Declare read-only callable Application Protocols for a separately approved market-data source; consume/return canonical `contracts/market_data.py` types | Market-data request/result schema ownership, Domain dependency, concrete acquisition, MetaTrader hidden APIs/IPC/bridge or order operations |
 | adapters/metatrader/market_data_reader.py | No adapter capability is approved by this register; source and visual-only compatibility review is required before assigning implementation ownership | Any assumed MetaTrader API/MQL5 bridge, terminal memory/IPC or undocumented data path; no implementation claim is implied |
 
 Boundary clarifications:
@@ -276,7 +278,7 @@ These modules define normalized domain facts and their invariants. They do not a
 | domain/instruments/instrument_constraints.py | Pure cross-model compatibility policy for SymbolSpecification and BrokerConstraints, including instrument identity, units and precision/tick consistency | Repeating either model's field invariants, metadata acquisition, broker connectivity, order validation or execution |
 | domain/instruments/trading_session.py | Instrument-specific session schedule definitions and exceptions supplied as validated calendar data | Clock access, calendar acquisition, generic temporal primitives or freshness classification |
 | contracts/instruments.py | Platform-neutral boundary schemas for instrument specifications, broker constraints, source/provenance and explicit unknown/unavailable states | Domain invariants, broker SDK types, acquisition or storage schemas |
-| ports/broker_metadata_port.py | Read-only Application capability contract for approved instrument/broker metadata with provenance, freshness and unavailable states | Broker login/session management, account context, orders, hidden MT5 APIs/IPC or Domain policy |
+| ports/broker_metadata_port.py | Declare read-only callable Application Protocols for approved instrument/broker metadata; consume/return canonical `contracts/instruments.py` types | Instrument/broker data-schema ownership, broker login/session management, account context, orders, hidden MT5 APIs/IPC or Domain policy |
 | domain/market_data/quote.py | One timestamped bid/ask quote observation with instrument, units and source provenance | Tick-stream aggregation, spread policy, acquisition or analysis |
 | domain/market_data/tick.py | One ordered market tick observation with explicit event time, sequence/provenance and available price/volume fields | Quote aggregation, series storage or broker connectivity |
 | domain/market_data/spread.py | Pure spread semantics and derivation from compatible bid/ask values with explicit price/tick units | Quote acquisition, instrument specification ownership or risk policy |
@@ -344,6 +346,9 @@ These modules support human-supervised analysis and visual chart interaction onl
 | storage/session_repository.py | Persist and retrieve application/terminal session identity and lifecycle snapshots for audit/recovery context | Terminal process control, live readiness decisions or owning a second session state machine |
 
 Boundary clarifications:
+- Contracts own platform-neutral data schemas only; Ports own callable Protocols only. A Port must consume/return canonical Contract or Domain types and must not redeclare request, result, status or error models. Simple signatures may use primitives or existing stable identifiers; do not create a new Contract file solely to mirror every Port.
+- The current source Docstrings in `ports/broker_metadata_port.py` and `ports/market_data_port.py` still describe data-schema ownership inside Ports; they are documentation drift to correct when source-file documentation is next authorized for editing. This register is the canonical target boundary: `contracts/instruments.py` and `contracts/market_data.py` own the data; their Ports own callable Protocols only. The same Protocol/data split applies to `terminal_port.py` and the approved future process Port.
+- `contracts/drawing_plan.py` owns request/result data only; the phrase “protocol types” in its current source Docstring must not be interpreted as permission to define a callable Protocol there.
 - `action_guard.py` evaluates whether a specifically requested consequential visual action has the required human authorization and preconditions. `interaction/interaction_policy.py` separately enforces the technical allowlist and bounds of commands. Neither dispatches input.
 - `manual_trading_policy.py` is the canonical manual-only invariant; `interaction/interaction_policy.py` owns technical input allowlisting/bounds; `action_guard.py` owns per-action human authorization/preconditions. The redundant empty `manual_execution_boundary.py` module was removed; architecture/security tests must prove these canonical controls remain effective.
 - `terminal_session.py` owns MetaTrader-specific session observations and `terminal_lifecycle.py` owns readiness/lifecycle coordination. There is no separate terminal-health module or competing readiness state machine.
@@ -390,7 +395,7 @@ The drawing-family modules define platform-neutral geometry/specifications only.
 | domain/charts/lifecycle/object_deletion.py | Pure deletion eligibility decision from ownership, protection, identity certainty and scoped intent | Finding/clicking objects, user-confirmation workflow or claiming deletion occurred |
 | domain/charts/registry/object_registry.py | In-memory domain identity/index semantics and deterministic metadata lookup for chart objects | Durable persistence, visual discovery, matching or mutation |
 | contracts/analysis.py | Typed boundary schemas for analysis requests/findings, provenance, confidence and explicit partial/conflict states | Analysis formulas, alignment policy or workflow orchestration |
-| ports/repository_port.py | Narrow source-neutral persistence Protocols and typed outcomes for approved aggregate records | Database/ORM/filesystem implementation, business rules or universal CRUD |
+| ports/repository_port.py | Declare narrow source-neutral persistence Protocols only; signatures use canonical aggregate/domain types and explicit outcome types owned at the appropriate data boundary | Persistence outcome schema ownership, database/ORM/filesystem implementation, business rules or universal CRUD |
 | storage/observation_repository.py | Persist and retrieve structured observation envelopes and their frame/screenshot references | Raw screenshot binary storage, Vision extraction or observation acceptance |
 
 Boundary clarifications:
@@ -445,4 +450,4 @@ Boundary clarifications:
 
 **Status: Resolved.** The 14-file queue has been fully adjudicated in [ADR-0003](../adr/ADR-0003-resolve-broker-and-observation-responsibilities.md): six empty, out-of-scope or duplicative modules were removed; eight modules were retained with exclusive responsibilities. No unresolved file remains in this queue. This is responsibility allocation, not implementation evidence.
 
-The approved future additions (`ports/process_port.py`, `adapters/desktop/process_controller.py`, `ports/visual_observation_port.py`, `contracts/visual_frame.py` and `contracts/vision_observations.py`) remain separate from the current source inventory and must not be created as empty placeholders.
+The seven approved future additions (`contracts/process.py`, `ports/process_port.py`, `adapters/desktop/process_controller.py`, `contracts/terminal.py`, `ports/visual_observation_port.py`, `contracts/visual_frame.py` and `contracts/vision_observations.py`) remain separate from the current source inventory and must not be created as empty placeholders.
