@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.29
+- Document version: 0.4.30
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1251,9 +1251,9 @@ Before closing `GAP-ANA-01`, each implemented specialist method must have one ve
 - This is a conservative input-boundary restriction, not a claim that every timezone database/version or external timestamp source has been validated. Source clock, timezone identity and timezone-database provenance still require explicit Contract-level representation and review.
 
 
-## Canonical provenance Contract implementation checkpoint — 2026-12-27
+### Historical Contract schema checkpoint — 2026-12-26 (superseded by the later 2026-12-27 checkpoint)
 
-**Exact code baseline:** branch `feature/chart-architecture-foundation`; commit `ebf7557e2350bac3f27be33451c80567da078b52`; tree `fc1fa459c4b66403deee25d13f314cce526c93ea`.
+**Historical code baseline:** branch `feature/chart-architecture-foundation`; commit `ebf7557e2350bac3f27be33451c80567da078b52`; tree `fc1fa459c4b66403deee25d13f314cce526c93ea`.
 
 - The existing `contracts/market_data.py` now owns immutable, platform-neutral references for source records, input-series revisions, market-observation provenance, per-timestamp source clock/timezone metadata, event/observation/ingestion roles, temporal interval endpoints and explicit result states.
 - The existing `contracts/analysis.py` now owns immutable finding/claim/method/measure references, inspectable method parameters, parent-finding lineage, source-observation and evidence references, exact temporal scope, provenance completeness, specialist-specific confidence metadata, and pairwise dependency outcomes with policy/version/reason-code and target-claim references.
