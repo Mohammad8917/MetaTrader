@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.23
+- Document version: 0.4.24
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -361,7 +361,7 @@ These modules support human-supervised analysis and visual chart interaction onl
 | safety/risk_validation.py | Orchestrate the independent entry/exit, stop-loss, take-profit and risk/reward checks into one explicit assessment | Duplicating their formulas, changing source levels or executing trades |
 | observability/audit_trail.py | Append-oriented, tamper-evident audit records for security-relevant and consequential system activity | General debug logging, metrics aggregation or evidence binary storage |
 | observability/event_log.py | Structured operational lifecycle events for diagnosis and traceability | Security audit policy, metric aggregation or storing screenshot payloads |
-| observability/evidence_recorder.py | Record and correlate references to screenshots, observations, UI actions and verification outcomes | Evidence requirement orchestration, screenshot capture mechanics or repository implementation |
+| observability/evidence_recorder.py | Record and associate operation/artifact identifiers and references for screenshots, observations, UI actions and verification outcomes | Analytical evidence-dependence classification, statistical correlation, evidence requirement orchestration, screenshot capture mechanics or repository implementation |
 | observability/failure_recorder.py | Normalize and record failure/unknown outcomes with correlation and safe diagnostic context | Retrying/recovering operations, swallowing failures or storing secrets |
 | observability/metrics.py | Expose bounded, low-cardinality operational measurements for performance/reliability | Business decisions, audit records or sensitive/high-cardinality user data |
 | storage/analysis_repository.py | Persist and retrieve analysis reports/findings with provenance and linked evidence references | Analysis algorithms or deciding report validity |
@@ -382,7 +382,7 @@ Boundary clarifications:
 - `terminal_session.py` owns MetaTrader-specific session observations and `terminal_lifecycle.py` owns readiness/lifecycle coordination. There is no separate terminal-health module or competing readiness state machine.
 - `entry_exit_validation.py`, `risk_reward.py`, `stop_loss.py` and `take_profit.py` own narrow deterministic checks/calculations. `risk_validation.py` composes their results; it must not copy their formulas. All values are informational and for human review, not a recommendation to place an order.
 - `scenario_validation.py` checks structural consistency of a composed scenario; `safety/risk_validation.py` checks numerical risk/level consistency. Neither owns the scenario model or source analysis.
-- `application/evidence_workflow.py` decides when evidence is required and correlates it; `observability/evidence_recorder.py` records event/evidence references; `storage/evidence_repository.py` persists manifests; `storage/screenshot_repository.py` persists raw screenshot artifacts. These are separate only while these distinct consumers and data lifecycles remain.
+- `application/evidence_workflow.py` decides when evidence is required and associates operation/observation/artifact identifiers; `observability/evidence_recorder.py` records event/evidence references; `storage/evidence_repository.py` persists manifests; `storage/screenshot_repository.py` persists raw screenshot artifacts. This correlation is identifier/reference association only, not analytical dependence or statistical correlation. These are separate only while these distinct consumers and data lifecycles remain.
 - `audit_trail.py` is append-oriented security/audit evidence; `event_log.py` is operational event logging; `metrics.py` is numeric telemetry. Do not duplicate one event across all three without a defined correlation/retention policy.
 - `storage/session_repository.py` persists snapshots; `application/terminal_lifecycle.py` owns lifecycle orchestration; terminal adapters observe platform state. Persistence must not become a second state machine.
 - Repository modules must implement the narrow contracts in `ports/repository_port.py`; a repository file is not permission to add a new repository Protocol for every filename.
@@ -815,7 +815,7 @@ The Application workflow source Docstrings were compared directly. Their respons
 - `analysis_workflow.py` coordinates a request over accepted facts; `analysis_engine.py` and `timeframe_analyzer.py` coordinate analysis capabilities; Domain modules own analytical transformations and reconciliation rules.
 - `drawing_workflow.py` owns the drawing use-case lifecycle; Interaction compiles and executes visual commands; Domain owns geometry, matching, ownership and verification decisions.
 - `recovery_workflow.py` owns chart-operation recovery orchestration; `terminal_lifecycle.py` owns terminal session lifecycle. A chart-operation recovery must not silently restart a terminal, and terminal readiness must not imply chart-operation success.
-- `evidence_workflow.py` coordinates evidence requirements; `observability/evidence_recorder.py` records evidence references; Storage repositories persist records/artifacts. These are three separate stages.
+- `evidence_workflow.py` coordinates evidence requirements and manifest completeness; `observability/evidence_recorder.py` associates evidence references; Storage repositories persist records/artifacts. These are three separate stages and none owns ANA-03 analytical dependence classification.
 - `intelligence/timeframe_analyzer.py` may coordinate repeated analysis only after a real, authorized source of timeframe inputs is provided. The current tree does not establish a complete visible-UI timeframe-switching and multi-frame capture capability; do not assume one or introduce hidden MT5 data access.
 
 ### Implementation status
