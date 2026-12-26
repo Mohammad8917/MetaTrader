@@ -1,5 +1,8 @@
 # ADR-0002: Remove unconsumed duplicate chart/interaction placeholders
 
+> Historical decision record. The later status of the remaining candidate modules is resolved by [ADR-0003](ADR-0003-resolve-broker-and-observation-responsibilities.md); this ADR remains authoritative only for its original five removals and the evidence recorded at that time.
+
+
 - **Status:** Accepted for repository consolidation
 - **Date:** 2026-12-26
 - **Decision owner:** Repository/Project Owner
