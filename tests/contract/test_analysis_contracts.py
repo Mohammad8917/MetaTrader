@@ -90,7 +90,8 @@ class AnalysisContractTests(unittest.TestCase):
 
     def test_incomplete_provenance_is_explicit_and_not_filled(self) -> None:
         provenance = FindingProvenance(
-            (), (), (), (), None, "unknown", ("LINEAGE_MISSING_SOURCE",)
+            (), (), (), (), None, "unknown", (),
+            ("LINEAGE_MISSING_SOURCE",)
         )
         self.assertEqual(provenance.completeness, "unknown")
         self.assertEqual(provenance.missing_reason_codes, ("LINEAGE_MISSING_SOURCE",))
