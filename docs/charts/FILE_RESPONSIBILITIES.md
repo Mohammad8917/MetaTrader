@@ -1,14 +1,14 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.3.3
+- Document version: 0.3.4
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
 This register defines exclusive ownership for the chart foundation files introduced in this change. Existing chart files remain subject to a subsequent file-by-file audit before implementation.
 
-**Current inventory checkpoint (2026-12-26):** 203 Python source files remain; 190 have an assigned responsibility and 13 remain in the unresolved queue (93.6% assigned). Five approved future files are listed but are not yet present in the source tree. The five consolidation removals and their evidence are recorded in [ADR-0002](../adr/ADR-0002-remove-unconsumed-duplicate-placeholders.md); counts exclude removed files and future files.
+**Current inventory checkpoint (2026-12-26):** 203 Python source files remain; 189 have an assigned responsibility and 14 remain in the unresolved queue (93.1% assigned). Five approved future files are listed but are not yet present in the source tree. The five consolidation removals and their evidence are recorded in [ADR-0002](../adr/ADR-0002-remove-unconsumed-duplicate-placeholders.md); counts exclude removed files and future files.
 
 | File | Exclusive responsibility | Must not own |
 |---|---|---|
@@ -40,7 +40,6 @@ These are architectural ownership decisions for existing paths, not claims that 
 | adapters/desktop/keyboard_controller.py | Execute allowlisted low-level key input with bounded duration and safe key release | Tool selection policy, trading commands, focus policy or market analysis |
 | adapters/metatrader/terminal_launcher.py | Resolve terminal-specific launch configuration and request launch through a platform process capability | Direct OS process management in Application, arbitrary shell execution, order execution |
 | adapters/metatrader/terminal_session.py | Observe and normalize MetaTrader-specific session state through ports | OS window focus, input execution, final workflow readiness decisions |
-| adapters/metatrader/terminal_health.py | Collect terminal health signals and report evidence with freshness/provenance | Owning a second session state machine or deciding chart readiness |
 | application/terminal_lifecycle.py | Orchestrate optional launch requests through `ports/process_port.py`, bounded waits, independent readiness evaluation, loss detection and bounded recovery | Direct process/window/input APIs or vendor-specific implementation |
 | ports/desktop_port.py | Declare desktop-specific target discovery, window identity, focus and geometry observation capabilities | Shared frame capture contract, platform implementation or MT5-specific policy |
 | ports/process_port.py | Declare a narrow, platform-neutral, bounded process-start request/result capability with explicit executable identity, structured arguments, cancellation and unsupported/uncertain outcomes | OS process implementation, terminal-specific configuration, window/focus observation, arbitrary shell strings, generic command execution or trading operations |
@@ -288,7 +287,8 @@ These modules define normalized domain facts and their invariants. They do not a
 
 Boundary clarifications:
 - `symbol_specification.py` owns instrument-intrinsic precision and tick semantics; `broker_constraints.py` owns broker/source-specific restrictions. A broker constraint must never overwrite canonical instrument facts.
-- `instrument_constraints.py` remains unassigned pending a consumer/algorithm audit. Do not implement it as a duplicate of `symbol_specification.py` or `broker_constraints.py`; add a separate responsibility only if a distinct rule set and independent consumer are proven.
+- `instrument_constraints.py` remains unassigned pending a consumer/algorithm audit. Intrinsic precision/tick invariants belong to `symbol_specification.py`; broker-specific limits belong to `broker_constraints.py`. A separate constraints module is justified only by a genuinely cross-cutting invariant family that neither owner can express cleanly and an independent consumer.
+- `trading_session.py` is retained as a distinct instrument-calendar schedule model; `market_data/market_session.py` owns membership evaluation against supplied calendar intervals. Calendar acquisition and current-time access remain outside both.
 - `trading_session.py` describes instrument-specific session schedules; `domain/market_data/market_session.py` evaluates membership in supplied session/calendar intervals; neither owns a wall clock or external calendar acquisition.
 - `quote.py`, `tick.py`, `spread.py` and `volume.py` are distinct value semantics, not separate acquisition pipelines. `price_series.py` composes validated ordered records; it does not duplicate their invariants.
 - `data_integrity.py` checks structural consistency across records; `quality.py` assesses completeness/value validity; `data_freshness.py` alone classifies age against explicit thresholds.
@@ -330,7 +330,8 @@ These modules support human-supervised analysis and visual chart interaction onl
 
 Boundary clarifications:
 - `action_guard.py` evaluates whether a specifically requested consequential visual action has the required human authorization and preconditions. `interaction/interaction_policy.py` separately enforces the technical allowlist and bounds of commands. Neither dispatches input.
-- `manual_trading_policy.py` is the canonical manual-only rule. `manual_execution_boundary.py` remains unassigned pending a reference/consumer audit; do not duplicate the manual-only policy or invent a second order-blocking subsystem.
+- `manual_trading_policy.py` is the canonical manual-only invariant; `interaction/interaction_policy.py` owns technical input allowlisting/bounds; `action_guard.py` owns per-action human authorization/preconditions. `manual_execution_boundary.py` remains unassigned pending proof of a distinct, enforceable cross-boundary control and independent consumer; it must not duplicate any of those owners.
+- `terminal_session.py` owns MetaTrader-specific session observations and `terminal_lifecycle.py` owns readiness/lifecycle coordination. `terminal_health.py` is unresolved until a separate approved visual health signal, typed evidence contract and independent consumer are demonstrated; no second lifecycle state machine is permitted.
 - `entry_exit_validation.py`, `risk_reward.py`, `stop_loss.py` and `take_profit.py` own narrow deterministic checks/calculations. `risk_validation.py` composes their results; it must not copy their formulas. All values are informational and for human review, not a recommendation to place an order.
 - `scenario_validation.py` checks structural consistency of a composed scenario; `safety/risk_validation.py` checks numerical risk/level consistency. Neither owns the scenario model or source analysis.
 - `application/evidence_workflow.py` decides when evidence is required and correlates it; `observability/evidence_recorder.py` records event/evidence references; `storage/evidence_repository.py` persists manifests; `storage/screenshot_repository.py` persists raw screenshot artifacts. These are separate only while these distinct consumers and data lifecycles remain.
@@ -440,8 +441,8 @@ The following existing files remain intentionally unassigned. They are not inclu
 | adapters/broker/symbol_rules_reader.py | Docstring only; broker-specific rules source is not approved | Implement only as a translator for explicitly supplied/approved metadata; no SDK, hidden MT5 API or terminal IPC |
 | adapters/broker/trading_hours_reader.py | Empty module; overlaps market-session reader | Prove a distinct data contract/source; otherwise consolidate with market_session_reader |
 | adapters/metatrader/market_watch_reader.py | Empty module; possible visible Market Watch panel observation, but no dedicated panel-region/result contract is proven | Determine whether visible panel observations add independent value beyond generic Vision/OCR; never use hidden terminal data |
+| adapters/metatrader/terminal_health.py | Empty module; no independent health-signal source, typed contract or consumer is established separately from terminal_session and terminal_lifecycle | Do not create a second session/readiness state machine; retain only if distinct, approved visual health evidence and an independent consumer are demonstrated |
 | adapters/metatrader/symbol_metadata_reader.py | Docstring only; read-only symbol/terminal specification observation is underspecified | Restrict to explicitly visible UI evidence or approved user configuration; prove a distinct consumer from generic Vision and broker metadata |
-| adapters/metatrader/window_focus.py | Empty module; duplicates desktop/window_observer.py ownership | Reference/import audit before removal or repurposing; desktop/window_observer remains the canonical owner |
 | domain/charts/lifecycle/duplicate_detection.py | Pure duplicate grouping is described, but no independent consumer is established | Retain only if algorithm and consumer are demonstrably distinct from matching.py; otherwise merge logic into matching.py |
 | domain/instruments/instrument_constraints.py | Empty module; overlaps symbol_specification.py and broker_constraints.py | Identify a separate instrument-intrinsic rule family and independent consumer; otherwise do not implement a third constraints owner |
 | safety/manual_execution_boundary.py | Empty module; overlaps manual_trading_policy.py and interaction_policy.py | Determine whether it is a distinct static architecture/port enforcement boundary; do not duplicate the manual-only policy or technical command allowlist |
