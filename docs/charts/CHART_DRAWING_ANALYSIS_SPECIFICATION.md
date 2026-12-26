@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.3.6
+- Document version: 1.3.7
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -334,7 +334,15 @@ No layer may silently copy, average, rescale or reinterpret another layer's raw 
 
 Parent/derivation references form an acyclic directed lineage graph over immutable finding/measure revisions. Cycles, dangling references, revision mismatches and self-reference are invalid lineage and must fail closed; the Contract carries references only and does not traverse or validate the graph.
 
-The Contract remains data-only: no lineage traversal, interval-overlap decision, freshness decision, dependency classification, calibration, statistical calculation, I/O or callable Protocol belongs there. Domain validation and policy remain in their assigned owners. Reuse existing neutral identity and temporal types if present; do not create duplicate identifiers or timestamp schemas.
+**Canonical Contract ownership mapping — no universal identity Contract.**
+
+- `contracts/market_data.py` is the canonical boundary owner for market-observation, source-record, input-series and timeframe identity/revision references, plus neutral timestamp/interval metadata and source clock provenance. It must not implement temporal comparison or analysis lineage policy.
+- `contracts/analysis.py` owns analysis-specific finding, claim-target, method, measure and immutable derivation-reference fields, confidence metadata, provenance-completeness states and pairwise confluence disposition/result data. It references the canonical market-data identity/temporal fields; it must not redefine their schema.
+- `contracts/chart_objects.py` and `contracts/chart_state.py` own chart-object and chart-state identity/provenance specific to those boundaries. Their domain-specific identity fields must not be imported or repurposed as a generic analysis/source identifier.
+- Do not create a universal `identifiers.py`, parallel provenance Contract, timestamp Contract, registry or new Port merely to share primitive field names. Keep the canonical data in the two existing Contracts above and use explicit mapping at the boundary.
+- Current read-back found these Contracts to be Docstring-only, with no executable dataclass/schema or shared neutral identity/temporal value type available for reuse. Therefore the mapping above is a target ownership decision, not an assertion that reusable types already exist. Implementation must inspect all existing Contract fields before adding types and must not silently duplicate any later-established canonical type.
+
+The Contract remains data-only: no lineage traversal, interval-overlap decision, freshness decision, dependency classification, calibration, statistical calculation, I/O or callable Protocol belongs there. Domain validation and policy remain in their assigned owners.
 
 **Temporal and interval invariants required by ANA-03.**
 
