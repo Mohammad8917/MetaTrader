@@ -1,26 +1,38 @@
-# MT5-HUMAN-FOUNDATION
+# MetaTrader
 
-## Engineering standards
+> **Repository identity:** This repository is `Mohammad8917/MetaTrader`. It is an independent visual-only MetaTrader chart-understanding and drawing project. It is not `MT5-HUMAN-FOUNDATION`. Imported Foundation documents are preserved for reference, not silently treated as MetaTrader policy.
 
-- [Python Coding Standard — Master Policy](docs/standards/PYTHON_CODING_STANDARD_MASTER.md)
-- [Architecture and Boundaries](docs/standards/ARCHITECTURE_AND_BOUNDARIES.md)
-- [Quality and Typing](docs/standards/QUALITY_AND_TYPING.md)
-- [Testing and Verification](docs/standards/TESTING_AND_VERIFICATION.md)
-- [Security and Supply Chain](docs/standards/SECURITY_AND_SUPPLY_CHAIN.md)
-- [Reliability, Concurrency and Observability](docs/standards/RELIABILITY_CONCURRENCY_OBSERVABILITY.md)
-- [Performance and Numerical Correctness](docs/standards/PERFORMANCE_AND_NUMERICAL_CORRECTNESS.md)
-- [Dependency, Build, Release and CI](docs/standards/DEPENDENCY_BUILD_RELEASE_CI.md)
-- [Governance and Compliance Evidence](docs/standards/ENGINEERING_GOVERNANCE_AND_EVIDENCE.md)
-- [Requirements Traceability Matrix](docs/standards/REQUIREMENTS_TRACEABILITY.md)
+## Start here
 
-## Controlled execution
+- [Project Documentation Governance](docs/PROJECT_DOCUMENTATION_GOVERNANCE.md) — authoritative document map, policy adoption status, evidence rules and Python compatibility target.
+- [Chart Architecture](docs/charts/ARCHITECTURE.md) — product objective, layers, dependency direction, visual-only boundaries and supported platform intent.
+- [Chart File Responsibility Register](docs/charts/FILE_RESPONSIBILITIES.md) — file ownership, non-responsibilities, layer placement and implementation gates.
 
-- [Controlled Execution Backlog](docs/EXECUTION_BACKLOG.md) — the single ordered remediation queue, WIP limit, dependencies and stage-gated exit evidence.
+## Project-specific architecture
 
-## Chart architecture
+The project-specific architecture documents and ADRs below define MetaTrader product boundaries and decisions. Their statements describe intended architecture; they do not prove implementation or platform support.
 
-- [Chart Architecture](docs/charts/ARCHITECTURE.md) — target layers, dependency direction and visual-only lifecycle boundaries.
-- [Chart File Responsibility Register](docs/charts/FILE_RESPONSIBILITIES.md) — exclusive ownership, file status and implementation gates.
+## Inherited engineering references — not yet adopted
+
+The following documents are retained because they contain useful engineering material. They originated in another repository and are **reference material only** until independently adapted, mapped to MetaTrader requirements, reviewed for relevance and approved:
+
+- [Python Coding Standard — inherited master reference](docs/standards/PYTHON_CODING_STANDARD_MASTER.md)
+- [Architecture and Boundaries — inherited reference](docs/standards/ARCHITECTURE_AND_BOUNDARIES.md)
+- [Quality and Typing — inherited reference](docs/standards/QUALITY_AND_TYPING.md)
+- [Testing and Verification — inherited reference](docs/standards/TESTING_AND_VERIFICATION.md)
+- [Security and Supply Chain — inherited reference](docs/standards/SECURITY_AND_SUPPLY_CHAIN.md)
+- [Reliability, Concurrency and Observability — inherited reference](docs/standards/RELIABILITY_CONCURRENCY_OBSERVABILITY.md)
+- [Performance and Numerical Correctness — inherited reference](docs/standards/PERFORMANCE_AND_NUMERICAL_CORRECTNESS.md)
+- [Dependency, Build, Release and CI — inherited reference](docs/standards/DEPENDENCY_BUILD_RELEASE_CI.md)
+- [Governance and Compliance Evidence — inherited reference](docs/standards/ENGINEERING_GOVERNANCE_AND_EVIDENCE.md)
+- [Requirements Traceability Matrix — imported historical register](docs/standards/REQUIREMENTS_TRACEABILITY.md)
+
+## Historical imported work records — not active
+
+- [Imported execution backlog](docs/EXECUTION_BACKLOG.md)
+- [Imported WB-001 semantic-overlap report](docs/audits/WB-001_SEMANTIC_OVERLAP_CANDIDATE_REVIEW.md)
+
+These records are preserved for provenance. Their WB-001/WB-002/WB-003 work items, old repository approvals, branch instructions and historical counts do not authorize or schedule work in this repository.
 
 ## Architecture decisions
 
@@ -28,8 +40,6 @@
 - [ADR-0002 — Remove unconsumed duplicate placeholders](docs/adr/ADR-0002-remove-unconsumed-duplicate-placeholders.md)
 - [ADR-0003 — Resolve broker and observation responsibilities](docs/adr/ADR-0003-resolve-broker-and-observation-responsibilities.md)
 
-## Authority and non-overlap
+## Evidence rule
 
-The Master Policy is authoritative for Python coding, repository-wide principles and precedence. Each specialist standard is the sole canonical source for detailed technical requirements and acceptance criteria in its declared domain; it MUST NOT weaken an applicable Master Policy requirement. Governance owns roles, approvals, waivers, ownership-map maintenance and conflict resolution. The Requirements Traceability Matrix is the sole canonical register for requirement IDs, source clauses, applicability, accountable requirement owners, normative classes, enforcement classes, statuses and evidence. Every detailed requirement and responsibility MUST have exactly one canonical owner. Other documents MUST reference that owner and MUST NOT create duplicate rules, state, or acceptance criteria. Normative terms have one meaning across all standards; unmodalized imperatives are drafting defects interpreted as SHOULD unless their canonical requirement ID establishes a mandatory control.
-
-The existence of a standard defines policy, not proof of implementation. Automated enforcement, runtime behavior, CI execution, and GitHub repository protections require separate evidence.
+A documented responsibility or intended design is not implementation proof. A capability is considered implemented or supported only after source inspection, executable tests, applicable platform verification, CI evidence and independent review. Empty configuration, package metadata or workflow files do not enforce a standard.
