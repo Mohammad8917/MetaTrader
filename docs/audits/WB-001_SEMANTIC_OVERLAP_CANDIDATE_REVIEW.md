@@ -1,7 +1,7 @@
 # WB-001 Semantic-Overlap Candidate Review
 
 **Report ID:** MT5HF-AUDIT-WB001-OVERLAP-001  
-**Version:** 1.3.53  
+**Version:** 1.3.54  
 **Review type:** Definition-level disposition, full-row cross-domain screening and source-mapping reconciliation  
 **Status:** Current review snapshot: Matrix v1.3.272 (731 unique rows; 700 active `Not assessed`, 31 `Not applicable`); proposed Master Policy v1.3.51 and Governance v1.1.21 remain pending formal acceptance; specialist-standard alignment targets are not yet synchronized to Master v1.3.51. §§149–160 retain prior findings; §161 clarifies the remaining GOV-070 gap as absence of a reconciled per-row disposition index, not absence of all prior row/family reviews. The accepted Master Policy v1.3.25 remains authoritative. No implementation compliance is inferred; WB-001 remains `IN_PROGRESS`.
 **Repository:** `Mohammad8917/MT5-HUMAN-FOUNDATION`  
@@ -4138,3 +4138,42 @@ Existing family tables, lexical candidate lists and XDOM source lists provide pa
 - XDOM source-list family presence is confirmed for all 21 families after excluding XDOM-021 and work-stage XDOM-003–005; this is not proof of direct pairwise relationships or per-row completeness.
 - GOV-070 remains Not assessed until the 300-row candidate set is reconciled against the existing family/row reviews and every row has a defensible disposition. GOV-111 remains Not assessed; global conflict-free acceptance criteria cannot be inferred.
 - No Source field, requirement ID, XDOM ID, owner, acceptance criterion, classification or compliance status changes. WB-001 remains IN_PROGRESS; WB-002 and WB-003 remain QUEUED.
+
+
+
+## 162. Current 300-row Source-field candidate structural reconciliation (2026-12-26)
+
+**Exact review base:** feature branch `feature/chart-architecture-foundation`, HEAD `a9da68f7916b625b17e5887711a1d702bdbcfcf1`; Requirements Traceability Matrix v1.3.272 blob `75631821ae428a9e4bfdfaba8922d5a143762a08`; prior report v1.3.53 blob `c241340fdaa0ad6b2cdc68eb9c24f67e0fbd6a25`.
+
+### A. Reproducible extraction
+
+The current Matrix table was independently read as 731 unique requirement rows. Candidate extraction was repeated using the adopted §159 rule: include only active `Not assessed` rows; scan the entire Source field; recognize a standard only when its name is followed by a clause marker (§ or §§); deduplicate standard names within each row; and count each row with more than one distinct standard once, with each unordered standard pair counted once.
+
+**Reproduced result:** 300 candidate rows, 342 pair incidences and 21 distinct standard-pair families. This reproduces the §159 current-Matrix result for v1.3.272.
+
+### B. Canonical-versus-supporting source result
+
+The Matrix's own source rule states that the first semicolon-delimited Source segment is canonical unless a source is explicitly marked `(canonical)`; later segments are supporting context only.
+
+A second pass separated the first segment from all later segments for every one of the 300 candidates:
+
+- **300/300** have exactly one standard represented in the first (canonical) Source segment.
+- **0/300** have two or more standards in the first (canonical) segment.
+- **300/300** become multi-standard candidates only because one or more additional standards appear in later supporting Source segments.
+- **257/300** include Master Policy references only in supporting segments, not as the canonical source.
+- The 300 rows therefore are not, by this parser result alone, 300 direct cross-domain requirements or 300 proven responsibility overlaps. The candidate screen detects source-field co-occurrence, including parent-policy context and non-normative cross-references. It does not establish a direct relationship, shared acceptance criterion, or duplicate owner.
+
+This is a material narrowing of the interpretation of the 21 pair families: they are source-field co-occurrence families, not a proven inventory of 21 direct dependency families.
+
+### C. Owner and evidence completeness
+
+- All 300 rows retain one canonical Accountable Requirement Owner field, currently represented by one of nine Repository/Project Owner acting-domain-owner labels. This is permitted as an interim arrangement by Governance §§9.0.4–9.0.5; it does not demonstrate specialist delegation.
+- **300/300** candidate rows have Lead Owner recorded as `Not yet assessed`. A Lead Owner must not be assigned mechanically to every candidate: first determine whether the requirement genuinely spans domains, rather than merely citing a parent policy or supporting cross-reference.
+- **293/300** candidate rows have no evidence reference recorded. Seven contain partial audit references; those references themselves state limitations and do not establish complete row-level disposition or independent acceptance.
+- Four of the seven existing evidence references explicitly name XDOM records. Their presence does not establish that the other candidates are unrelated, nor that an XDOM record is required for every supporting citation.
+
+### D. Required next disposition and limits
+
+The next audit action is a reconciled row-level index for all 300 candidates, reusing and cross-linking the existing reviews in §§64–76, 87 and 149–161. Each row must receive one evidence-backed disposition: direct cross-domain relationship and applicable XDOM; non-normative cross-reference to an existing canonical control; supporting parent-policy context; multi-standard co-occurrence without a direct relationship; unrelated/false-positive co-occurrence; or unresolved pending clause/acceptance review. The index must record the exact canonical source, supporting source(s), canonical owner, any justified Lead Owner, relevant acceptance/evidence comparison, XDOM reference or reason none is applicable, and review status.
+
+No XDOM record, Lead Owner, requirement ID, owner, acceptance criterion, normative class or compliance status is added or changed by this structural reconciliation. GOV-070 remains `Not assessed` until the complete row-level index and required dispositions are independently validated. GOV-111 remains `Not assessed`; family-presence and lexical counts do not prove conflict-free acceptance criteria. WB-001 remains `IN_PROGRESS`; WB-002 and WB-003 remain `QUEUED`. No implementation or compliance proof is claimed.
