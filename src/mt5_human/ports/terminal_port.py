@@ -13,8 +13,10 @@ Owns:
       and chart session.
 
 Does not own:
-    - Process launch implementation, executable invocation, OS handles,
-      window enumeration/focus mechanics, or screenshot capture.
+    - Process launch request/result contracts; those belong to
+      ports/process_port.py. This port does not implement process creation,
+      executable invocation, OS handles, window enumeration/focus mechanics,
+      or screenshot capture.
     - Mouse/keyboard mechanics; those belong to input_port.py.
     - Chart analysis, chart-object manipulation algorithms, or persistence.
     - MetaTrader Python API, MQL5 bridge, undocumented IPC, terminal
