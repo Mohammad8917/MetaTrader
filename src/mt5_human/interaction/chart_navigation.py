@@ -1,16 +1,22 @@
-"""Builds bounded visual navigation sequences for a chart viewport.
+"""Compose ordered visual navigation sequences from explicit pan/zoom intent.
 
 Sole responsibility:
-    Translate an explicit navigation intent, such as pan or zoom, into
-    typed interaction commands with target chart and viewport preconditions.
+    Translate a high-level navigation intent and validated viewport
+    preconditions into an ordered, platform-neutral navigation sequence.
+
+Owns:
+    - Navigation-step ordering and correlation to the originating intent.
+    - Use of existing canonical pointer/keyboard command values.
 
 Does not own:
-    Deciding analytical zoom/pan policy, interpreting market direction,
-    drawing tools, toolbar selection, coordinate transform mathematics,
-    or executing input commands.
+    - Compiling semantic pointer or keyboard intents into command Contracts;
+      mouse_actions.py and keyboard_actions.py are the sole command builders.
+    - Analytical zoom/pan policy, market interpretation or drawing-tool choice.
+    - Coordinate-transform mathematics, direct input dispatch or execution.
 
 Boundary:
-    Application supplies the navigation intent and authorization.
-    Domain geometry/viewport contracts supply coordinate semantics.
-    visual_controller executes the resulting action sequence.
+    Application supplies the intent and authorization. Domain geometry and
+    viewport values supply coordinate semantics. This module composes the
+    already constructed command values into a navigation sequence;
+    visual_controller.py executes it.
 """

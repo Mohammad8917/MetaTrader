@@ -1,16 +1,23 @@
-"""Validates click target freshness and creates typed click commands.
+"""Validate screen-coordinate provenance and freshness before pointer actions.
 
 Sole responsibility:
-    Ensure a requested screen-pixel click is bound to the current target
-    window, chart identity, coordinate frame and observation generation,
-    then produce a bounded input command.
+    Confirm that a requested screen coordinate belongs to the current
+    target window, chart identity, coordinate frame and observation
+    generation, then return validated coordinate/target context.
+
+Owns:
+    - Target/frame identity correlation and freshness validation.
+    - Rejection of stale, mismatched or unsupported coordinate contexts.
 
 Does not own:
-    Image-crop offset mapping, price/time transforms, drawing geometry,
-    toolbar policy, low-level OS calls, or command execution.
+    - Constructing mouse command Contracts; interaction/mouse_actions.py is
+      the sole compiler of semantic pointer intents into canonical commands.
+    - Image-crop offset mapping, price/time transforms or drawing geometry.
+    - Toolbar policy, low-level OS calls, input dispatch or execution.
 
 Boundary:
-    Vision coordinate_mapper owns image-local to screen-pixel mapping.
-    Domain geometry owns price/time to pixel transformations.
-    visual_controller owns dispatch. Stale or mismatched frames are rejected.
+    Vision coordinate_mapper.py owns image-local to screen-pixel mapping.
+    Domain geometry owns price/time transforms. visual_controller.py owns
+    dispatch. This module validates provenance only; it does not create
+    or execute a click command.
 """

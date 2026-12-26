@@ -1,45 +1,31 @@
-"""Contract boundary for observing an approved terminal session and UI state.
+"""Application-facing Port for approved terminal-session observations.
 
-Single responsibility:
-    Define platform-neutral terminal-session observations and the limited
-    session-level UI capabilities required by application workflows.
+Sole responsibility:
+    Declare callable Protocol operations for observing terminal identity,
+    session state and explicitly enumerated non-trading capabilities.
 
 Owns:
-    - Contracts for target terminal identity, session readiness, lifecycle
-      status, and declared UI capability availability.
-    - Read-only status outcomes and explicit requests for supported,
-      non-trading session operations where separately authorized.
-    - Distinguishing process presence from a verified, usable target window
-      and chart session.
+    - The narrow callable capability surface and adapter conformance rules.
+    - Explicit ready/not-ready/missing/inaccessible/unsupported outcomes.
 
 Does not own:
-    - Process launch request/result contracts; those belong to
-      ports/process_port.py. This port does not implement process creation,
-      executable invocation, OS handles, window enumeration/focus mechanics,
-      or screenshot capture.
-    - Mouse/keyboard mechanics; those belong to input_port.py.
-    - Chart analysis, chart-object manipulation algorithms, or persistence.
-    - MetaTrader Python API, MQL5 bridge, undocumented IPC, terminal
-      scripting, or any order/account operation.
+    - Terminal/session request, result or status schemas; these belong to
+      the future contracts/terminal.py Contract, which is not yet materialized.
+    - Process launch; that uses its separately approved process Port boundary.
+    - Mouse/keyboard mechanics, chart analysis or persistence.
+    - MetaTrader Python API, MQL5 bridge, undocumented IPC, scripting,
+      account operations or trading/order actions.
 
-Capability restriction:
-    Every operation must be explicitly enumerated and capability-checked.
-    Unsupported actions must fail closed. No generic command, script,
-    arbitrary method invocation, or opaque terminal-control channel may be
-    exposed. Trading/order operations are categorically outside this port.
-
-Inputs and outputs:
-    Requests carry target identity, authorization, deadlines, and
-    cancellation context. Results distinguish ready, not-ready, missing,
-    inaccessible, unsupported, failed, and cancelled states, with evidence
-    sufficient for the caller to decide whether to proceed.
+Boundary:
+    Protocol methods consume and return canonical terminal Contract values
+    when that Contract is implemented. Do not define terminal data classes
+    or status enums in this Port. Process presence is not session readiness.
 
 Dependencies:
-    May use neutral terminal/session contracts only. Must not import concrete
-    MetaTrader, OS, desktop, broker, or process-management packages.
+    Neutral identifiers and approved Contract types only; no concrete
+    MetaTrader, OS, desktop, broker or process-management packages.
 
 Acceptance criteria:
-    Session status is observable and explicit; capabilities are enumerated;
-    process existence is not mistaken for readiness; no hidden MT5 bridge or
-    trading operation can be expressed through this contract.
+    Capabilities are explicitly enumerated and fail closed; no generic
+    command or hidden terminal-control channel is expressible here.
 """

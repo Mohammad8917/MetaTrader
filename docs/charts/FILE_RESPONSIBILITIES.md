@@ -1123,3 +1123,20 @@ This section is the binding file-level resolution of the cross-gap ownership que
 ### Boundary proof criteria
 
 A boundary is document-proven only when (a) the responsibility table names one owner, (b) its `Must not own` field excludes adjacent decisions, (c) the cross-gap mapping identifies the one-way hand-off and canonical Contract, and (d) no second row or gap assigns the same decision/formula to another owner. Implementation proof additionally requires executable tests that reject forbidden imports/calls and prove the hand-off. Real-platform proof requires reproducible evidence for the exact target build. At this checkpoint, document boundary decisions are specified; implementation and real-platform proof remain NOT PROVEN.
+
+## Current follow-up — source Docstring ownership alignment
+
+Baseline: `c3367f842cb3d9595735d02d61261a1fbd6cd6b4`.
+
+This follow-up supersedes the earlier outstanding source-Docstring drift notes above. The twelve previously identified drift items have been aligned, and `application/drawing_workflow.py` has also been clarified so that Application invokes and enforces Domain lifecycle decisions without owning their policy.
+
+- Ports (`broker_metadata_port.py`, `market_data_port.py`, `terminal_port.py`, `desktop_port.py`, `repository_port.py`) now describe callable Protocol ownership only; data schemas remain with canonical Contracts/Domain types. No generic desktop/repository Contract is introduced.
+- `contracts/drawing_plan.py` now describes data schemas only, not callable Protocols. `contracts/safety.py` explicitly remains gated until a concrete cross-layer consumer and non-duplicative schema are demonstrated.
+- `safety/risk_validation.py` is limited to composing specialist validation outcomes; specialized modules retain their formulas and field-level rules.
+- `adapters/metatrader/terminal_session.py` is limited to terminal-session observation; Application retains readiness, reconnection and recovery orchestration.
+- `interaction/coordinate_clicks.py` validates coordinate provenance/freshness only; `mouse_actions.py` remains the sole pointer-command compiler.
+- `interaction/chart_navigation.py` composes canonical command values into a navigation sequence; `mouse_actions.py` and `keyboard_actions.py` retain command compilation.
+- `interaction/toolbar_navigation.py` builds only the toolbar-activation sub-sequence; `drawing_interactor.py` assembles the complete drawing sequence.
+- `application/drawing_workflow.py` consumes Domain ownership/protection and operation-eligibility decisions; it does not classify ownership or define lifecycle policy.
+
+These edits change module Docstrings only. No imports, executable definitions, runtime behavior, tests, configuration, CI workflow, GAP status or platform-support claim is added or changed. The repository remains documentation-only at this checkpoint; the empty project/test configuration and absence of executable tests remain blocking implementation and verification gaps.
