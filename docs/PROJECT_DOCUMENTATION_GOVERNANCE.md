@@ -3,7 +3,7 @@
 - **Project:** MetaTrader
 - **Repository:** [Mohammad8917/MetaTrader](https://github.com/Mohammad8917/MetaTrader)
 - **Reviewed branch:** `feature/chart-architecture-foundation`
-- **Baseline reviewed:** `c3aa7ed5c08dd999555b5f11a1642befe71ac91a`
+- **Baseline reviewed:** `83371b7ab67dd60bc83287ac1fd71eabce11188d`
 - **Review date:** 2026-12-26
 - **Status:** Project-specific documentation authority and adoption boundary
 
@@ -81,7 +81,7 @@ A new series becomes supported only after all required gates pass on that series
 
 ### 5.4 Enforcement status
 
-At baseline c3aa7ed5c08dd999555b5f11a1642befe71ac91a, .python-version pins CPython 3.15.3 and .github/workflows/ci.yml runs compile checks plus six static AST architecture guards across CPython 3.13, 3.14 and 3.15. Exact-commit GitHub Actions run 51994299698 passed all three matrix jobs. This establishes only that the limited static-check pipeline executes on those interpreter series. pyproject.toml and uv.lock remain zero-byte files; there is no package metadata, build/install verification or reproducible dependency lock. Because the product source tree remains entirely empty or Docstring-only, the repository MUST NOT claim product runtime compatibility or platform support from this CI result.
+At baseline 83371b7ab67dd60bc83287ac1fd71eabce11188d, .python-version pins CPython 3.15.3 and .github/workflows/ci.yml runs compile checks plus six static AST architecture guards across CPython 3.13, 3.14 and 3.15. Exact-commit GitHub Actions run 51994481478 passed all three matrix jobs. This establishes only that the limited static-check pipeline executes on those interpreter series. pyproject.toml and uv.lock remain zero-byte files; there is no package metadata, build/install verification or reproducible dependency lock. Because the product source tree remains entirely empty or Docstring-only, the repository MUST NOT claim product runtime compatibility or platform support from this CI result.
 
 ## 6. Modern engineering standard — adoption gate
 
@@ -126,6 +126,6 @@ Changes to project-specific architecture or standards MUST be reviewed against t
 
 ## 9. Current conclusion
 
-The project-specific chart architecture and file-responsibility register provide a useful design foundation. The imported standards contain substantial modern engineering material, but they are not yet a coherent, MetaTrader-specific and enforceable policy set. The Python target is explicitly 3.13–3.15 with rolling adoption of future stable series; as of this review, Python 3.15.3 is the latest stable release. The interpreter pin and a limited three-version static-check workflow now exist and have passed on exact commit c3aa7ed5c08dd999555b5f11a1642befe71ac91a. Product runtime support remains unproven because there is no executable product source, package metadata/build configuration or dependency lock; the current CI proves only syntax compilation and static architecture guards.
+The project-specific chart architecture and file-responsibility register provide a useful design foundation. The imported standards contain substantial modern engineering material, but they are not yet a coherent, MetaTrader-specific and enforceable policy set. The Python target is explicitly 3.13–3.15 with rolling adoption of future stable series; as of this review, Python 3.15.3 is the latest stable release. The interpreter pin and a limited three-version static-check workflow now exist and have passed on exact commit 83371b7ab67dd60bc83287ac1fd71eabce11188d. Product runtime support remains unproven because there is no executable product source, package metadata/build configuration or dependency lock; the current CI proves only syntax compilation and static architecture guards.
 
 The next documentation work is to adapt the useful engineering controls to this product, reconcile each with the visual-only constraints and establish one MetaTrader-specific traceability source. Do not delete the inherited documents; preserve them as provenance and reference material.

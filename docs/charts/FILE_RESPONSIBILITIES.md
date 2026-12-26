@@ -1002,13 +1002,13 @@ The project identity is confirmed as MetaTrader (`Mohammad8917/MetaTrader`). REA
 
 ## Executable-source and verification proof checkpoint
 
-**Audited source/test tree:** d2c8b0baa17975a12fdce5c98ebe032fa3884f7d (parent commit c3aa7ed5c08dd999555b5f11a1642befe71ac91a, 2026-12-26). The complete recursive Git tree contains 282 blobs: 197 product Python files, 48 test Python files and 37 non-Python files.
+**Audited source/test tree:** 3c5e88ca3c8cb7add4ec0a212f41e92126136336 (commit 83371b7ab67dd60bc83287ac1fd71eabce11188d, 2026-12-26). The complete recursive Git tree contains 282 blobs: 197 product Python files, 48 test Python files and 37 non-Python files.
 
 | Inventory | Count | Verified state |
 |---|---:|---|
 | Product Python source files | 197 | 48 empty; 149 contain only a module Docstring and whitespace/comments; zero executable Python statements found in the prior complete content audit. |
 | Python test files | 48 | 33 empty; 13 contain only Docstrings; one executable static architecture-test module with six unittest methods. |
-| Non-Python tracked files | 37 | 15 empty; 22 non-empty. .python-version and .github/workflows/ci.yml are now populated; pyproject.toml and uv.lock remain empty. |
+| Other tracked blobs (36 non-Python files plus src/__init__.py) | 37 | 15 empty; 22 non-empty. .python-version and .github/workflows/ci.yml are now populated; pyproject.toml and uv.lock remain empty. |
 
 ### What this proves — and what it does not
 
@@ -1016,7 +1016,7 @@ The project identity is confirmed as MetaTrader (`Mohammad8917/MetaTrader`). REA
 - No executable Python source exists in the audited product tree: 149 non-empty source blobs contain only a leading module Docstring and whitespace/comments, while 48 source blobs are zero bytes. There is therefore no production import graph, runtime dependency direction, object construction, workflow, adapter behavior, persistence behavior or safety enforcement to inspect. A clean/empty import graph must not be reported as architectural compliance.
 - One executable architecture-test module now exists. Its six static AST checks enforce declared import direction, pure-layer I/O restrictions, Contract/Port separation and selected forbidden MT5/order symbols. These are preventive source guards, not behavioral tests. Because the current production source tree contains no executable statements, a green result is necessarily a baseline guardrail result and does not demonstrate that a functioning implementation respects the architecture.
 - The other 13 non-empty test files are scope descriptions only; they contain no test functions, classes or assertions. The remaining 33 test files are zero bytes. No unit, component, contract, integration, end-to-end, security, performance or platform-behavior test is implemented.
-- GitHub Actions run 51994299698 for exact head c3aa7ed5c08dd999555b5f11a1642befe71ac91a completed successfully. Its three jobs passed on CPython 3.13, 3.14 and 3.15. Each job compiled the source/test files and ran the static architecture guards. This verifies that this limited check pipeline executes on all three interpreter series; it does not establish product compatibility or runtime support.
+- GitHub Actions run 51994481478 for exact head 83371b7ab67dd60bc83287ac1fd71eabce11188d completed successfully. Its three jobs passed on CPython 3.13, 3.14 and 3.15. Each job compiled the source/test files and ran the static architecture guards. This verifies that this limited check pipeline executes on all three interpreter series; it does not establish product compatibility or runtime support.
 - .python-version now pins the local development interpreter to 3.15.3. CI explicitly tests the latest available patch in each of 3.13, 3.14 and 3.15. The workflow pins actions/checkout v7.0.1 and actions/setup-python v7.1.0 to their verified commit SHAs.
 - pyproject.toml and uv.lock remain zero-byte files. There is no project packaging metadata, reproducible dependency lock, build/install test, Ruff enforcement, Mypy strict check, coverage measurement or security scan. The CI job deliberately uses only the Python standard library and does not claim those missing controls.
 - The source-level forbidden-symbol checks cover only statically recognizable imports and AST names/attributes. They cannot rule out dynamic imports, reflection, encoded calls, native behavior or undocumented platform mechanisms; real security review and platform evidence remain mandatory.
@@ -1144,13 +1144,13 @@ These edits change module Docstrings only. No imports, executable definitions, r
 
 ### Follow-up after register 0.4.17 — first executable architecture guard and CPython CI matrix
 
-Baseline: c3aa7ed5c08dd999555b5f11a1642befe71ac91a.
+Baseline: 83371b7ab67dd60bc83287ac1fd71eabce11188d.
 
 - Replaced the empty tests/architecture/test_layer_boundaries.py with six standard-library unittest checks. They parse the complete source tree and enforce the currently approved inward dependency direction, no I/O imports in Domain/Contracts/Ports/Safety, no callable Protocols in Contracts, no data-model classes or module-level functions in Ports, and selected direct prohibitions on MT5 hidden channels and order-execution symbols.
 - Populated .github/workflows/ci.yml with a CPython 3.13/3.14/3.15 matrix. It compiles source and architecture tests, then runs the static architecture suite. It has read-only repository permissions, bounded execution time and concurrency cancellation.
 - Pinned actions/checkout v7.0.1 to 3d3c42e5aac5ba805825da76410c181273ba90b1 and actions/setup-python v7.1.0 to 6d4fd22b20465ccc0f7354476588e8df7c9ca0e0.
 - Populated .python-version with 3.15.3. The CI matrix deliberately specifies each supported minor series separately, allowing the action to resolve its latest patch release.
-- Exact CI run 51994299698 completed success; all three matrix jobs and both compile/test steps succeeded on the exact commit above.
+- Exact CI run 51994481478 completed success; all three matrix jobs and both compile/test steps succeeded on the exact commit above.
 - This is the first executable test infrastructure, not an implementation milestone. The product source remains 48 empty files plus 149 Docstring-only files. The AST checks currently guard an empty executable import graph; passing them does not verify any runtime boundary or capability.
 - pyproject.toml and uv.lock remain empty by deliberate deferral: packaging backend, distribution metadata, dependency policy and lock generation have not yet been selected and independently validated. Do not mark packaging, dependency management, Ruff, Mypy or coverage as enforced.
 - The previous 12-file Docstring-drift note is superseded by the read-back and atomic source-Docstring alignment commit 256498392fa0583f1732ed64b11726587b49bd66. No GAP status was changed by this infrastructure work.
