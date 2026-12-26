@@ -1,7 +1,7 @@
 # Chart Architecture
 
 - Project: MetaTrader
-- Document version: 0.2.6
+- Document version: 0.2.7
 - Python target: CPython 3.13, 3.14 and 3.15; latest stable maintenance release of each supported series preferred. Latest stable CPython at this review: 3.15.3 (2026-12-26). Later stable feature series only after compatibility verification.
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -11,6 +11,12 @@
 ## Objective
 
 Build a visual-only, verifiable MT5 chart understanding and drawing subsystem. It may observe charts and operate drawing tools through approved visual interaction. It must never submit, modify or close trading orders.
+
+## Normative chart, drawing and analysis specification
+
+[CHART_DRAWING_ANALYSIS_SPECIFICATION.md](CHART_DRAWING_ANALYSIS_SPECIFICATION.md) is the normative product-behavior specification for chart perception, chart geometry, drawing tools and lifecycle, market analysis, analysis-to-drawing integration, visual autonomy, safety and acceptance evidence. This architecture document defines layer/platform boundaries; the normative specification defines what the product must do. The [File Responsibility Register](FILE_RESPONSIBILITIES.md) assigns exclusive source/test ownership. These documents must be kept consistent.
+
+No chart/drawing/analysis capability may be considered fully specified merely because a source path has a responsibility entry. Each capability must satisfy the specification's input/output, algorithm or geometry semantics, preconditions, uncertainty, failure, authorization, verification and acceptance requirements. No implementation or platform-support claim follows from documentation alone.
 
 ## Ownership
 
