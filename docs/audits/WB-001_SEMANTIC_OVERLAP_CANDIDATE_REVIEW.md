@@ -1,5 +1,8 @@
 # WB-001 Semantic-Overlap Candidate Review
 
+> **MetaTrader repository notice (2026-12-26):** This is a preserved historical execution/audit record from `Mohammad8917/MT5-HUMAN-FOUNDATION`, not an active MetaTrader work plan or evidence artifact. Its WB-001/WB-002/WB-003 statuses, approvals, delegated permissions, branch instructions, repository baselines, requirement IDs and audit conclusions apply only to the source repository. They MUST NOT authorize changes or support compliance claims in `Mohammad8917/MetaTrader`. See [Project Documentation Governance](../PROJECT_DOCUMENTATION_GOVERNANCE.md). Historical content is retained without deletion.
+
+
 **Report ID:** MT5HF-AUDIT-WB001-OVERLAP-001  
 **Version:** 1.3.57  
 **Review type:** Definition-level disposition, full-row cross-domain screening and source-mapping reconciliation  
