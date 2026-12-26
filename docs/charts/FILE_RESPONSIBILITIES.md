@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.25
+- Document version: 0.4.26
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1165,14 +1165,14 @@ Baseline: 83371b7ab67dd60bc83287ac1fd71eabce11188d.
 
 ### Latest verified repository evidence baseline — 2026-12-26
 
-Baseline commit: `dd1853628318324d5909f59f24da03956abaa07b`  
-Git tree: `268f18d549df564c7fca095a081a490f140c1948`
+Baseline commit: `4cdcaf6a141e867271316b6ed4e59d37b09652e7`  
+Git tree: `4cdcaf6a141e867271316b6ed4e59d37b09652e7`
 
-- The source tree contains 198 tracked `src/*.py` files: the separate root `src/__init__.py` is zero-byte; the 197 product files comprise 48 zero-byte files and 149 Docstring-only files. No executable product implementation is established by this inventory.
-- The test tree contains 48 tracked Python files: 33 zero-byte, 14 Docstring-only and one executable architecture-test module with six unittest methods. The 14 Docstring-only files were fetched and inspected at this checkpoint.
-- CI run [51999169694](https://github.com/Mohammad8917/MetaTrader/actions/runs/51999169694) completed successfully for this exact baseline commit; all three Python 3.13/3.14/3.15 jobs and both compile/static-guard steps passed. Its matrix covers CPython 3.13, 3.14 and 3.15, but its only commands are `compileall -q src tests/architecture` and unittest discovery under `tests/architecture`. This is syntax/static-guard evidence only—not product behavior, packaging, security runtime, visual analysis, drawing accuracy or MT5 integration evidence.
-- `.python-version` contains `3.15.3`. `pyproject.toml` and `uv.lock` are zero-byte. Dependency resolution, package build/install, Ruff, Mypy strict, coverage and product test enforcement are not established.
-- These counts and claims are scoped to the exact commit/tree above. Any later source/test tree change requires a fresh inventory and evidence read-back before the figures are reused.
+- The source tree contains 198 tracked `src/*.py` files: the separate root `src/__init__.py` is zero-byte; the 197 product files comprise 48 zero-byte files, 148 Docstring-only files and one executable Domain module: `domain/market_data/temporal.py`.
+- The test tree contains 49 tracked Python files: 33 zero-byte, 14 Docstring-only and two executable unittest modules. The architecture module contains six static-guard tests; `tests/unit/test_temporal.py` contains 15 temporal acceptance tests.
+- CI run [52004998808](https://github.com/Mohammad8917/MetaTrader/actions/runs/52004998808) completed successfully for this exact commit. All CPython 3.13, 3.14 and 3.15 jobs passed compilation, unit-test discovery and static architecture guards. This is executable temporal-unit-test and static-guard evidence, not proof of package compatibility, statistical independence, analytical validity, visual accuracy, drawing accuracy or real MT5 integration.
+- `.python-version` contains `3.15.3`. `pyproject.toml` and `uv.lock` remain zero-byte. Dependency resolution, package build/install, Ruff, Mypy strict and coverage enforcement are not established.
+- These counts and claims are scoped to this exact commit/tree. Any later source/test tree change requires a fresh inventory and evidence read-back before the figures are reused.
 
 
 ## Domain analysis audit checkpoint — 2026-12-26
@@ -1219,10 +1219,22 @@ The live test tree contains these relevant paths and states:
 | `tests/performance/test_chart_analysis_performance.py` | Empty | No executable analysis performance test |
 | `tests/fixtures/market_data_fixtures.py` | Empty | No reusable market-data fixture corpus is present here |
 
-The existing filenames are candidate locations, not accepted test ownership assignments. No complete one-to-one specialist-method-to-test-owner crosswalk is established. In particular, no dedicated executable test owner is proven for market structure, trend, bias, momentum, volatility, price action, chart patterns, supply/demand, liquidity, analysis conflicts or specialist coverage/eligibility. `tests/unit/test_confluence.py` and `tests/unit/test_temporal.py` are explicitly approved future test-only owners for the distinct ANA-03 and temporal primitive policies; neither path exists yet. Do not treat AST architecture tests, Docstrings, empty files, mocks or test names as behavioral coverage.
+The existing filenames are candidate locations, not accepted test ownership assignments. No complete one-to-one specialist-method-to-test-owner crosswalk is established. In particular, no dedicated executable test owner is proven for market structure, trend, bias, momentum, volatility, price action, chart patterns, supply/demand, liquidity, analysis conflicts or specialist coverage/eligibility. `tests/unit/test_confluence.py` remains an approved future test-only owner for ANA-03 and is not yet present. `tests/unit/test_temporal.py` was created after this audit checkpoint and is covered by the later temporal implementation checkpoint below. Do not treat AST architecture tests, Docstrings, empty files, mocks or test names as behavioral coverage.
 
 ### Closure rule
 
 Before closing `GAP-ANA-01`, each implemented specialist method must have one versioned method definition, one canonical source-measure owner for every reusable formula it consumes, an explicit consumer mapping, and one explicit test owner with executable hand-calculated positive/negative/boundary/missing/stale/conflict vectors. Before closing `GAP-ANA-02`, every genuinely reusable measure must map to exactly one existing formula owner; method-local intermediates must be explicitly excluded; duplicate formulas must be checked across consumers. Numerical correctness and analytical validity require independent reference evidence, not merely unit-test presence.
 
-**Checkpoint disposition:** documented ownership boundaries are confirmed; formula ownership, consumer mapping, and specialist test ownership remain unproven; `GAP-ANA-01`, `GAP-ANA-02`, `GAP-ANA-04`, `GAP-ANA-05` and `GAP-ANA-06` remain **OPEN**. No source code or production module is authorized by this record. The two test-only paths `tests/unit/test_confluence.py` and `tests/unit/test_temporal.py`, and GAP-TEMP-01, are specifically approved because the existing test inventory contains no owner for these distinct policies; the test files remain future work and are not created as empty placeholders.
+**Checkpoint disposition at the historical audit baseline:** documented ownership boundaries are confirmed; formula ownership, consumer mapping, and specialist test ownership remain unproven; `GAP-ANA-01`, `GAP-ANA-02`, `GAP-ANA-04`, `GAP-ANA-05` and `GAP-ANA-06` remain **OPEN**. No source code or production module was authorized by that historical audit record. The temporal implementation performed later is recorded separately below; ANA-03 confluence remains future work.
+
+
+## Temporal implementation checkpoint — 2026-12-26
+
+**Exact baseline:** branch `feature/chart-architecture-foundation`; commit `4cdcaf6a141e867271316b6ed4e59d37b09652e7`; tree `f3f90f817aceb13081df89a5c33a33930c97265e`.
+
+- The existing `src/mt5_human/domain/market_data/temporal.py` now contains typed, immutable temporal value semantics: explicit aware-instant normalization, explicit ZoneInfo fold handling, nonexistent/ambiguous local-time rejection, half-open intervals, strict interval overlap, caller-supplied-reference elapsed-time calculation, and distinct event/observation/ingestion provenance.
+- `tests/unit/test_temporal.py` contains 15 executable unittest methods covering offset equivalence, naive rejection, DST ambiguity/nonexistence, interval ordering and half-open boundaries, overlap symmetry, temporal-role separation, deterministic age, bounded ordering/overlap properties and a source-level no-clock/no-I/O guard.
+- The CI workflow now compiles all source and test files, runs `tests/unit` and then the architecture guards for each of CPython 3.13, 3.14 and 3.15. Run [52004998808](https://github.com/Mohammad8917/MetaTrader/actions/runs/52004998808) succeeded on the exact commit; all three matrix jobs and all three test/compile steps passed.
+- The change set was limited to the existing temporal Domain module, its approved unit-test owner and the CI workflow. No Contract, Port, confluence, analysis-conflict or platform adapter was added or altered.
+- This is implementation and unit-test evidence for the temporal primitives only. It does not establish that Contracts carry the required provenance fields, that confluence enforces series identity before using interval overlap, that freshness/session/alignment policies are integrated, or that statistical independence has been validated.
+- `GAP-TEMP-01` remains **OPEN** pending independent code review, boundary/integration review, any additional edge cases identified by that review, and confirmation that the canonical Contract mapping consumes these primitives without duplicate time semantics. ANA-03 remains **OPEN**; no pair is eligible for positive INDEPENDENT disposition until method-specific validation evidence exists.
