@@ -1,32 +1,32 @@
-"""Side-effect-free drawing plan model and planner rules.
+"""Semantic drawing-tool selection and side-effect-free drawing-plan rules.
 
-Project: MetaTrader; version: 0.1.0; Python: 3.13–3.15 plus later verified stable releases; author: mohamad hasanzadeh; repository: https://github.com/Mohammad8917/MetaTrader.
-
-Single responsibility:
-    Convert an already validated drawing intent into an ordered, inspectable
-    plan containing operation steps, preconditions, expected postconditions,
-    and the evidence requirements for later verification.
+Sole responsibility:
+    Map an eligible, validated finding/drawing intent and accepted market
+    context to one canonical Domain drawing-tool ID, then compile the
+    corresponding inspectable, side-effect-free drawing plan.
 
 Owns:
-    - Immutable plan and step descriptions with stable operation identity.
-    - Preconditions for target chart, current state, calibration version,
-      object identity/ownership, and declared tool capability.
-    - Explicit create/update/delete intent representation and expected
-      postconditions, without executing any of them.
-    - Deterministic plan validation and dependency ordering.
+    - The semantic eligibility/ranking/tie-break policy from GAP-DRAW-04.
+    - Explicit no-draw and abstention outcomes for insufficient, stale,
+      contradictory or unsupported analytical evidence.
+    - Canonical tool identity and traceable finding/context rationale in the plan.
+    - Plan structure, preconditions, expected postconditions and evidence needs.
 
 Does not own:
-    - Choosing a tool or anchors from market data; analysis/intent providers
-      supply an explicit user-approved intent.
-    - Mouse/keyboard execution, screenshots, terminal access, retries,
-      recovery orchestration, persistence, or order execution.
-    - Claiming a planned action has occurred or is verified.
+    - Specialist analysis formulas or final market-regime classification.
+    - Tool geometry formulas or anchor construction owned by drawing families.
+    - Platform/build capability evidence, UI selection, modifier-key timing,
+      interaction sequencing, input dispatch, object matching or lifecycle
+      permission.
+    - Screenshots, terminal access, persistence or order execution.
 
-Dependencies:
-    Domain drawing specifications, geometry, lifecycle and ownership
-    policies only. No Application, adapter, Vision, storage, or MT5 imports.
+Boundary:
+    constraints.py validates intent/plan invariants; specifications.py and
+    drawing-family modules define tool semantics; the catalog composes
+    canonical definitions; analytical_tool_adapter.py reports build-specific
+    capabilities; tool_selector.py resolves the already selected canonical ID.
 
-Acceptance criteria:
-    Plans are deterministic, inspectable, target-bound, and contain explicit
-    pre/postconditions; no plan step can express a trading/order operation.
+Status:
+    This file currently contains documentation only. GAP-DRAW-04 remains OPEN;
+    no executable selection policy is claimed.
 """

@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.16
+- Document version: 0.4.17
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -497,7 +497,7 @@ This section records the source-level follow-up audit against the current featur
 | ports/desktop_port.py | Retain; callable desktop target/window observation Protocols only. | Request/result schemas must use existing neutral identifiers/types or a separately justified shared Contract. Its current source Docstring must not be read as permission for the Port to own data schemas. Do not create a generic desktop Contract merely to mirror each method. |
 | ports/input_port.py | Retain; boundary already follows the intended split. | Callable dispatch Protocols belong here; command and receipt data belong to contracts/interaction.py. Do not redeclare either side. |
 
-The five source Docstring drift items remain broker_metadata_port.py, market_data_port.py, terminal_port.py, desktop_port.py and repository_port.py. Their ownership is now unambiguous in this register, but the source Docstrings have deliberately not been edited because this audit phase is documentation-register-only. This is a known documentation inconsistency, not an accepted alternate architecture.
+The five pre-existing Port Docstring drift items remain `broker_metadata_port.py`, `market_data_port.py`, `terminal_port.py`, `desktop_port.py` and `repository_port.py`; they are not changed by this chart-boundary alignment. The six chart-boundary source Docstrings (`market_regime.py`, `market_snapshot.py`, drawing `planning.py`, `analytical_tool_adapter.py`, `tool_selector.py` and geometry `coordinates.py`) were aligned to the exclusive ownership decisions in this register. These edits change documentation strings only: no executable definition, import, dependency, runtime behavior or test was added or changed. The source files remain non-executable placeholders where previously identified.
 
 ### Repository and storage determination
 

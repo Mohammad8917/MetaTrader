@@ -1,17 +1,22 @@
-"""Resolves a requested drawing tool to a verified runtime capability.
+"""Resolve a Domain-selected canonical tool against verified runtime capability.
 
 Sole responsibility:
-    Match the canonical Domain tool identifier and required interaction
-    semantics against the runtime capability profile for the active
-    platform, terminal build and chart context.
+    Match the canonical drawing-tool ID already chosen by Domain planning
+    to the current platform/build/profile capability descriptor for the
+    requested operation, and fail closed unless that operation is SUPPORTED.
 
 Does not own:
-    Defining drawing geometry, claiming support from catalog membership
-    alone, detecting toolbar icons, clicking controls, or executing gestures.
+    - Market/regime/finding interpretation or semantic tool selection.
+    - Toolbar pixel detection, activation, UI sequencing or input dispatch.
+    - Drawing geometry, object identity, lifecycle permission or verification.
+    - Inferring support from catalog membership or another operation's status.
 
 Boundary:
-    Domain drawing specifications define tool meaning.
-    The capability profile is populated only from verified adapter support.
-    toolbar_navigation handles visible UI navigation after selection.
-    Unsupported or unverified tools are rejected explicitly.
+    planning.py chooses the canonical tool; the MetaTrader adapter supplies
+    evidence-backed per-operation descriptors; this selector resolves them;
+    toolbar_navigation.py builds visible UI steps only after resolution.
+
+Status:
+    This file currently contains documentation only. No runtime capability
+    is implemented or verified by this module.
 """
