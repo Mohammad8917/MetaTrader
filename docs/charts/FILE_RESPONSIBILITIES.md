@@ -1,12 +1,14 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.3.2
+- Document version: 0.3.3
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
 This register defines exclusive ownership for the chart foundation files introduced in this change. Existing chart files remain subject to a subsequent file-by-file audit before implementation.
+
+**Current inventory checkpoint (2026-12-26):** 203 Python source files remain; 190 have an assigned responsibility and 13 remain in the unresolved queue (93.6% assigned). Five approved future files are listed but are not yet present in the source tree. The five consolidation removals and their evidence are recorded in [ADR-0002](../adr/ADR-0002-remove-unconsumed-duplicate-placeholders.md); counts exclude removed files and future files.
 
 | File | Exclusive responsibility | Must not own |
 |---|---|---|
@@ -130,7 +132,6 @@ Boundary changes:
 | application/recovery_workflow.py | Orchestrate recovery decisions using fresh evidence and domain results | Matching algorithms or low-level input cleanup |
 | domain/charts/drawing/specifications.py | Canonical schema for each drawing tool and anchor semantics | Catalog registration or runtime platform mapping |
 | domain/charts/drawing/drawing_tool_catalog.py | Single canonical catalog composition and lookup | Tool geometry or runtime support claims |
-| domain/charts/registry/tool_registry.py | No independent responsibility; consolidation candidate pending reference audit | A second tool registry/catalog or duplicate tool definitions |
 
 ## MetaTrader visual-adapter ownership
 
@@ -138,8 +139,6 @@ Boundary changes:
 |---|---|---|
 | adapters/metatrader/analytical_tool_adapter.py | Map canonical Domain tool IDs to verified terminal-build-specific visible UI capability descriptors | Geometry, toolbar detection/selection, dispatch or verification |
 | adapters/metatrader/chart_object_adapter.py | Mechanically translate neutral chart-object boundary data to/from the visual adapter representation | Object detection, hidden MT5 object APIs, matching or semantic verification |
-| adapters/metatrader/chart_object_reader.py | No independent responsibility; consolidation candidate pending reference audit | A second visual detector or any MT5 object/API/bridge reader |
-| adapters/metatrader/chart_object_verifier.py | No independent responsibility; consolidation candidate pending reference audit | A second semantic verifier or acceptance decision |
 
 ## Interaction ownership
 
@@ -156,7 +155,6 @@ Boundary changes:
 | interaction/keyboard_actions.py | Translate interaction-level key intents into input-port requests | Direct OS calls, unrestricted shortcuts or trading commands |
 | interaction/drawing_interactor.py | Compile a validated drawing plan into an ordered interaction sequence | Plan validation, capability truth, toolbar detection, input dispatch or semantic verification |
 | interaction/action_verification.py | Validate interaction dispatch receipts, command correlation/order and held-input release state only | Screenshot interpretation, chart-object matching or semantic drawing verification |
-| interaction/visual_recovery.py | No independent responsibility; consolidation candidate pending reference audit | Recovery state machine, input cleanup already owned by visual_controller, retries or application recovery decisions |
 | application/drawing_workflow.py | Sole owner of the drawing use-case lifecycle: authorization, plan, execution request, fresh observation, reconciliation and outcome | Direct mouse/keyboard, OS APIs or duplicate lifecycle orchestration in chart_workflow |
 | application/recovery_workflow.py | Sole owner of application-level recovery decisions after fresh observation and domain reconciliation | Input-release mechanics, matching algorithms, blind retries or platform-specific implementation |
 
@@ -199,17 +197,13 @@ Existing files are not silently reassigned or deleted. Before implementation, ev
 
 ## Provisional overlap decisions
 
-- adapters/metatrader/window_focus.py duplicates the platform-level focus responsibility already stated by adapters/desktop/window_observer.py. Do not implement both. Retain the desktop adapter as owner; inspect imports/references before deciding whether the MetaTrader path is deleted or repurposed.
 - terminal_health.py and terminal_session.py must not maintain competing lifecycle state. Keep health-signal collection separate from session observation only if independent consumers and contracts justify it; otherwise consolidate.
 - interaction/coordinate_clicks.py and adapters/desktop/mouse_controller.py are distinct only if the former owns freshness/frame validation and port dispatch while the latter owns low-level OS input.
 - interaction/action_sequence.py, visual_controller.py, drawing_interactor.py and application/drawing_workflow.py must not each orchestrate the entire drawing lifecycle. Their ownership is respectively sequence representation, interaction coordination, drawing-step execution and application workflow orchestration.
 - interaction/action_verification.py validates only interaction-dispatch receipts; Domain drawing_verification checks semantic/geometric correctness, and Application drawing_workflow owns the verification lifecycle. Vision only supplies observations.
 - No Android adapter files are added in this phase. First define the required platform capability contract and validate actual target-device/MetaTrader constraints.
 - adapters/vision/scale_observer.py has no separate extraction responsibility while chart_scale_reader composes price_axis_reader and time_axis_reader; inspect references before removal.
-- interaction/visual_recovery.py has no separate recovery responsibility while visual_controller owns input cleanup and application/recovery_workflow owns recovery decisions; inspect references before removal.
 - domain/charts/lifecycle/duplicate_detection.py is a consolidation candidate unless a distinct algorithm and independent consumer from matching.py are demonstrated.
-- adapters/metatrader/chart_object_reader.py and chart_object_verifier.py have no independent responsibilities while Vision detection and Domain/Application verification already have canonical owners; inspect references before removal.
-- domain/charts/registry/tool_registry.py is a consolidation candidate because drawing_tool_catalog.py already owns canonical tool registration and lookup.
 - ports/input_port.py owns the callable Protocol boundary; contracts/interaction.py owns the command/result data schemas. Neither may redeclare the other's types.
 
 ## Temporal and multi-timeframe analysis ownership
@@ -441,7 +435,7 @@ Boundary clarifications:
 
 ## Unresolved responsibility and consolidation queue
 
-The following existing files remain intentionally unassigned. They are not included in the assigned-file count. No source file may be implemented, deleted, or merged until its source boundary, consumers, references and acceptance evidence are established.
+The following existing files remain intentionally unassigned. They are not included in the assigned-file count. No source file may be implemented, deleted, or merged until its source boundary, consumers, references and acceptance evidence are established. Previously resolved consolidation decisions are not repeated in this queue; see ADR-0002.
 
 | Existing file | Current evidence | Required decision gate |
 |---|---|---|
