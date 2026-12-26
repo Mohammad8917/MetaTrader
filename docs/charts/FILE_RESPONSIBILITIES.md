@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.24
+- Document version: 0.4.25
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1219,10 +1219,10 @@ The live test tree contains these relevant paths and states:
 | `tests/performance/test_chart_analysis_performance.py` | Empty | No executable analysis performance test |
 | `tests/fixtures/market_data_fixtures.py` | Empty | No reusable market-data fixture corpus is present here |
 
-The existing filenames are candidate locations, not accepted test ownership assignments. No complete one-to-one specialist-method-to-test-owner crosswalk is established. In particular, no dedicated executable test owner is proven for market structure, trend, bias, momentum, volatility, price action, chart patterns, supply/demand, liquidity, confluence, analysis conflicts or specialist coverage/eligibility. Do not treat AST architecture tests, Docstrings, empty files, mocks or test names as behavioral coverage.
+The existing filenames are candidate locations, not accepted test ownership assignments. No complete one-to-one specialist-method-to-test-owner crosswalk is established. In particular, no dedicated executable test owner is proven for market structure, trend, bias, momentum, volatility, price action, chart patterns, supply/demand, liquidity, analysis conflicts or specialist coverage/eligibility. `tests/unit/test_confluence.py` and `tests/unit/test_temporal.py` are explicitly approved future test-only owners for the distinct ANA-03 and temporal primitive policies; neither path exists yet. Do not treat AST architecture tests, Docstrings, empty files, mocks or test names as behavioral coverage.
 
 ### Closure rule
 
 Before closing `GAP-ANA-01`, each implemented specialist method must have one versioned method definition, one canonical source-measure owner for every reusable formula it consumes, an explicit consumer mapping, and one explicit test owner with executable hand-calculated positive/negative/boundary/missing/stale/conflict vectors. Before closing `GAP-ANA-02`, every genuinely reusable measure must map to exactly one existing formula owner; method-local intermediates must be explicitly excluded; duplicate formulas must be checked across consumers. Numerical correctness and analytical validity require independent reference evidence, not merely unit-test presence.
 
-**Checkpoint disposition:** documented ownership boundaries are confirmed; formula ownership, consumer mapping, and specialist test ownership remain unproven; `GAP-ANA-01`, `GAP-ANA-02`, `GAP-ANA-04`, `GAP-ANA-05` and `GAP-ANA-06` remain **OPEN**. No source code, new test file, new GAP ID or new registry is authorized by this record.
+**Checkpoint disposition:** documented ownership boundaries are confirmed; formula ownership, consumer mapping, and specialist test ownership remain unproven; `GAP-ANA-01`, `GAP-ANA-02`, `GAP-ANA-04`, `GAP-ANA-05` and `GAP-ANA-06` remain **OPEN**. No source code or production module is authorized by this record. The two test-only paths `tests/unit/test_confluence.py` and `tests/unit/test_temporal.py`, and GAP-TEMP-01, are specifically approved because the existing test inventory contains no owner for these distinct policies; the test files remain future work and are not created as empty placeholders.
