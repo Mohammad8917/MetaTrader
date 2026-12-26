@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.3.0
+- Document version: 1.3.1
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -274,15 +274,15 @@ The existing drawing-family ownership inventory in the File Responsibility Regis
 For each canonical tool ID, the detailed record must be completed in this document or a directly linked method record using these fields:
 
 - canonical tool ID and existing family owner;
-- exact per-platform/client/build support status and evidence;
+- exact per-platform/client/build/operation disposition and evidence reference (GAP-DRAW-01);
 - anchor count, names, order and coordinate semantics;
 - geometry equation/construction, extension and degeneracy behavior;
 - tick/precision/tolerance policy;
-- supported properties, defaults, modifiers and snapping;
-- selection/edit/delete behavior and ownership restrictions;
-- visible UI interaction sequence and expected postconditions;
-- independent verification fields and tolerances;
-- unsupported cases, failure outcomes and reference fixtures/tests.
+- static properties/defaults and geometric snapping semantics (GAP-DRAW-02); modifier-key behavior is excluded and belongs to GAP-DRAW-03;
+- object identity, matching, ownership and update/delete eligibility references (GAP-LIFE-01); platform operation availability is recorded only in GAP-DRAW-01;
+- visible UI interaction sequence and expected dispatch postconditions (GAP-DRAW-03), not geometry or semantic verification;
+- independent semantic/geometric verification predicates and justified tolerances, owned by the existing lifecycle verification owners under GAP-LIFE-01;
+- unsupported cases, failure outcomes and reference fixtures/tests, each mapped to its single owning gap.
 
 A family is not complete because one representative tool works. Each canonical tool ID and each claimed build requires its own evidence-backed disposition.
 
