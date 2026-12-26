@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.9
+- Document version: 0.4.10
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -914,3 +914,61 @@ This section extends the Python source/test inventory to every non-Python file p
 - `config/.gitkeep` has no runtime responsibility and is redundant while tracked YAML files keep the directory present. Retain it in this phase; no deletion was performed.
 - README currently indexes standards, Backlog and ADRs but omits the chart architecture/register. Add those links so the authoritative chart documents are discoverable; do not copy their rules into README.
 - Standards are specialist policy sources, not proof of implementation. The Master Policy header marks v1.3.51 proposed/pending, with v1.3.25 as the last accepted baseline; the Requirements Traceability Matrix reports active rows as Not assessed. Do not present these documents as evidence of compliance.
+
+
+## Instrument, market-data and safety ownership adjudication
+
+The instrument, temporal/market-data and safety source Docstrings were compared directly. Their responsibilities are separate by data authority, invariant ownership and decision stage.
+
+| File / group | Final exclusive responsibility | Boundary / prohibition |
+|---|---|---|
+| `domain/instruments/symbol_specification.py` | Intrinsic instrument identity, precision, tick size/value, contract units and declared specification semantics | No broker-specific restrictions, acquisition or order execution. |
+| `domain/instruments/broker_constraints.py` | Source-labelled broker-specific volume/stop/freeze/session constraints | No intrinsic tick/precision ownership, broker connectivity or order execution. |
+| `domain/instruments/instrument_constraints.py` | Pure cross-model compatibility checks between SymbolSpecification and BrokerConstraints | No field-level duplication, acquisition or order validation. |
+| `domain/instruments/instrument_catalog.py` | Validated catalogue, canonical lookup and selection metadata for known instruments | No UI reading, broker connection or trading eligibility decision. |
+| `domain/instruments/trading_session.py` | Instrument-specific schedule definitions/exceptions from supplied validated calendar data | No calendar acquisition, clock access or generic session-membership policy. |
+| `contracts/instruments.py` | Neutral boundary schemas for instrument specification, broker constraints, source/provenance and unknown/unavailable outcomes | Data only; no Domain invariants, broker SDK or acquisition. |
+| `ports/broker_metadata_port.py` | Callable read-only Application Protocols for explicitly approved metadata sources | Protocols only; canonical schemas belong to contracts/instruments.py. No broker login/account/order/hidden MT5 channel. |
+| `domain/market_data/temporal.py` | Timestamp/interval/timezone/order/age semantics using caller-supplied reference instant | No clock, scheduler, market calendar or freshness threshold. |
+| `domain/market_data/candle.py` | One instrument/timeframe OHLCV observation and its value/provenance invariants | No acquisition, OCR, freshness or multi-timeframe interpretation. |
+| `domain/market_data/data_freshness.py` | Pure stale/current/expired/unknown classification from explicit timestamps and thresholds | No clock, polling, acquisition or per-timeframe state machine. |
+| `domain/market_data/quality.py` | Completeness and value-validity assessment of a supplied batch | No freshness, cross-record sequence integrity, acquisition or synthesis. |
+| `domain/market_data/data_integrity.py` | Cross-record ordering, duplicate sequence/timestamp and structural-gap checks | No age/freshness thresholds or completeness policy. |
+| `domain/market_data/market_session.py` | Session membership interpretation from supplied timezone-aware instants and calendar intervals | No calendar downloads, clock access, broker connection or order timing. |
+| `domain/market_state/timeframe_state.py` | Accepted continuity/freshness/synchronization state of one timeframe stream | No acquisition, alignment algorithm or cross-timeframe conflict policy. |
+| `domain/market_state/market_snapshot.py` | Consistent point-in-time aggregate of validated instrument/price/timeframe/analysis facts | No acquisition, recomputation or persistence. |
+| `contracts/market_data.py` | Neutral boundary schemas for normalized market observations, units, timeframe, provenance and explicit result states | Schema only; it does not authorize or acquire data. |
+| `ports/market_data_port.py` | Callable read-only Application Protocol for a separately approved market-data source | Protocol only; canonical schemas belong to contracts/market_data.py. Capability remains unavailable until source approval; never part of visual MT5 observation. |
+| `adapters/metatrader/market_data_reader.py` | No active adapter responsibility; retained as an explicit unapproved-source restriction marker | No implementation or source binding until independent source, licensing, provenance, freshness and security approval. Never use hidden MT5 APIs/MQL5/IPC. |
+| `safety/entry_exit_validation.py` | Validate proposed entry/exit values, direction, units and tick alignment | No level derivation, risk/reward or execution. |
+| `safety/stop_loss.py` | Validate a supplied stop-loss against entry/invalidation semantics | No inventing stop values or authorization. |
+| `safety/take_profit.py` | Validate a supplied take-profit against entry/target semantics | No inventing target values or authorization. |
+| `safety/risk_reward.py` | Calculate risk distance, reward distance and ratio from validated levels and instrument tick semantics | No selecting levels, recommending risk appetite or authorizing orders. |
+| `safety/scenario_validation.py` | Validate structural completeness/consistency of a composed analytical scenario | No recalculating analysis, risk/reward or execution. |
+| `safety/risk_validation.py` | Compose specialist validation results into one explicit aggregate assessment | No duplicate formulas or source-level modification; current Docstring wording is broader and must be narrowed. |
+| `safety/action_guard.py` | Verify explicit human authorization and preconditions for one consequential visual UI action | No technical input allowlist or dispatch. |
+| `interaction/interaction_policy.py` | Independently enforce bounded allowlisted non-trading input capabilities | No human-consent decision or OS dispatch. |
+| `safety/manual_trading_policy.py` | Absolute invariant forbidding automated order submission/modification/closure | Cannot be configured off or overridden by authorization/tool capability. |
+| `contracts/safety.py` | Conditional neutral data schemas only if a real cross-layer safety assessment boundary is demonstrated | No safety algorithm, callable Protocol or manual-only enforcement implementation. |
+
+### Source-authority and data-path rules
+
+- User-supplied broker profile values remain labelled as configured, not verified. No concrete broker metadata provider is approved. Broker profile/instrument/session readers cannot establish connectivity or acquire account data.
+- Visible MT5 Market Watch and symbol-specification readers may report only facts actually legible in a supplied visual frame with frame/cell provenance. They do not become authoritative quote feeds or broker metadata APIs.
+- The separate market-data Port remains unavailable until an independent source is explicitly approved. It must not be used to fill missing, clipped, stale or uncertain visual values in market_observation.py.
+- The domain data policies remain separate: temporal semantics != freshness classification != batch quality != cross-record integrity != market-session membership != per-timeframe stream state. Their outputs may be composed, not duplicated.
+- The safety validators remain narrow; risk_validation.py composes their results. Manual-only prohibition, human authorization and technical input allowlisting are separate controls and all fail closed.
+- All reviewed instrument/market-data/safety source files are empty or Docstring-only. No instrument model, market-data policy, source adapter or safety validator is currently executable or verified by these files.
+
+### Remaining Source-Docstring ownership drift
+
+- `ports/broker_metadata_port.py`, `ports/market_data_port.py`, `ports/terminal_port.py`, `ports/desktop_port.py` and `ports/repository_port.py` still describe data-schema/request-result ownership inside Ports. Canonical ownership remains Contract/Domain data types; Ports declare callable Protocols only.
+- `contracts/drawing_plan.py` currently uses the phrase “protocol types”; it owns data request/result schemas only, never callable Protocols.
+- `contracts/safety.py` currently mentions “manual-only trading boundaries”; it may describe only neutral data schemas and cannot implement or enforce the manual-only invariant.
+- `safety/risk_validation.py` currently describes validation of all individual entry/exit/stop/target/risk values; it must be narrowed to composition of specialist validation results.
+- `adapters/metatrader/terminal_session.py`, `interaction/coordinate_clicks.py`, `interaction/chart_navigation.py` and `interaction/toolbar_navigation.py` have the narrower ownership corrections recorded in the adjudication sections above.
+- Source Docstrings are not edited in this documentation-register-only phase. These discrepancies remain explicit documentation debt, not alternate accepted designs.
+
+### Repository identity discrepancy
+
+The repository name and chart architecture documents identify the project as MetaTrader, while README.md currently titles it MT5-HUMAN-FOUNDATION. The README was updated to link the chart architecture/register, but the project display-name discrepancy is intentionally unresolved pending owner confirmation. Do not silently rename the repository, package or documentation identity in this audit.
