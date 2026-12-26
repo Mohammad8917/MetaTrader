@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.27
+- Document version: 0.4.28
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -527,7 +527,7 @@ The current tree contains nine distinct storage modules: analysis, drawing, evid
 | tests/unit/test_tool_registry.py | Empty test file; no production tool_registry.py exists. Do not create that production module. | Its intended catalog behavior belongs to domain/charts/drawing/drawing_tool_catalog.py. When tests are implemented, rename/retarget the test to the canonical drawing-tool catalog. Test object_registry.py separately only for stable chart-object identity/index behavior. |
 | tests/component/test_visual_recovery.py | Empty test file; no production visual_recovery.py exists. Do not create a second recovery module. | Exercise application/recovery_workflow.py together with the existing Domain matching/reconciliation decisions and injected observation/input/persistence boundaries. Keep workflow orchestration in the Application owner. |
 | tests/component/test_drawing_verification.py | Path resolves to the existing Domain owner. | Target domain/charts/lifecycle/drawing_verification.py; keep semantic/geometric verification pure and distinct from Application verification lifecycle. |
-| tests/contract/test_market_data_contracts.py | Present but empty. | Test the eventual schemas in contracts/market_data.py; no contract behavior is currently verified. |
+| tests/contract/test_market_data_contracts.py | Present; 8 executable contract-shape tests. | Verify immutable market observation/source/series references, timestamp clock/timezone provenance, explicit incomplete/unavailable states and schema-only boundaries; no data-source behavior is asserted. |
 | tests/unit/test_instrument_constraints.py | Docstring-only test scope, not executable tests. | Test cross-model compatibility in domain/instruments/instrument_constraints.py; field-level tests remain with the canonical instrument models. |
 
 ### Visual observation boundary determination
@@ -615,7 +615,8 @@ This section assigns one test responsibility to every Python file under tests/. 
 | `tests/component/test_visual_recovery.py` | هماهنگی recovery_workflow با تصمیم‌های Domain برای matching/reconciliation؛ منع retry کور | خالی |
 | `tests/contract/__init__.py` | مرز بستهٔ تست‌های قرارداد | خالی |
 | `tests/contract/test_adapter_contracts.py` | انطباق Adapterها با Protocolهای Port و رفتارهای unsupported/partial/uncertain | Docstring-only |
-| `tests/contract/test_market_data_contracts.py` | اعتبارسنجی schemaهای contracts/market_data.py، provenance، units و وضعیت‌های نامعلوم؛ بدون تأیید منبع داده | خالی |
+| `tests/contract/test_market_data_contracts.py` | اعتبارسنجی schemaهای contracts/market_data.py، provenance، units و وضعیت‌های نامعلوم؛ بدون تأیید منبع داده | ۸ آزمون اجرایی |
+| `tests/contract/test_analysis_contracts.py` | اعتبارسنجی schemaهای یافته، claim، روش، معیار، زنجیرهٔ derivation، confidence و outcome زوجی؛ بدون اجرای سیاست تحلیل | ۹ آزمون اجرایی |
 | `tests/end_to_end/__init__.py` | مرز بستهٔ آزمون‌های انتها‌به‌انتها | خالی |
 | `tests/end_to_end/test_manual_chart_drawing.py` | جریان کامل ترسیم بصری دستی با مجوز انسانی و اثبات عدم ارسال/تغییر/بستن سفارش | خالی |
 | `tests/end_to_end/test_observe_analyze_draw_verify.py` | جریان کامل مشاهده، تحلیل، برنامه‌ریزی، مجوز، تعامل بصری، مشاهدهٔ مجدد و تطبیق | خالی |
@@ -1165,15 +1166,15 @@ Baseline: 83371b7ab67dd60bc83287ac1fd71eabce11188d.
 
 ### Latest verified repository evidence baseline — 2026-12-26
 
-Baseline commit: `79f2ba8dbcb8085ff6d2b49b16bca46c141574df`  
-Git tree: `b35911e8247962a51c47d4aea4b0149e59414cec`
+Baseline commit: `ebf7557e2350bac3f27be33451c80567da078b52`  
+Git tree: `fc1fa459c4b66403deee25d13f314cce526c93ea`
 
-- The source tree contains 198 tracked `src/*.py` files: the separate root `src/__init__.py` is zero-byte; the 197 product files comprise 48 zero-byte files, 148 Docstring-only files and one executable Domain module: `domain/market_data/temporal.py`.
-- The test tree contains 49 tracked Python files: 33 zero-byte, 14 Docstring-only and two executable unittest modules. The architecture module contains six static-guard tests; `tests/unit/test_temporal.py` contains 16 temporal acceptance tests.
-- CI run [52005274181](https://github.com/Mohammad8917/MetaTrader/actions/runs/52005274181) completed successfully for this exact commit. All CPython 3.13, 3.14 and 3.15 jobs passed compilation, unit-test discovery and static architecture guards. This is executable temporal-unit-test and static-guard evidence, not proof of package compatibility, statistical independence, analytical validity, visual accuracy, drawing accuracy or real MT5 integration.
+- The source tree contains 198 tracked `src/*.py` files: the separate root `src/__init__.py` is zero-byte; the 197 product files comprise 48 zero-byte files, 146 Docstring-only files and three executable modules: `domain/market_data/temporal.py`, `contracts/market_data.py` and `contracts/analysis.py`.
+- The test tree contains 50 tracked Python files: 32 zero-byte, 14 Docstring-only and four executable test modules. They contain 16 temporal unit tests, 8 market-data contract tests, 9 analysis-contract tests and 6 static architecture tests.
+- CI run [52007267088](https://github.com/Mohammad8917/MetaTrader/actions/runs/52007267088) completed successfully for this exact commit. All CPython 3.13, 3.14 and 3.15 jobs passed compilation, unit-test discovery, contract-test discovery and static architecture guards.
+- This is schema-shape, temporal-unit-test and static-guard evidence only. It does not prove that Application/Vision/specialist consumers use these contracts, that market-data acquisition is approved, or that analysis/confluence policies, statistical independence, analytical validity, visual accuracy, drawing accuracy or real MT5 integration are implemented.
 - `.python-version` contains `3.15.3`. `pyproject.toml` and `uv.lock` remain zero-byte. Dependency resolution, package build/install, Ruff, Mypy strict and coverage enforcement are not established.
-- These counts and claims are scoped to this exact commit/tree. Any later source/test tree change requires a fresh inventory and evidence read-back before the figures are reused.
-
+- These counts and claims are scoped to the exact commit/tree above. Any later source/test tree change requires a fresh inventory and evidence read-back before the figures are reused.
 
 ## Domain analysis audit checkpoint — 2026-12-26
 
@@ -1248,3 +1249,16 @@ Before closing `GAP-ANA-01`, each implemented specialist method must have one ve
 - Added one executable rejection test; the approved temporal test owner now contains 16 unittest methods.
 - CI run [52005274181](https://github.com/Mohammad8917/MetaTrader/actions/runs/52005274181) succeeded for the exact code commit. Each CPython 3.13/3.14/3.15 job passed compilation, unit tests and static architecture guards.
 - This is a conservative input-boundary restriction, not a claim that every timezone database/version or external timestamp source has been validated. Source clock, timezone identity and timezone-database provenance still require explicit Contract-level representation and review.
+
+
+## Canonical provenance Contract implementation checkpoint — 2026-12-27
+
+**Exact code baseline:** branch `feature/chart-architecture-foundation`; commit `ebf7557e2350bac3f27be33451c80567da078b52`; tree `fc1fa459c4b66403deee25d13f314cce526c93ea`.
+
+- The existing `contracts/market_data.py` now owns immutable, platform-neutral references for source records, input-series revisions, market-observation provenance, per-timestamp source clock/timezone metadata, event/observation/ingestion roles, temporal interval endpoints and explicit result states.
+- The existing `contracts/analysis.py` now owns immutable finding/claim/method/measure references, inspectable method parameters, parent-finding lineage, source-observation and evidence references, exact temporal scope, provenance completeness, specialist-specific confidence metadata, and pairwise dependency outcomes with policy/version/reason-code and target-claim references.
+- Market-data identity types are imported by the analysis Contract from the canonical market-data Contract. No universal identifier module, duplicate temporal Contract, new Port, acquisition adapter or Domain policy was added.
+- Tuple-only collection boundaries are enforced so frozen Contract instances cannot be made mutable by passing list containers. Temporal meaning, timezone validation, lineage graph validation, pairwise dependency decisions and confidence calibration remain Domain responsibilities.
+- `tests/contract/test_market_data_contracts.py` contains 8 executable contract-shape tests; the newly created `tests/contract/test_analysis_contracts.py` contains 9. CI now discovers `tests/contract` on all supported CPython matrix versions.
+- CI run [52007267088](https://github.com/Mohammad8917/MetaTrader/actions/runs/52007267088) succeeded for the exact code commit across CPython 3.13/3.14/3.15.
+- This proves the Contract shapes and their current test vectors only. No consumer mapping, source acquisition, confluence algorithm, lineage graph validation, positive INDEPENDENT disposition, confidence calibration or runtime integration is established. ANA-03 remains **OPEN** until its Domain policy, consumer integration, labelled validation and independent evidence are complete.
