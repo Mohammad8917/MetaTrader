@@ -37,6 +37,10 @@ class InvalidFoldError(TemporalValidationError):
     """Raised when fold metadata is inconsistent with the supplied instant."""
 
 
+class UnsupportedTimezoneError(TemporalValidationError):
+    """Raised when timezone ambiguity semantics cannot be verified safely."""
+
+
 class InvalidIntervalError(TemporalValidationError):
     """Raised when an interval is empty or reversed."""
 
@@ -67,9 +71,11 @@ def normalize_instant(
 
     For a ZoneInfo wall time repeated during a daylight-saving transition,
     callers must supply ambiguous_fold and the datetime's fold must match it.
-    Nonexistent wall times and naive datetimes are rejected. The original
-    datetime should be retained separately when source timezone and offset
-    provenance are required.
+    Nonexistent wall times and naive datetimes are rejected. Only standard-
+    library ZoneInfo and fixed-offset timezone objects are accepted; custom
+    tzinfo implementations are rejected because their DST ambiguity semantics
+    cannot be inferred safely. Retain the original datetime separately when
+    source timezone and offset provenance are required.
     """
     if not isinstance(value, datetime):
         raise TypeError("value must be a datetime")
@@ -97,9 +103,14 @@ def normalize_instant(
             raise InvalidFoldError(
                 "ambiguous_fold was supplied for an unambiguous local time"
             )
-    elif ambiguous_fold is not None:
-        raise InvalidFoldError(
-            "ambiguous_fold is valid only for an ambiguous ZoneInfo local time"
+    elif isinstance(value.tzinfo, timezone):
+        if ambiguous_fold is not None:
+            raise InvalidFoldError(
+                "ambiguous_fold is not valid for a fixed-offset timezone"
+            )
+    else:
+        raise UnsupportedTimezoneError(
+            "timezone must be a standard-library ZoneInfo or fixed offset"
         )
 
     return value.astimezone(UTC)

@@ -5,10 +5,20 @@ from __future__ import annotations
 import ast
 import inspect
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from zoneinfo import ZoneInfo
 
 from mt5_human.domain.market_data import temporal
+
+
+class UnverifiedTimezone(tzinfo):
+    """A custom timezone whose transition semantics are not accepted."""
+
+    def utcoffset(self, dt: datetime | None) -> timedelta:
+        return timedelta(0)
+
+    def dst(self, dt: datetime | None) -> timedelta:
+        return timedelta(0)
 
 
 class TemporalSemanticsTests(unittest.TestCase):
@@ -27,6 +37,11 @@ class TemporalSemanticsTests(unittest.TestCase):
     def test_naive_datetime_is_rejected(self) -> None:
         with self.assertRaises(temporal.NaiveDateTimeError):
             temporal.normalize_instant(datetime(2026, 5, 1, 12, 30))
+
+    def test_unverified_custom_timezone_is_rejected(self) -> None:
+        value = datetime(2026, 5, 1, 12, 30, tzinfo=UnverifiedTimezone())
+        with self.assertRaises(temporal.UnsupportedTimezoneError):
+            temporal.normalize_instant(value)
 
     def test_ambiguous_zoneinfo_time_requires_explicit_fold(self) -> None:
         zone = ZoneInfo("America/New_York")
