@@ -4,7 +4,7 @@
 - **Date:** 2026-12-26
 - **Decision owner:** Repository/Project Owner
 - **Scope:** Terminal lifecycle, process launch, platform adapters
-- **Related work:** WB-001 (existing in-progress architecture and ownership audit)
+- **Related work:** MetaTrader chart-architecture and file-responsibility review. The imported Foundation WB-001 report is not a MetaTrader work item or evidence source.
 
 ## Context
 
