@@ -1166,7 +1166,7 @@ Baseline: 83371b7ab67dd60bc83287ac1fd71eabce11188d.
 ### Latest verified repository evidence baseline — 2026-12-26
 
 Baseline commit: `4cdcaf6a141e867271316b6ed4e59d37b09652e7`  
-Git tree: `4cdcaf6a141e867271316b6ed4e59d37b09652e7`
+Git tree: `f3f90f817aceb13081df89a5c33a33930c97265e`
 
 - The source tree contains 198 tracked `src/*.py` files: the separate root `src/__init__.py` is zero-byte; the 197 product files comprise 48 zero-byte files, 148 Docstring-only files and one executable Domain module: `domain/market_data/temporal.py`.
 - The test tree contains 49 tracked Python files: 33 zero-byte, 14 Docstring-only and two executable unittest modules. The architecture module contains six static-guard tests; `tests/unit/test_temporal.py` contains 15 temporal acceptance tests.
