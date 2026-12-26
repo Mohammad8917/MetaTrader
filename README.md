@@ -17,6 +17,11 @@
 
 - [Controlled Execution Backlog](docs/EXECUTION_BACKLOG.md) — the single ordered remediation queue, WIP limit, dependencies and stage-gated exit evidence.
 
+## Chart architecture
+
+- [Chart Architecture](docs/charts/ARCHITECTURE.md) — target layers, dependency direction and visual-only lifecycle boundaries.
+- [Chart File Responsibility Register](docs/charts/FILE_RESPONSIBILITIES.md) — exclusive ownership, file status and implementation gates.
+
 ## Architecture decisions
 
 - [ADR-0001 — Terminal process-launch boundary](docs/adr/ADR-0001-terminal-process-launch-boundary.md)
