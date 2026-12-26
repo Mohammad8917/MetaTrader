@@ -19,17 +19,13 @@ This register defines exclusive ownership for the chart foundation files introdu
 | domain/charts/geometry/scale.py | Scale semantics | OCR and pixel extraction |
 | domain/charts/geometry/transform.py | Pure coordinate transforms | Calibration observation and clicking |
 | domain/charts/geometry/calibration_quality.py | Calibration quality policy | Screenshot processing |
-| domain/charts/drawing/specifications.py | Canonical tool specifications | Tool execution |
 | domain/charts/drawing/constraints.py | Drawing-intent validation | Market decisions and UI actions |
 | domain/charts/drawing/planning.py | Side-effect-free drawing plans | Mouse/keyboard execution |
 | domain/charts/lifecycle/ownership.py | Object ownership policy | Object discovery or mutation |
-| domain/charts/lifecycle/matching.py | Intended/observed object matching | UI and persistence |
 | domain/charts/lifecycle/change_detection.py | State-difference classification | Polling and recalibration |
 | contracts/chart_state.py | Platform-neutral boundary data schemas for chart snapshots and state-classification results | Domain invariants/policies, Ports/Protocols, workflow orchestration or concrete adapters |
 | contracts/chart_objects.py | Observed/intended drawing-object boundary data with identity, ownership evidence, confidence and provenance | Generic OCR/candle candidates, pixel detection, matching or lifecycle decisions |
 | contracts/drawing_plan.py | Drawing-plan boundary contract | Geometry implementation |
-| adapters/vision/chart_layout_reader.py | Visual layout observations | Domain layout policy |
-| application/chart_state_workflow.py | Compare accepted observation envelopes, classify state changes and evaluate readiness | Capture, Vision extraction, raw-image quality validation or adapter internals |
 
 ## Desktop, terminal and platform boundaries
 
@@ -67,7 +63,6 @@ The process-launch contract is an approved architectural addition, not an implem
 | adapters/vision/chart_viewport_detector.py | Detect drawable plot viewport bounds | Outer chart detection or price/time calibration |
 | adapters/vision/chart_text_reader.py | Generic OCR text candidates with pixel bounds and confidence | Semantic interpretation or specialized scale fitting |
 | adapters/vision/price_axis_reader.py | Extract visible price labels and pixel positions | Time axis, scale mathematics or transforms |
-| adapters/vision/time_axis_reader.py | Extract visible time labels and pixel positions | Price axis, timezone policy or transforms |
 | adapters/vision/chart_scale_reader.py | Sole composition owner for price- and time-axis observations from the same frame/region | OCR internals, axis extraction algorithms, scale mathematics or coordinate transforms |
 | adapters/vision/scale_observer.py | No independent responsibility; consolidation candidate pending reference audit | A parallel scale/OCR extraction pipeline |
 | adapters/vision/coordinate_mapper.py | Map image-local pixels to captured screen pixels | Price/time transforms or input dispatch |
@@ -75,7 +70,6 @@ The process-launch contract is an approved architectural addition, not an implem
 | adapters/vision/object_detector.py | Detect non-candle drawing-object pixel candidates | Canonical identity, ownership, matching or mutation |
 | adapters/vision/toolbar_detector.py | Detect visible toolbar control candidates | Tool choice, activation or clicking |
 | adapters/vision/screenshot_quality.py | Measure raw image suitability and report quality evidence | Chart readiness or drawing authorization |
-| application/market_observation.py | Coordinate capture, Vision extraction and acceptance of one observation envelope | Cross-frame state history or readiness classification |
 
 ## Approved minimum Vision contract additions
 
@@ -129,7 +123,6 @@ Boundary changes:
 | application/chart_state_workflow.py | Classify chart state changes and readiness from accepted observations | Operation-specific before/after verification |
 | domain/charts/lifecycle/reconciliation.py | Classify intended-versus-observed lifecycle discrepancies | Re-running matching or orchestrating recovery |
 | domain/charts/lifecycle/object_recovery.py | Pure domain decision whether a specific operation is safe to resume | Recovery sequencing or retries |
-| application/recovery_workflow.py | Orchestrate recovery decisions using fresh evidence and domain results | Matching algorithms or low-level input cleanup |
 | domain/charts/drawing/specifications.py | Canonical schema for each drawing tool and anchor semantics | Catalog registration or runtime platform mapping |
 | domain/charts/drawing/drawing_tool_catalog.py | Single canonical catalog composition and lookup | Tool geometry or runtime support claims |
 
@@ -228,7 +221,6 @@ The following records define the temporal and multi-timeframe analysis boundarie
 | contracts/market_data.py | Platform-neutral schemas for normalized market observations, units, timeframe, provenance and explicit result states | Domain invariants, data acquisition, analysis formulas or storage schemas |
 | ports/market_data_port.py | Application-facing read-only port for a separately approved market-data source | Domain dependency, concrete acquisition, MetaTrader hidden APIs/IPC/bridge or order operations |
 | adapters/metatrader/market_data_reader.py | No adapter capability is approved by this register; source and visual-only compatibility review is required before assigning implementation ownership | Any assumed MetaTrader API/MQL5 bridge, terminal memory/IPC or undocumented data path; no implementation claim is implied |
-| storage/market_data_repository.py | Persistence/retrieval of approved normalized market-data records and provenance | Data acquisition, freshness policy, temporal interpretation or analysis decisions |
 
 Boundary clarifications:
 
