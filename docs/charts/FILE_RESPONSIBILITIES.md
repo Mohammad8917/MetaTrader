@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.4
+- Document version: 0.4.5
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -715,4 +715,43 @@ The Domain lifecycle source Docstrings were compared directly. Their responsibil
 - `drawing_verification.py` is per-object semantic/geometric verification. `visual_verifier.py` checks operation-level chart invariants. `interaction/action_verification.py` checks dispatch receipts only. A successful result at one level cannot be promoted into success at another.
 - The ten Domain lifecycle files fetched in this review contain Docstrings only; no functions, classes, import graph or runtime behavior was found in those files. Their responsibilities are architectural assignments, not implemented policies.
 - Retain these files; no deletion or merge is justified by naming similarity. Any future consolidation requires evidence that a distinct algorithm/consumer is absent and that the owning responsibility can be preserved without loss.
+
+
+
+## Geometry and visual-coordinate ownership adjudication
+
+The geometry and Vision coordinate source Docstrings were compared directly. Their responsibilities are separated by coordinate-space boundary and by observation versus mathematical interpretation.
+
+| File | Final exclusive responsibility | Boundary / hand-off |
+|---|---|---|
+| `adapters/vision/coordinate_mapper.py` | Convert image-local pixel coordinates to captured-screen pixel coordinates using crop offset, display origin and frame identity | Vision/frame metadata only; no price/time transform, calibration fit, freshness policy or input dispatch. |
+| `adapters/vision/chart_viewport_detector.py` | Detect candidate pixel bounds of the drawable plot viewport inside an already detected chart pane | Emits a frame-bound visual candidate; Domain `geometry/viewport.py` owns the validated viewport model. |
+| `adapters/vision/price_axis_reader.py` | Extract visible price-axis text/tick candidates and pixel positions | No scale fitting, price transform or authoritative market-data claim. |
+| `adapters/vision/time_axis_reader.py` | Extract visible time-axis text/tick candidates and pixel positions | No timezone policy, candle timestamp reconstruction or time transform. |
+| `adapters/vision/chart_scale_reader.py` | Compose price-axis and time-axis observations from the same frame/region into one provenance-linked scale-observation envelope | No OCR engine, tick extraction, scale mathematics, calibration or cross-frame state. |
+| `adapters/vision/scale_observer.py` | Documentation-only consolidation guard recording that no second scale extraction pipeline is permitted | Retain temporarily as an explicit no-runtime-responsibility marker; do not implement. Reconsider removal only after exact in-repository and external-reference review. |
+| `domain/charts/geometry/coordinates.py` | Immutable typed coordinate/anchor values with explicit space, axis, origin and units | Defines values only; no coordinate conversion or calibration fitting. |
+| `domain/charts/geometry/viewport.py` | Validated immutable chart viewport model, visible price/time ranges and identity/version | Consumes validated measurements; no screenshot detection or pan/zoom input. |
+| `domain/charts/geometry/scale.py` | Mathematical price/time scale semantics, modes, ranges and units | No OCR, calibration fitting or coordinate application. |
+| `domain/charts/geometry/calibration.py` | Solve/represent a calibration from already validated anchor correspondences | No anchor discovery, quality acceptance or transform application. |
+| `domain/charts/geometry/calibration_quality.py` | Apply explicit residual/coverage/confidence thresholds to an existing calibration solution | No calibration solving, silent threshold relaxation or recalibration workflow. |
+| `domain/charts/geometry/transform.py` | Apply forward/inverse conversions between typed coordinate spaces using accepted calibration, scale and viewport | No image observation, anchor discovery, calibration solving or UI action. |
+| `interaction/coordinate_clicks.py` | Validate that a screen coordinate is current for the target/chart/frame generation before it can be used | Does not map image-local pixels or convert price/time; returns validated coordinate context for the canonical mouse-command compiler. |
+
+### Coordinate transformation chain
+
+1. Vision detectors/readers identify pixels and preserve source-frame coordinates/provenance.
+2. `coordinate_mapper.py` applies only image-crop/display-origin mapping into screen-pixel coordinates.
+3. Domain `coordinates.py` represents typed values; `viewport.py` and `scale.py` represent validated chart context.
+4. `calibration.py` solves mapping parameters from validated anchors; `calibration_quality.py` decides whether that solution meets explicit thresholds.
+5. `transform.py` applies accepted mathematical conversions between screen/chart/price/time spaces.
+6. Interaction `coordinate_clicks.py` rejects stale or target-mismatched screen coordinates immediately before command construction; `visual_controller.py` rechecks freshness again at dispatch time to close the time-of-check/time-of-use gap.
+
+No single module may collapse these stages. Image-local-to-screen mapping is not price/time calibration; calibration solving is not calibration acceptance; an accepted transform is not proof that its source frame remains current.
+
+### Retention and implementation status
+
+- Retain the distinct geometry files; their mathematical inputs/outputs differ and the responsibilities do not justify merging.
+- Retain `scale_observer.py` for now only as a documented consolidation guard. It owns no executable behavior and must not grow a parallel OCR/scale pipeline. This is not a permanent approval of a second scale module.
+- The reviewed geometry/Vision/Interaction files contain Docstrings only. No transform, calibration, detector, mapper or freshness behavior is implemented or verified by these files.
 
