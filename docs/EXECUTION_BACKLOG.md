@@ -1402,3 +1402,9 @@ WB-001 is `IN_PROGRESS`; the source-inventory syntax and row-integrity recount h
 - Explicitly retained `duplicate_detection.py`, `terminal_health.py`, `market_watch_reader.py`, and `manual_execution_boundary.py` because their distinct algorithm, reliability, visual-observation, or safety boundaries require further contract/consumer decisions. No capability was removed from these areas.
 - This is a repository-structure/documentation change only. No executable behavior, dependencies, tests, CI or runtime capability changed. No tests/build/CI were run; no compliance claim is made. Unknown external consumers cannot be established from repository-local evidence.
 - WB-001 remains `IN_PROGRESS`; WB-002 and WB-003 remain `QUEUED`.
+
+### WB-001 file-responsibility register uniqueness verification (2026-12-26)
+
+- A post-consolidation parser compared the register against the current source tree. It found 203 source files, 190 assigned paths, 13 unresolved paths, zero unregistered source files, zero stale registered paths, and zero duplicate responsibility declarations. Assigned responsibility coverage is 93.6%.
+- Eight duplicate table declarations were removed while retaining the more detailed canonical row for each affected module. The correction is recorded in ADR-0002 and the register is now a one-row-per-source-path index.
+- This is a structural/documentation check only; it does not prove that the declared responsibilities are implemented or that tests pass. WB-001 remains `IN_PROGRESS`; WB-002 and WB-003 remain `QUEUED`.
