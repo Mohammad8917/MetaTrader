@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.6
+- Document version: 0.4.7
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -789,3 +789,34 @@ The Application workflow source Docstrings were compared directly. Their respons
 
 All ten Application/Intelligence files listed above were fetched and found to contain Docstrings only, with no executable definitions or imports. Their workflow boundaries are architecture assignments; no workflow, lifecycle, readiness, analysis coordination or recovery behavior is currently verified by those files.
 
+
+
+## Terminal, desktop and process-boundary adjudication
+
+The terminal and desktop source Docstrings were compared directly. Their responsibilities are split by the resource they observe or control; terminal-specific semantics must not leak into desktop mechanics, and Application must not call platform APIs directly.
+
+| File | Final exclusive responsibility | Must not own |
+|---|---|---|
+| `adapters/desktop/window_observer.py` | Concrete desktop window discovery and observation of window identity, focus and geometry | Terminal session semantics/readiness, screenshot payload capture, mouse/keyboard dispatch or process creation. |
+| `ports/desktop_port.py` | Callable Protocols for desktop target/window identity, focus and geometry observation | Request/result data schemas, shared visual frame acquisition, input dispatch, process launch or platform implementation. |
+| `adapters/desktop/screen_capture.py` | Concrete Windows Desktop mechanics for capturing a frame from an already identified/authorized target | Window discovery/focus policy, shared Port ownership, OCR/quality/semantic interpretation or persistence. |
+| `ports/visual_observation_port.py` (future) | The single shared callable Protocol for bounded platform-supported visual-frame acquisition | Frame metadata schema, desktop window mechanics, image processing or terminal-specific policy. |
+| `contracts/visual_frame.py` (future) | Platform-neutral frame identity/metadata and explicitly designed payload ownership/lifetime boundary | Capture operation, OS/native image objects or Vision algorithms. |
+| `adapters/metatrader/terminal_launcher.py` | Translate validated MetaTrader-specific launch configuration into the canonical future process-start request | OS process creation, shell execution, arbitrary commands, readiness evaluation or order operations. The file is currently empty. |
+| `contracts/process.py` (future) | Platform-neutral bounded process-start request/result/status/error data | Callable Protocols, process APIs or terminal readiness. |
+| `ports/process_port.py` (future) | Callable bounded process-start Protocol using canonical process Contract types | Process data schemas, executable configuration, OS implementation or arbitrary shell strings. |
+| `adapters/desktop/process_controller.py` (future) | Windows Desktop implementation of the process-start Port using explicit executable policy and structured arguments | MetaTrader-specific launch configuration, window/focus observation, terminal readiness or trading. |
+| `adapters/metatrader/terminal_session.py` | Read-only MetaTrader-specific terminal/session observation and normalization from approved visible/session evidence | Process creation, OS window mechanics, reconnect/restart actions, final Application readiness policy or hidden MT5 APIs. |
+| `contracts/terminal.py` (future) | Platform-neutral terminal identity, session observation, readiness evidence and non-trading capability data | Process-start data, callable Protocols, OS/vendor types or workflow logic. |
+| `ports/terminal_port.py` | Callable Protocols for read-only terminal-session observation and explicitly enumerated non-trading capabilities; consumes/returns canonical future terminal Contract data | Terminal data schemas, process launch, window/focus mechanics, concrete implementation or trading operations. |
+| `application/terminal_lifecycle.py` | Coordinate process request (when available), terminal/window observations, bounded waits, readiness, shutdown and cancellation | Concrete process/window/capture APIs, MetaTrader-specific adapter mechanics or chart-operation recovery. |
+
+### State separation and hand-off
+
+- Process start result, process presence, desktop window presence, window focus, terminal-session readiness and chart readiness are separate facts. No single boolean health flag may replace them.
+- terminal_launcher.py only translates validated terminal configuration; process_controller.py creates the process through process_port.py; window_observer.py observes the desktop window; terminal_session.py observes terminal-specific session facts; terminal_lifecycle.py coordinates readiness.
+- screen_capture.py acquires frame bytes/metadata for an identified target; visual_observation_port.py is the shared capture abstraction; visual_frame.py owns canonical frame metadata/payload-lifetime contract. Capture success is not chart readiness.
+- Terminal session observation is read-only. Recovery/reconnection orchestration belongs to Application and must use fresh evidence; no hidden terminal control channel is permitted.
+- The current terminal_session.py Docstring describes “reconnection adapter”. This is broader than its assigned read-only observation role and must be narrowed when Source Docstring edits are authorized.
+- ports/desktop_port.py, ports/terminal_port.py and ports/repository_port.py currently describe request/result or data-contract ownership in their Docstrings. Their canonical role is callable Protocols only; all data schemas remain in the appropriate Contracts/Domain owners.
+- The reviewed existing terminal/desktop source files contain only Docstrings or are empty. The future Process/Terminal/Visual files are absent. No process-launch, session-readiness, window-focus or frame-capture capability is implemented or verified by these files.
