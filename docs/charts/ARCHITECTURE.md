@@ -1,7 +1,7 @@
 # Chart Architecture
 
 - Project: MetaTrader
-- Document version: 0.2.1
+- Document version: 0.2.2
 - Python target: 3.13, 3.14 and 3.15; later stable releases only after compatibility verification.
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -27,6 +27,8 @@ Build a visual-only, verifiable MT5 chart understanding and drawing subsystem. I
 Domain, Application and platform-neutral contracts are shared. Platform-specific capabilities are implemented by separate adapters.
 
 - Windows Desktop capabilities may include process launch, window discovery/focus, screen capture, mouse and keyboard input. Each capability still requires implementation-specific verification and explicit authorization.
+- Process launch has its own narrow platform-neutral contract at `ports/process_port.py`; the Windows implementation belongs to `adapters/desktop/process_controller.py`. The MetaTrader launcher supplies only validated terminal-specific configuration and delegates process creation through that port. Neither Application nor the terminal-session port may call OS process APIs directly.
+- The process-launch contract MUST accept only an explicitly approved executable identity/path and a structured argument vector; arbitrary shell strings, scripts, generic commands, inherited ambient secrets, and arbitrary environment mutation are prohibited. Requests and results are bounded, cancellable, and explicit about unsupported, denied, failed, started, and uncertain outcomes.
 - Android is a separate target with different operating-system permissions, lifecycle, screen geometry and input semantics. Desktop capabilities must not be assumed to exist on Android.
 - `ports/visual_observation_port.py` is the shared platform-neutral frame-acquisition boundary. `ports/desktop_port.py` is limited to desktop window/target discovery, focus and geometry; it must not become the shared capture abstraction.
 - Platform adapters implement the shared capture capability only where supported. Unsupported Android capture/input/target-selection capabilities remain explicit and must not be emulated with semantically different behavior.
@@ -40,8 +42,9 @@ Domain, Application and platform-neutral contracts are shared. Platform-specific
 
 A process being alive, a terminal window being visible/focused, a terminal session being usable and a chart being ready are separate states.
 
-- The MetaTrader launcher resolves validated terminal-specific launch configuration and requests process launch through a platform capability.
-- Desktop adapters own OS process/window primitives and desktop focus/capture/input mechanics; Application requests capabilities through Ports.
+- The MetaTrader launcher resolves validated terminal-specific launch configuration and requests process launch through `ports/process_port.py`; it does not create processes itself.
+- `ports/process_port.py` declares the bounded process-start capability and neutral request/result contracts. `adapters/desktop/process_controller.py` implements that capability for verified Windows Desktop environments. Android remains explicitly unsupported for process launch until a separate Android implementation and real-device evidence establish a safe supported mechanism.
+- Desktop adapters own OS process/window primitives and desktop focus/capture/input mechanics; Application requests capabilities through Ports. Process creation is isolated in the process-controller adapter, while window observation/focus remains in `window_observer.py` and `desktop_port.py`.
 - The shared visual-observation Port does not expose platform-specific window handles or image-library objects.
 - The terminal-session adapter observes and normalizes terminal-specific session state.
 - Terminal health collection reports evidence; it does not create a competing session state machine.
