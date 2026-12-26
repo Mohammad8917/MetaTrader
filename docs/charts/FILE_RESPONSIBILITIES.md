@@ -1,12 +1,36 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.14
+- Document version: 0.4.15
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
 This register defines exclusive ownership for every tracked Python source file, Python test file and non-Python repository file present at the recorded tree checkpoint. Responsibility assignment is an architecture/documentation decision only; it is not evidence that a module, feature, dependency, test or safety control is implemented.
+
+## Normative product-specification authority
+
+[CHART_DRAWING_ANALYSIS_SPECIFICATION.md](CHART_DRAWING_ANALYSIS_SPECIFICATION.md) is the normative behavior and acceptance specification for chart understanding, drawing and analysis. This register remains the exclusive file-ownership/inventory authority; it must not attempt to duplicate the full behavioral specification. A responsibility row is incomplete as an implementation contract until it is traceable to the relevant normative requirements, canonical types, allowed dependencies and executable acceptance tests.
+
+The minimum ownership crosswalk is:
+
+| Capability | Existing owner(s) | Required boundary |
+|---|---|---|
+| Chart identity/state/layout | `domain/charts/model/*`, `contracts/chart_state.py` | Domain owns invariants; Contract owns neutral boundary schemas; Vision supplies observations. |
+| Chart geometry/calibration | `domain/charts/geometry/*`, `adapters/vision/coordinate_mapper.py` | Domain owns price/time geometry and transform semantics; Vision/Adapters own visual calibration evidence and pixel mapping; Interaction does not recalculate geometry. |
+| Drawing constraints/plans/specifications/catalog | `domain/charts/drawing/*`, `contracts/drawing_plan.py` | One canonical tool specification/catalog; plans are deterministic and side-effect-free; no UI dispatch. |
+| Drawing object identity/ownership/lifecycle | `domain/charts/lifecycle/*`, `domain/charts/registry/object_registry.py`, `contracts/chart_objects.py` | Separate raw detection, normalization, matching, ownership, lifecycle decisions and persistence. Unknown/user-owned objects are protected. |
+| Tool capability mapping | `adapters/metatrader/analytical_tool_adapter.py`, `interaction/tool_selector.py` | Adapter describes verified build-specific visible capability; selector chooses only approved capabilities; no assumed tool support. |
+| Visual interaction | `interaction/*`, `ports/input_port.py`, platform input adapters | Policy, sequence representation, dispatch and receipt validation remain separate; serialized, bounded, allowlisted, non-trading actions only. |
+| Drawing workflow and recovery | `application/drawing_workflow.py`, `application/recovery_workflow.py` | Application owns lifecycle orchestration; recovery follows fresh observation and reconciliation; no blind retry. |
+| Visual evidence | `adapters/vision/*`, `contracts/visual_frame.py`, `contracts/vision_observations.py`, `application/market_observation.py` | Vision emits provenance-bearing candidates; Application validates observation envelopes; no fabricated market truth or hidden source. |
+| Specialist market analysis | `domain/analysis/*`, `contracts/analysis.py` | Each specialist owns one evidence transformation/policy; inputs are validated and provenance-bearing; no I/O, pixels, drawing or execution. |
+| Analysis coordination | `intelligence/analysis_engine.py`, `intelligence/timeframe_analyzer.py`, `intelligence/decision_engine.py` | Coordination only; Domain retains calculations, alignment and conflict rules; preserve uncertainty and lineage. |
+| Analysis/drawing use cases | `application/analysis_workflow.py`, `application/drawing_workflow.py` | Orchestrate accepted observations, policy and workflow; do not duplicate Domain logic or perform concrete I/O. |
+| Evidence persistence | `storage/*`, repository Ports and Contracts | Persist evidence and lifecycle records; storage does not decide analytical truth, drawing intent or ownership. |
+
+If a proposed requirement has no unambiguous owner, record it as an unresolved specification gap before creating a new file. If two rows claim the same decision or calculation, resolve the overlap before implementation. This crosswalk does not authorize implementation and does not change any existing source file.
+
 
 **Current inventory checkpoint (2026-12-26):** 197 Python source files remain; all 197 have an assigned responsibility and none remain in the unresolved queue (100% responsibility allocation). Seven approved future files are listed but are not yet present in the source tree. The first five consolidation removals are recorded in [ADR-0002](../adr/ADR-0002-remove-unconsumed-duplicate-placeholders.md); the six removals and eight retained decisions from the 14-file queue are recorded in [ADR-0003](../adr/ADR-0003-resolve-broker-and-observation-responsibilities.md). Counts exclude removed files and future files.
 
