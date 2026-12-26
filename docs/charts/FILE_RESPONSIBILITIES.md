@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.30
+- Document version: 0.4.31
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -275,6 +275,7 @@ The analysis modules are separate only where they own distinct evidence transfor
 | domain/analysis/supply_demand.py | Derive supply/demand zones using explicit displacement/base/mitigation evidence and preserve source provenance | Generic support/resistance policy, liquidity pools/sweeps or chart drawing |
 | domain/analysis/liquidity.py | Identify liquidity pools, equal-high/low clusters and sweep/reclaim evidence from validated price structure | Generic support/resistance zoning, hidden order-book claims or broker data acquisition |
 | domain/analysis/entry_exit_levels.py | Calculate candidate analytical entry/exit price levels from explicit scenario/rule inputs with instrument tick semantics | Scenario lifecycle/composition, user authorization, risk approval or order placement |
+| domain/analysis/finding.py (new, approved) | Canonical immutable Domain finding value model: finding/claim identity, method/measure references, source/evidence lineage, temporal scope, provenance completeness and specialist confidence metadata | Contract DTO ownership, specialist formulas, pairwise dependence policy, conflict resolution, persistence or confidence calibration |
 | domain/analysis/analysis_conflicts.py | Classify contradictions and incompatible claims among specialist findings within the same instrument/timeframe/reference scope, preserving both sources, lineage and uncertainty | Cross-timeframe reconciliation, temporal alignment, selecting a winning timeframe, recomputing findings or silently discarding conflicts |
 | domain/analysis/confluence.py | Sole Domain owner of ANA-03 lineage-dependence classification and independent-contribution eligibility; apply the versioned policy and aggregate only eligible compatible findings while preserving lineage/coverage | Same-scope or cross-timeframe conflict resolution, specialist confidence calibration, evidence-manifest/reference correlation, persistence, an unvalidated statistical correlation model, final scenario lifecycle or trading decisions |
 | domain/analysis/scenario.py | Compose a reviewable market scenario from existing findings, candidate levels, trigger conditions and invalidation criteria | Recomputing entry/exit levels, generating source findings, risk authorization or execution |
@@ -311,7 +312,7 @@ These modules define normalized domain facts and their invariants. They do not a
 | domain/market_data/tick.py | One ordered market tick observation with explicit event time, sequence/provenance and available price/volume fields | Quote aggregation, series storage or broker connectivity |
 | domain/market_data/spread.py | Pure spread semantics and derivation from compatible bid/ask values with explicit price/tick units | Quote acquisition, instrument specification ownership or risk policy |
 | domain/market_data/volume.py | Market-volume value semantics and explicit distinction between tick volume and real/traded volume where supplied | Volume acquisition, liquidity interpretation or assuming unavailable volume is zero |
-| domain/market_data/price_series.py | Ordered, instrument/timeframe-consistent series of validated price observations with continuity/provenance references | Data acquisition, analytical indicators or persistence |
+| domain/market_data/price_series.py | Canonical price-series/source-record identities and ordered, instrument/timeframe-consistent validated price observations with continuity/provenance references | Data acquisition, analytical indicators or persistence |
 | domain/market_data/data_integrity.py | Cross-record integrity checks such as ordering, duplicate sequence/timestamps, impossible transitions and structural gaps | Freshness thresholds, market-session calendars or completeness scoring |
 | domain/market_data/quality.py | Completeness and value-validity assessment for a supplied market-data batch, preserving missing/invalid evidence | Freshness/age classification (owned by data_freshness.py), acquisition or repairing/synthesizing missing values |
 | domain/market_state/market_regime.py | Canonical regime model, invariants and sole final classifier: classify time-bounded regime state from validated specialist findings (trend, structure, volatility, data quality/freshness and uncertainty) | Recomputing specialist measures/formulas, acquiring data, assembling snapshots, workflow orchestration, directional trade advice or trading decisions |
@@ -640,13 +641,14 @@ This section assigns one test responsibility to every Python file under tests/. 
 | `tests/security/test_no_automated_order_execution.py` | کنترل معماری/وابستگی و runtime برای نبود قابلیت ارسال، اصلاح یا بستن خودکار سفارش | خالی |
 | `tests/security/test_no_mt5_api_bridge.py` | کنترل وابستگی و کد برای منع MetaTrader Python API، MQL5 bridge، terminal memory و IPC مخفی | خالی |
 | `tests/unit/__init__.py` | مرز بستهٔ تست‌های واحد | خالی |
+| `tests/unit/test_analysis_finding.py` | invariantهای مدل Domain یافتهٔ تحلیلی، هویت claim/method/measure، provenance، temporal scope و immutability؛ بدون سیاست confluence | فایل جدیدِ مصوب برای مالکیت آزمون مدل مشترک |
 | `tests/unit/test_analysis_reconciliation.py` | قواعد قطعی توافق، واگرایی و تعارض تحلیل/تایم‌فریم با حفظ شواهد متناقض | Docstring-only |
 | `tests/unit/test_broker_symbol_specification.py` | نگاشت دادهٔ ابزار مالی با واحد/دقت دقیق، provenance و وضعیت unknown/stale | Docstring-only |
 | `tests/unit/test_chart_geometry.py` | قواعد هندسه، مختصات، viewport، calibration، freshness و تبدیل‌های ریاضی خالص | Docstring-only |
 | `tests/unit/test_entry_exit_validation.py` | اعتبارسنجی قیمت‌های ورود/خروج، جهت، واحد و هم‌ترازی tick | خالی |
 | `tests/unit/test_instrument_constraints.py` | سازگاری متقابل SymbolSpecification و BrokerConstraints؛ بدون تکرار اعتبارسنجی فیلدهای منفرد | Docstring-only |
 | `tests/unit/test_market_data_freshness.py` | طبقه‌بندی freshness بر اساس timestamp/reference instant/thresholdهای ورودی؛ بدون clock/I/O | خالی |
-| `tests/unit/test_market_data_invariants.py` | invariantهای مدل‌های market data و تفکیک دادهٔ ناقص/نامعتبر از مقدار صفر | Docstring-only |
+| `tests/unit/test_market_data_invariants.py` | invariantهای مدل‌های market data و هویت سری/رکورد منبع، و تفکیک دادهٔ ناقص/نامعتبر از مقدار صفر | Docstring-only؛ مالک آزمون موجود، بدون ایجاد فایل موازی |
 | `tests/unit/test_multitimeframe_alignment.py` | هم‌ترازی پنجره‌های زمانی معتبر میان timeframeها؛ مستقل از تحلیل و conflict reconciliation | خالی |
 | `tests/unit/test_scenario_risk.py` | اعتبارسنجی ساختاری سناریو و محاسبات مستقل risk/reward با واحدهای دقیق؛ بدون مجوز یا اجرا | خالی |
 | `tests/unit/test_support_resistance.py` | استخراج/اعتبارسنجی سطوح حمایت و مقاومت از ساختار قیمت نرمال‌شده؛ مستقل از supply/demand و liquidity | خالی |
@@ -1211,12 +1213,13 @@ The live test tree contains these relevant paths and states:
 
 | Existing test path | Read-back state | Permitted conclusion |
 |---|---|---|
+| `tests/unit/test_analysis_finding.py` | Approved new test owner; not yet present at this checkpoint | No executable shared Domain finding-model test |
 | `tests/unit/test_analysis_reconciliation.py` | Docstring-only | No executable conflict/reconciliation test |
 | `tests/unit/test_entry_exit_validation.py` | Empty | No executable candidate-level validation test |
 | `tests/unit/test_support_resistance.py` | Empty | No executable support/resistance test |
 | `tests/unit/test_multitimeframe_alignment.py` | Empty | No executable alignment test |
 | `tests/unit/test_scenario_risk.py` | Empty | No executable scenario test |
-| `tests/unit/test_market_data_invariants.py` | Docstring-only | No executable market-data invariant test |
+| `tests/unit/test_market_data_invariants.py` | Docstring-only | No executable market-data/price-series identity invariant test |
 | `tests/performance/test_chart_analysis_performance.py` | Empty | No executable analysis performance test |
 | `tests/fixtures/market_data_fixtures.py` | Empty | No reusable market-data fixture corpus is present here |
 
