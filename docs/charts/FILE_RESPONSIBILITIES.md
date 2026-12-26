@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.3.9
+- Document version: 0.4.0
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -451,3 +451,63 @@ Boundary clarifications:
 **Status: Resolved.** The 14-file queue has been fully adjudicated in [ADR-0003](../adr/ADR-0003-resolve-broker-and-observation-responsibilities.md): six empty, out-of-scope or duplicative modules were removed; eight modules were retained with exclusive responsibilities. No unresolved file remains in this queue. This is responsibility allocation, not implementation evidence.
 
 The seven approved future additions (`contracts/process.py`, `ports/process_port.py`, `adapters/desktop/process_controller.py`, `contracts/terminal.py`, `ports/visual_observation_port.py`, `contracts/visual_frame.py` and `contracts/vision_observations.py`) remain separate from the current source inventory and must not be created as empty placeholders.
+
+
+## Follow-up architecture adjudication (2026-12-26)
+
+This section records the source-level follow-up audit against the current feature-branch tree. It resolves ownership and implementation gates; it does not claim that docstring-only or empty modules are executable.
+
+### Contract and Port ownership
+
+| Existing file | Decision | Required boundary / implementation gate |
+|---|---|---|
+| contracts/instruments.py | Retain as the canonical neutral data-schema boundary for instrument specifications, broker constraints, source identity/provenance and explicit unknown/unavailable states. | Domain instrument models retain intrinsic invariants; this Contract owns only data exchanged across the approved metadata boundary. Implement typed schemas only when the exact fields and adapter/Application consumer are approved. |
+| ports/broker_metadata_port.py | Retain; callable Protocols only. | It may consume/return canonical contracts/instruments.py data. Its current source Docstring incorrectly says the Port owns neutral metadata contracts; align that Docstring when source documentation edits are authorized. Do not duplicate instrument schemas here. |
+| contracts/market_data.py | Retain as the canonical neutral market-observation data-schema boundary. | Domain market_data models own canonical value/temporal invariants. Contract schemas represent boundary data, provenance, units and explicit result states; they do not authorize a source or hidden MetaTrader data path. |
+| ports/market_data_port.py | Retain; callable read-only Application Protocols only, conditional on a separately approved source. | It may consume/return contracts/market_data.py types. Its current source Docstring incorrectly claims request/response schema ownership; align it when source documentation edits are authorized. Port existence does not approve an adapter or source. |
+| contracts/safety.py | Retain, but implementation is gated and not yet approved. | The current file is Docstring-only and no concrete cross-layer consumer or safety Port has been demonstrated. Implement data schemas only after an actual Application/adapter boundary is identified. If safety values remain within one layer, use the canonical Domain values and do not create a redundant Contract. No callable Protocol or safety algorithm belongs here. |
+| ports/repository_port.py | Retain; narrow callable repository Protocols only. | Its current source Docstring incorrectly assigns typed save/load/query outcome ownership to the Port. Protocol signatures must use canonical aggregate/domain values and already-approved outcome types. Do not add a generic CRUD Contract, a universal repository result model, or one Port per storage filename without a demonstrated shared schema and independent consumer. |
+| ports/terminal_port.py | Retain; callable terminal-session/capability Protocols only. | It must consume/return future contracts/terminal.py data. Its current source Docstring incorrectly describes terminal/session data contracts as Port-owned. |
+| ports/desktop_port.py | Retain; callable desktop target/window observation Protocols only. | Request/result schemas must use existing neutral identifiers/types or a separately justified shared Contract. Its current source Docstring must not be read as permission for the Port to own data schemas. Do not create a generic desktop Contract merely to mirror each method. |
+| ports/input_port.py | Retain; boundary already follows the intended split. | Callable dispatch Protocols belong here; command and receipt data belong to contracts/interaction.py. Do not redeclare either side. |
+
+The five source Docstring drift items remain broker_metadata_port.py, market_data_port.py, terminal_port.py, desktop_port.py and repository_port.py. Their ownership is now unambiguous in this register, but the source Docstrings have deliberately not been edited because this audit phase is documentation-register-only. This is a known documentation inconsistency, not an accepted alternate architecture.
+
+### Repository and storage determination
+
+The current tree contains nine distinct storage modules: analysis, drawing, evidence, market-data, market-session, observation, scenario, screenshot and session repositories. They remain separate because their record lifecycles, sensitivity, provenance and retention responsibilities differ. Empty modules are not evidence that these responsibilities are duplicates.
+
+- ports/repository_port.py is the abstraction boundary; storage/*_repository.py modules are concrete persistence owners when implemented. No storage module may own Domain invariants or Application workflow decisions.
+- observation_repository.py stores structured observation records and links to frame artifacts; screenshot_repository.py stores the bounded binary frame/screenshot artifacts. Do not merge the two payload lifecycles.
+- evidence_repository.py stores evidence manifests/references; analysis_repository.py stores analysis findings/reports; drawing_repository.py stores drawing records; scenario_repository.py stores composed scenarios; market_data_repository.py and market_session_repository.py store approved normalized records/calendar definitions; session_repository.py stores application/terminal session snapshots. These scopes remain distinct.
+- Current repository source files are empty or Docstring-only; no concrete persistence implementation, repository Protocol method set, transaction behavior or test coverage is claimed. Before implementation, trace each repository to its actual Application consumer and specify only the operations that consumer requires.
+- Do not add a generic repository base class, generic CRUD surface, or duplicate repository Port for each storage module. Add a new data Contract only when a concrete schema crosses a real boundary and has an independent consumer.
+
+### Safety and instrument determination
+
+- The six safety responsibilities already listed above remain separate: entry/exit validation, stop-loss validation, take-profit validation, risk/reward calculation, scenario structural validation and aggregate risk-validation composition. Preserve them; do not merge them into one broad validator. risk_validation.py composes results and must not duplicate the formulas of the specialist modules.
+- action_guard.py owns human authorization and consequential-action preconditions; interaction/interaction_policy.py owns technical input allowlisting/bounds; manual_trading_policy.py enforces the manual-only invariant. These are three different controls. No automated order submission, modification or closure capability may be added.
+- The safety source modules remain empty or Docstring-only in the audited tree. The register assigns responsibility but does not claim implemented validation or security enforcement. Implementation requires explicit typed inputs/results, deterministic validation rules, fail-closed unknown handling and tests for forbidden trading actions.
+- contracts/instruments.py is retained as the shared boundary schema; domain/instruments/symbol_specification.py owns intrinsic instrument facts; broker_constraints.py owns source-labelled broker restrictions; instrument_constraints.py owns only cross-model compatibility; instrument_catalog.py owns validated catalogue lookup; trading_session.py owns instrument-specific schedule data. Do not move Domain invariants into the Contract or duplicate them in adapters.
+- contracts/safety.py is not a second safety policy module. It remains a conditional data boundary only; no implementation should be added until a concrete cross-layer consumer demonstrates the need.
+
+### Test and module-name alignment
+
+| Existing test path | Determination | Required target |
+|---|---|---|
+| tests/unit/test_tool_registry.py | Empty test file; no production tool_registry.py exists. Do not create that production module. | Its intended catalog behavior belongs to domain/charts/drawing/drawing_tool_catalog.py. When tests are implemented, rename/retarget the test to the canonical drawing-tool catalog. Test object_registry.py separately only for stable chart-object identity/index behavior. |
+| tests/component/test_visual_recovery.py | Empty test file; no production visual_recovery.py exists. Do not create a second recovery module. | Exercise application/recovery_workflow.py together with the existing Domain matching/reconciliation decisions and injected observation/input/persistence boundaries. Keep workflow orchestration in the Application owner. |
+| tests/component/test_drawing_verification.py | Path resolves to the existing Domain owner. | Target domain/charts/lifecycle/drawing_verification.py; keep semantic/geometric verification pure and distinct from Application verification lifecycle. |
+| tests/contract/test_market_data_contracts.py | Present but empty. | Test the eventual schemas in contracts/market_data.py; no contract behavior is currently verified. |
+| tests/unit/test_instrument_constraints.py | Docstring-only test scope, not executable tests. | Test cross-model compatibility in domain/instruments/instrument_constraints.py; field-level tests remain with the canonical instrument models. |
+
+### Visual observation boundary determination
+
+- application/market_observation.py is the Application coordinator for one provenance-bearing visual observation envelope. It is not a capture adapter and must not own detector schemas.
+- adapters/desktop/screen_capture.py owns Windows capture mechanics. ports/desktop_port.py owns desktop target/window/focus/geometry observation only. The approved future ports/visual_observation_port.py remains the single shared capture Protocol for supported platforms.
+- contracts/visual_frame.py owns shared frame metadata; contracts/vision_observations.py owns typed Vision result schemas. The two contracts and the shared Port remain future files and must not be materialized as empty placeholders.
+- The audited tree has no concrete cross-platform frame-payload ownership/lifetime design or executable end-to-end capture-to-observation pipeline. Resolve buffer ownership, mutability, copying, lifetime and memory bounds before implementing the shared Port or frame contract. Do not create a second capture Protocol or a detector-specific Contract per Vision module.
+
+### Evidence and status limits
+
+The audit resolved ownership from the current feature-branch source tree and existing responsibility register. It did not implement source code, tests, persistence, adapters or platform capabilities. No test, Mypy, Ruff, coverage, security-test or CI pass is claimed. Empty/Docstring-only files remain planned responsibility declarations, not functioning features.
