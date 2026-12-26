@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.11
+- Document version: 0.4.12
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1007,3 +1007,39 @@ The repository name and chart architecture documents identify the project as Met
 7. Prove the manual-only boundary with architecture and security tests: no automated order submission, modification or closure; no MetaTrader Python API, MQL5 bridge, terminal memory or undocumented IPC; human authorization cannot override these prohibitions.
 
 Until these gates pass, the correct project status is **architecture ownership documented; executable implementation and verification not established**.
+
+
+## Python package initializer ownership
+
+Every package initializer is retained as a namespace/package-boundary file only. It must not become a second service locator, dependency-injection container, global registry, runtime bootstrap, or broad re-export surface. Package initialization must be side-effect free; imports must not start processes, capture screens, connect to terminals, read files, or initialize native/UI libraries.
+
+| File | Exclusive responsibility | Must not own |
+|---|---|---|
+| `src/mt5_human/__init__.py` | Root package identity and stable package metadata only | Application startup, public service facade or eager imports. |
+| `src/mt5_human/adapters/__init__.py` | Adapter namespace boundary | Adapter registration or concrete initialization. |
+| `src/mt5_human/adapters/broker/__init__.py` | Broker-adapter namespace boundary | Broker connection or provider selection. |
+| `src/mt5_human/adapters/desktop/__init__.py` | Desktop-adapter namespace boundary | Window discovery, input dispatch or screen capture. |
+| `src/mt5_human/adapters/metatrader/__init__.py` | MetaTrader visual-adapter namespace boundary | Terminal startup, hidden API/IPC or trading operations. |
+| `src/mt5_human/adapters/vision/__init__.py` | Vision-adapter namespace boundary | Eager detector/model initialization or image I/O. |
+| `src/mt5_human/application/__init__.py` | Application package namespace and explicitly stable public package metadata, if needed | Workflow execution, composition root or import-time orchestration. |
+| `src/mt5_human/contracts/__init__.py` | Contract namespace boundary | Schema aggregation, Domain imports or callable Protocols. |
+| `src/mt5_human/domain/__init__.py` | Domain namespace boundary | Application/Adapter/Port imports or global policy registry. |
+| `src/mt5_human/domain/analysis/__init__.py` | Analysis-domain namespace boundary | Analysis execution or engine construction. |
+| `src/mt5_human/domain/charts/__init__.py` | Chart-domain namespace boundary | Chart lifecycle orchestration or UI access. |
+| `src/mt5_human/domain/charts/drawing/__init__.py` | Drawing-domain namespace boundary | Tool selection side effects or UI catalog loading. |
+| `src/mt5_human/domain/charts/geometry/__init__.py` | Geometry-domain namespace boundary | Calibration acquisition or screen coordinates I/O. |
+| `src/mt5_human/domain/charts/lifecycle/__init__.py` | Chart-object lifecycle namespace boundary | Workflow execution, mutation or persistence. |
+| `src/mt5_human/domain/charts/model/__init__.py` | Chart-model namespace boundary | Model construction with I/O or hidden mutable singleton state. |
+| `src/mt5_human/domain/charts/registry/__init__.py` | Chart-registry namespace boundary | Global registry instantiation or registration side effects. |
+| `src/mt5_human/domain/charts/verification/__init__.py` | Chart-verification namespace boundary | Verification workflow execution or image acquisition. |
+| `src/mt5_human/domain/instruments/__init__.py` | Instrument-domain namespace boundary | Broker metadata acquisition or connection. |
+| `src/mt5_human/domain/market_data/__init__.py` | Market-data-domain namespace boundary | Data acquisition, clock access or provider binding. |
+| `src/mt5_human/domain/market_state/__init__.py` | Market-state namespace boundary | Snapshot acquisition or global state mutation. |
+| `src/mt5_human/intelligence/__init__.py` | Intelligence namespace boundary | Engine startup, model loading or workflow orchestration. |
+| `src/mt5_human/interaction/__init__.py` | Interaction namespace boundary | Input dispatch, OS hooks or capability escalation. |
+| `src/mt5_human/observability/__init__.py` | Observability namespace boundary | Logger/metrics backend initialization or event emission. |
+| `src/mt5_human/ports/__init__.py` | Port namespace boundary | Runtime adapter selection, service locator or implementation imports. |
+| `src/mt5_human/safety/__init__.py` | Safety namespace boundary | Global guard initialization or configurable manual-only policy. |
+| `src/mt5_human/storage/__init__.py` | Storage namespace boundary | Database/filesystem initialization or repository construction. |
+
+All 26 package initializers are included in the 197 product Python source-file count. Their current content is empty or Docstring-only; the assignments above do not authorize eager imports or package-level runtime behavior.
