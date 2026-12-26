@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.12
+- Document version: 0.4.13
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1042,4 +1042,6 @@ Every package initializer is retained as a namespace/package-boundary file only.
 | `src/mt5_human/safety/__init__.py` | Safety namespace boundary | Global guard initialization or configurable manual-only policy. |
 | `src/mt5_human/storage/__init__.py` | Storage namespace boundary | Database/filesystem initialization or repository construction. |
 
-All 26 package initializers are included in the 197 product Python source-file count. Their current content is empty or Docstring-only; the assignments above do not authorize eager imports or package-level runtime behavior.
+| `src/__init__.py` | Source-root namespace marker only; preserve until the package/build layout is configured and verified | No public package API, import side effects, package discovery logic or application startup. |
+
+All 26 package initializers are included in the 197 product Python source-file count. The separate `src/__init__.py` marker is outside `src/mt5_human/` and is tracked separately; it must not be confused with the product package root. Their current content is empty or Docstring-only; the assignments above do not authorize eager imports or package-level runtime behavior.
