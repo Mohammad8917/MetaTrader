@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.8
+- Document version: 0.4.9
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -854,3 +854,63 @@ The Storage and Observability source files were compared directly. Their respons
 - Persisted metadata does not prove a referenced screenshot exists or is intact. Artifact integrity, atomicity, access control, size limits, retention and deletion must be explicit in the binary repository contract.
 - Storage must not silently fill missing observations or act as a market-data source. Market-data persistence is conditional on a separately approved source and cannot bypass the visual-only MT5 observation rule.
 - The reviewed non-empty Observability/Storage files contain Docstrings only; the remaining listed modules are empty. No database, filesystem persistence, audit integrity, event transport, failure recording, metrics or evidence storage behavior is implemented or verified.
+
+
+## Repository-level configuration and documentation ownership
+
+This section extends the Python source/test inventory to every non-Python file present in the repository tree at the current audit checkpoint. Configuration files are not implementation modules; they supply validated values to their canonical code owners and cannot create new capabilities or weaken safety policy.
+
+**Inventory:** 34 non-Python files were present in the tree. The table assigns one responsibility to each path and records whether the file is empty, non-empty or has a specific acceptance/status limitation.
+
+| Repository file | Exclusive responsibility | Current state / restriction |
+|---|---|---|
+| `.github/workflows/ci.yml` | تعریف workflow رسمی CI برای نصب lockfile به‌صورت frozen و اجرای quality/type/test/security checks؛ فقط اجرای gateهای مصوب | خالی |
+| `.gitignore` | مرز فایل‌های محلی/تولیدی/محرمانهٔ خارج از Git؛ virtualenv، cache، artifactهای screenshot/database و secretهای محلی باید با سیاست‌های مصوب پوشش داده شوند | خالی |
+| `.python-version` | انتخاب نسخهٔ پیش‌فرض محلی Python برای uv/developer tooling؛ یک نسخهٔ دقیق، نه جایگزین بازهٔ سازگاری pyproject | خالی |
+| `README.md` | صفحهٔ ورودی و فهرست ناوبری اسناد/استانداردها/ADRها/Backlog؛ نباید منبع موازی الزام یا ادعای اجرای قابلیت باشد | غیرخالی؛ لینک اسناد Chart هنوز درج نشده |
+| `config/.gitkeep` | صرفاً marker نگهداری پوشهٔ config در Git؛ هیچ مسئولیت runtime ندارد | خالی؛ با وجود فایل‌های YAML فعلی از نظر Git زائد است، فعلاً بدون حذف نگه داشته شود |
+| `config/analysis.yaml` | پروفایل‌ها و پارامترهای صریح تحلیل که به Domain منتقل می‌شوند؛ بدون تعریف مجدد فرمول/الگوریتم یا منبع داده | خالی |
+| `config/application.yaml` | تنظیمات سطح Application برای workflowها، محدودیت‌های عملیاتی و انتخاب قابلیت‌های مجاز؛ بدون secret یا wiring پنهان | خالی |
+| `config/broker.yaml` | پروفایل غیرمحرمانهٔ صریح broker مانند display identity/region/timezone/calendar/symbol naming؛ بدون credential، account ID، balance یا اتصال | خالی |
+| `config/chart_tools.yaml` | تنظیمات انتخاب/فعال‌بودن ابزارهای Domain؛ نه مرجع دوم drawing specifications و نه اثبات قابلیت runtime در MT5 | خالی |
+| `config/interaction.yaml` | پارامترهای محدودکنندهٔ ورودی بصری مانند bounds/deadlines/release؛ فقط می‌تواند سطح مجاز کد را محدودتر کند، نه allowlist را گسترش دهد | خالی |
+| `config/metatrader.yaml` | هویت/مسیر اجرایی صریح ترمینال و تنظیمات UI/session مجاز؛ بدون shell string، script، credential، hidden API یا bridge | خالی |
+| `config/observability.yaml` | تنظیمات logging/event/metrics/audit و redaction؛ بدون دادهٔ حساس، credential یا محتوای خام screenshot در log | خالی |
+| `config/safety.yaml` | پارامترهای قابل تنظیم اعتبارسنجی/ریسک در محدودهٔ سیاست مصوب؛ manual-only، منع order API، authorization و fail-closed غیرقابل خاموش‌کردن‌اند | خالی |
+| `config/storage.yaml` | تنظیمات backend/path/retention/access برای persistence؛ بدون secret و بدون تضعیف retention/audit/security policy | خالی |
+| `config/vision.yaml` | پارامترهای کیفیت تصویر، OCR/detector و پروفایل مدل؛ بدون الگوریتم، دادهٔ تصویری یا تصمیم readiness در فایل تنظیمات | خالی |
+| `pyproject.toml` | مرجع یگانهٔ metadata، package/build backend، بازهٔ Python، dependency groups و تنظیمات ابزارهای کیفیت/تست | خالی؛ build/package/dependency policy در این شاخه قابل اجرا/اثبات نیست |
+| `uv.lock` | خروجی قفل‌شدهٔ dependency resolution متناظر با pyproject.toml؛ فقط توسط uv بازتولید شود، نه ویرایش دستی | خالی؛ dependency graph قفل‌شده وجود ندارد |
+| `docs/EXECUTION_BACKLOG.md` | تنها صف عملیاتی مرتب‌شدهٔ remediationها، WIP limit، dependencyها، stage gate و exit evidence | غیرخالی؛ وضعیت عملیاتی باید با commitهای واقعی همگام بماند |
+| `docs/audits/WB-001_SEMANTIC_OVERLAP_CANDIDATE_REVIEW.md` | گزارش شواهد و تصمیم‌های ممیزی هم‌پوشانی معنایی WB-001؛ سند ممیزی است نه منبع الزام یا صف کار | غیرخالی؛ WB-001 همچنان IN_PROGRESS طبق header |
+| `docs/adr/ADR-0001-terminal-process-launch-boundary.md` | تصمیم معماری مرز Process Contract/Port/Adapter و قیود امن process launch | غیرخالی؛ Accepted for architecture, implementation deferred |
+| `docs/adr/ADR-0002-remove-unconsumed-duplicate-placeholders.md` | ثبت تاریخی شواهد و تصمیم حذف پنج placeholder تکراری؛ تصمیم‌های بعدی را ADR-0003 تکمیل می‌کند | غیرخالی؛ تاریخی |
+| `docs/adr/ADR-0003-resolve-broker-and-observation-responsibilities.md` | تصمیم معماری نهایی برای تعیین تکلیف ۱۴ فایل broker/observation؛ شش حذف و هشت نگه‌داری‌شده | غیرخالی؛ Accepted for architecture/documentation phase |
+| `docs/charts/ARCHITECTURE.md` | بیان معماری هدف، لایه‌ها، جهت وابستگی، visual-only boundary و lifecycleهای نمودار/ترمینال | غیرخالی؛ target architecture، نه اثبات implementation |
+| `docs/charts/FILE_RESPONSIBILITIES.md` | مرجع مالکیت یکتای فایل‌ها، ورودی/خروجی، مرزها، وضعیت و تصمیم‌های ادغام/نگه‌داری | غیرخالی؛ نسخهٔ 0.4.8 در زمان ممیزی |
+| `docs/standards/ARCHITECTURE_AND_BOUNDARIES.md` | استاندارد تخصصی معماری، مرزبندی ماژول‌ها و dependency direction | غیرخالی؛ alignment review pending |
+| `docs/standards/DEPENDENCY_BUILD_RELEASE_CI.md` | استاندارد مدیریت dependency، build، release، lockfile و CI | غیرخالی؛ alignment review pending |
+| `docs/standards/ENGINEERING_GOVERNANCE_AND_EVIDENCE.md` | استاندارد مالکیت، approval، waiver، evidence gate و conflict resolution | غیرخالی؛ formal acceptance pending |
+| `docs/standards/PERFORMANCE_AND_NUMERICAL_CORRECTNESS.md` | استاندارد performance engineering، benchmark evidence و numerical correctness | غیرخالی؛ alignment review pending |
+| `docs/standards/PYTHON_CODING_STANDARD_MASTER.md` | سیاست مادر Python و اصول عمومی مهندسی؛ فقط نسخهٔ پذیرفته‌شده authority دارد | غیرخالی؛ v1.3.51 proposed/pending؛ v1.3.25 آخرین baseline پذیرفته‌شده |
+| `docs/standards/QUALITY_AND_TYPING.md` | استاندارد کیفیت کد، type safety، Ruff، Mypy و quality gates | غیرخالی؛ alignment review pending |
+| `docs/standards/RELIABILITY_CONCURRENCY_OBSERVABILITY.md` | استاندارد timeout، cancellation، concurrency، retries، failure states و observability | غیرخالی؛ alignment review pending |
+| `docs/standards/REQUIREMENTS_TRACEABILITY.md` | تنها مرجع canonical شناسه‌های requirement، source mapping، applicability، owner، status و evidence | غیرخالی؛ ۷۰۰ active row Not assessed طبق header؛ compliance proof نیست |
+| `docs/standards/SECURITY_AND_SUPPLY_CHAIN.md` | استاندارد threat model، trust boundaries، secure defaults، dependency/supply-chain controls | غیرخالی؛ alignment review pending |
+| `docs/standards/TESTING_AND_VERIFICATION.md` | استاندارد test strategy، test layers، verification evidence و acceptance | غیرخالی؛ alignment review pending |
+
+### Configuration safety and authority rules
+
+- `pyproject.toml` is the canonical project/build/dependency/tool configuration. `uv.lock` is generated from it. Neither file may be replaced by README instructions or a separate dependency list.
+- `.python-version` selects one local default interpreter; the supported Python range belongs in `pyproject.toml` and the compatibility matrix. A blank pin is not evidence of a configured interpreter.
+- Configuration YAML supplies values only. It must not duplicate Domain algorithms, Contract schemas, or Application workflow logic.
+- `safety.yaml` and `interaction.yaml` may only tighten code-enforced restrictions. They cannot enable order submission/modification/closure, bypass human authorization, disable fail-closed handling or introduce hidden MT5 channels.
+- `broker.yaml` may contain only explicit non-secret profile metadata. Credentials, account identifiers, balances and login/session material are prohibited.
+- `metatrader.yaml` may identify an explicitly approved terminal executable/path and visual UI target. Arbitrary shell commands, scripts, environment-secret injection, MT5 Python API, MQL5 bridge and undocumented IPC are prohibited.
+- `chart_tools.yaml` cannot redefine canonical tool semantics from Domain or claim platform support. Runtime capability requires evidence-backed adapter support for the active build/platform.
+- `storage.yaml` cannot weaken security, access, integrity or retention policy; `observability.yaml` cannot route secrets or raw sensitive screenshots into ordinary logs/metrics.
+- All ten YAML files are empty in the audited tree; no runtime configuration values or configuration-loading behavior are implemented or verified.
+- `pyproject.toml`, `uv.lock`, `.python-version`, `.gitignore` and `.github/workflows/ci.yml` are empty. Therefore this tree does not currently establish a usable build/dependency lock, interpreter pin, ignore policy or active CI workflow. Do not claim reproducible installation, CI execution or secret/artifact exclusion from these empty files.
+- `config/.gitkeep` has no runtime responsibility and is redundant while tracked YAML files keep the directory present. Retain it in this phase; no deletion was performed.
+- README currently indexes standards, Backlog and ADRs but omits the chart architecture/register. Add those links so the authoritative chart documents are discoverable; do not copy their rules into README.
+- Standards are specialist policy sources, not proof of implementation. The Master Policy header marks v1.3.51 proposed/pending, with v1.3.25 as the last accepted baseline; the Requirements Traceability Matrix reports active rows as Not assessed. Do not present these documents as evidence of compliance.
