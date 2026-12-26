@@ -12,6 +12,12 @@ from datetime import datetime
 from typing import Literal
 
 
+def _require_tuple(name: str, value: object) -> None:
+    """Enforce immutable tuple containers at this data boundary."""
+    if not isinstance(value, tuple):
+        raise TypeError(f"{name} must be a tuple")
+
+
 MarketDataStatus = Literal[
     "complete",
     "partial",
@@ -95,6 +101,10 @@ class MarketObservationProvenance:
     completeness: ProvenanceCompleteness
     missing_reason_codes: tuple[str, ...]
 
+    def __post_init__(self) -> None:
+        _require_tuple("source_records", self.source_records)
+        _require_tuple("missing_reason_codes", self.missing_reason_codes)
+
 
 @dataclass(frozen=True, slots=True)
 class MarketDataResult:
@@ -103,3 +113,6 @@ class MarketDataResult:
     status: MarketDataStatus
     observation: MarketObservationProvenance | None
     reason_codes: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        _require_tuple("reason_codes", self.reason_codes)

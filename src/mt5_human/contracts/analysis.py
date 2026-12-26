@@ -17,6 +17,12 @@ from mt5_human.contracts.market_data import (
 )
 
 
+def _require_tuple(name: str, value: object) -> None:
+    """Enforce immutable tuple containers at this data boundary."""
+    if not isinstance(value, tuple):
+        raise TypeError(f"{name} must be a tuple")
+
+
 ParameterValue: TypeAlias = str | int | float | bool | None
 PairwiseDisposition = Literal["independent", "dependent", "unknown"]
 FindingCompleteness = Literal["complete", "partial", "unknown"]
@@ -104,6 +110,9 @@ class MethodReference:
     method_family: str
     parameters: tuple[MethodParameter, ...]
 
+    def __post_init__(self) -> None:
+        _require_tuple("parameters", self.parameters)
+
 
 @dataclass(frozen=True, slots=True)
 class MeasureReference:
@@ -115,6 +124,9 @@ class MeasureReference:
     owner_version: str
     parameters: tuple[MethodParameter, ...]
     unit: str
+
+    def __post_init__(self) -> None:
+        _require_tuple("parameters", self.parameters)
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,6 +153,13 @@ class FindingProvenance:
     completeness: FindingCompleteness
     missing_reason_codes: tuple[str, ...]
 
+    def __post_init__(self) -> None:
+        _require_tuple("source_observations", self.source_observations)
+        _require_tuple("evidence_references", self.evidence_references)
+        _require_tuple("source_records", self.source_records)
+        _require_tuple("input_series", self.input_series)
+        _require_tuple("missing_reason_codes", self.missing_reason_codes)
+
 
 @dataclass(frozen=True, slots=True)
 class AnalysisFinding:
@@ -156,6 +175,10 @@ class AnalysisFinding:
     provenance: FindingProvenance
     confidence: ConfidenceMetadata | None
 
+    def __post_init__(self) -> None:
+        _require_tuple("measures", self.measures)
+        _require_tuple("parent_findings", self.parent_findings)
+
 
 @dataclass(frozen=True, slots=True)
 class PairwiseDependencyOutcome:
@@ -166,8 +189,13 @@ class PairwiseDependencyOutcome:
     left_finding: FindingReference
     right_finding: FindingReference
     comparison_scope_id: str
+    target_claim: TargetClaimReference
     policy_id: str
     policy_version: str
     disposition: PairwiseDisposition
     reason_codes: tuple[DependencyReasonCode, ...]
     validation_evidence: tuple[EvidenceReference, ...]
+
+    def __post_init__(self) -> None:
+        _require_tuple("reason_codes", self.reason_codes)
+        _require_tuple("validation_evidence", self.validation_evidence)

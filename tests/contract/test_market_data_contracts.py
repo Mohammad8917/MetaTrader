@@ -127,6 +127,15 @@ class MarketDataContractTests(unittest.TestCase):
         self.assertIsNone(result.observation)
         self.assertEqual(result.status, "unavailable")
 
+    def test_mutable_source_record_container_is_rejected(self) -> None:
+        with self.assertRaises(TypeError):
+            MarketObservationProvenance(
+                "observation-3", "r1", "instrument-eurusd", "r2",
+                "timeframe-m1", "r1", self.series, [self.record],  # type: ignore[arg-type]
+                MarketTemporalProvenance(self.event, self.observed, self.ingested, None),
+                "complete", ()
+            )
+
     def test_contract_values_are_frozen(self) -> None:
         with self.assertRaises(FrozenInstanceError):
             self.record.record_id = "mutated"  # type: ignore[misc]

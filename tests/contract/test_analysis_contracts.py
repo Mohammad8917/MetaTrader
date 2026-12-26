@@ -109,6 +109,7 @@ class AnalysisContractTests(unittest.TestCase):
             self.finding_ref,
             self.parent_ref,
             "claim-eurusd-structure/r1",
+            self.claim_ref,
             "ana03-pairwise-lineage",
             "1",
             "unknown",
@@ -122,11 +123,23 @@ class AnalysisContractTests(unittest.TestCase):
     def test_pairwise_outcome_retains_both_immutable_finding_revisions(self) -> None:
         outcome = PairwiseDependencyOutcome(
             "comparison-2", "r1", self.finding_ref, self.parent_ref,
-            "scope-1", "policy-1", "1", "dependent",
+            "scope-1", self.claim_ref, "policy-1", "1", "dependent",
             ("SHARED_PRIMARY_ORIGIN",), ()
         )
         self.assertEqual(outcome.left_finding.finding_revision, "r2")
         self.assertEqual(outcome.right_finding.finding_revision, "r4")
+
+    def test_pairwise_comparison_keeps_exact_target_claim_revision(self) -> None:
+        outcome = PairwiseDependencyOutcome(
+            "comparison-3", "r1", self.finding_ref, self.parent_ref,
+            "scope-1", self.claim_ref, "policy-1", "1", "unknown",
+            ("INDEPENDENCE_VALIDATION_INSUFFICIENT",), ()
+        )
+        self.assertEqual(outcome.target_claim, self.claim_ref)
+
+    def test_mutable_parameter_container_is_rejected(self) -> None:
+        with self.assertRaises(TypeError):
+            MethodReference("method", "1", "family", [])  # type: ignore[arg-type]
 
     def test_contract_values_are_frozen(self) -> None:
         with self.assertRaises(FrozenInstanceError):
