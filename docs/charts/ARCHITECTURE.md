@@ -1,7 +1,7 @@
 # Chart Architecture
 
 - Project: MetaTrader
-- Document version: 0.2.5
+- Document version: 0.2.6
 - Python target: 3.13, 3.14 and 3.15; later stable releases only after compatibility verification.
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -53,6 +53,26 @@ A process being alive, a terminal window being visible/focused, a terminal sessi
 - Terminal status observations belong to `adapters/metatrader/terminal_session.py`; Application readiness/lifecycle coordination belongs to `application/terminal_lifecycle.py`. The redundant `adapters/metatrader/terminal_health.py` placeholder was removed; do not introduce a second session/readiness state machine without a separately approved signal and consumer.
 - Application is assigned to orchestrate launch, bounded wait, readiness evaluation, loss detection, cancellation and recovery; the current lifecycle module is architectural documentation only, not an implemented workflow.
 - Chart readiness is decided only from fresh, valid observations and the capabilities required by the requested workflow.
+
+## Visual observation and market-data source authority
+
+The MT5 observation pipeline is visual-only. It derives chart facts from an explicitly identified screen frame and typed Vision observations; it must not repair missing or uncertain visual facts through a hidden terminal API, broker feed, MQL5 bridge, terminal memory/IPC or undocumented channel.
+
+The intended single-frame lifecycle is:
+
+1. Application identifies the target terminal/chart and requests desktop target/focus/geometry observations through the desktop capability Port.
+2. Application requests one frame through the shared `ports/visual_observation_port.py` boundary. The Port uses the canonical future `contracts/visual_frame.py` metadata and an explicitly bounded payload ownership/lifetime model.
+3. Vision evaluates image quality and emits typed, provenance-bearing observations through the future `contracts/vision_observations.py` boundary.
+4. `application/market_observation.py` validates target/frame identity, freshness, completeness, confidence and uncertainty, then returns one accepted or rejected observation envelope.
+5. Application evidence coordination persists structured observation/evidence metadata through its repository boundary; raw frame bytes are persisted separately by the screenshot artifact repository.
+
+These steps are target architecture only until the future Contracts/Port and concrete adapters are implemented and verified. Desktop target observation is not frame capture. Frame capture is not semantic observation. A quality score is not chart readiness. An input/capture acknowledgement is not proof of correct chart state. Every boundary must preserve explicit unsupported, unavailable, partial, failed and uncertain outcomes.
+
+`ports/market_data_port.py` is not part of this visual observation pipeline and must never fill unreadable or missing visual evidence. It remains unavailable unless a separate, independently approved read-only source is justified with explicit permissions, provenance, freshness, licensing and security review. It must not be implemented through a broker/MetaTrader API, MQL5 bridge, terminal memory/IPC, undocumented terminal protocol or account/trading capability. The presence of `contracts/market_data.py` defines only a neutral data-schema boundary; it does not authorize acquisition or a non-visual MT5 data path.
+
+Frame payload contracts must explicitly define ownership, mutability, copying, lifetime/release semantics, maximum dimensions/bytes, color/pixel format, coordinate space and cancellation/partial-failure behavior. Do not expose platform-specific image objects or native handles to Domain/Application. Do not create a second capture Port or duplicate frame/detector schemas.
+
+No Windows/Android parity is implied. Desktop capture requires validation on the actual supported Windows/MetaTrader setup. Android capture remains unsupported until a distinct adapter/capability profile and real-device evidence establish its semantics and safety.
 
 ## Drawing interaction lifecycle
 
