@@ -20,6 +20,7 @@
 ## Architecture decisions
 
 - [ADR-0001 — Terminal process-launch boundary](docs/adr/ADR-0001-terminal-process-launch-boundary.md)
+- [ADR-0002 — Remove unconsumed duplicate placeholders](docs/adr/ADR-0002-remove-unconsumed-duplicate-placeholders.md)
 
 ## Authority and non-overlap
 
