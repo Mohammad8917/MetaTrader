@@ -11,6 +11,7 @@ from mt5_human.contracts.market_data import (
     MarketDataResult,
     MarketObservationProvenance,
     MarketTemporalProvenance,
+    ProvenanceFieldStatus,
     SourceRecordReference,
     TimestampProvenance,
 )
@@ -99,6 +100,7 @@ class MarketDataContractTests(unittest.TestCase):
             (self.record,),
             MarketTemporalProvenance(self.event, self.observed, self.ingested, None),
             "complete",
+            (ProvenanceFieldStatus("event_time", "present", None),),
             (),
         )
         self.assertEqual(observation.observation_revision, "r4")
@@ -117,9 +119,19 @@ class MarketDataContractTests(unittest.TestCase):
             (),
             MarketTemporalProvenance(None, self.observed, self.ingested, None),
             "partial",
+            (
+                ProvenanceFieldStatus("event_time", "absent", "EVENT_TIME_UNAVAILABLE"),
+                ProvenanceFieldStatus("source_clock_id", "unknown", None),
+                ProvenanceFieldStatus("source_timezone_id", "redacted", "PRIVACY_POLICY"),
+                ProvenanceFieldStatus("timezone_database", "not_applicable", None),
+            ),
             ("EVENT_TIME_UNAVAILABLE",),
         )
         self.assertEqual(observation.completeness, "partial")
+        self.assertEqual(
+            {item.state for item in observation.field_states},
+            {"absent", "unknown", "redacted", "not_applicable"},
+        )
         self.assertEqual(observation.missing_reason_codes, ("EVENT_TIME_UNAVAILABLE",))
 
     def test_result_states_do_not_require_fabricated_observations(self) -> None:
@@ -133,7 +145,7 @@ class MarketDataContractTests(unittest.TestCase):
                 "observation-3", "r1", "instrument-eurusd", "r2",
                 "timeframe-m1", "r1", self.series, [self.record],  # type: ignore[arg-type]
                 MarketTemporalProvenance(self.event, self.observed, self.ingested, None),
-                "complete", ()
+                "complete", (), ()
             )
 
     def test_contract_values_are_frozen(self) -> None:

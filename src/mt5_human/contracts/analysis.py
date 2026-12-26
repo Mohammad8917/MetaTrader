@@ -14,6 +14,7 @@ from mt5_human.contracts.market_data import (
     InputSeriesReference,
     SourceRecordReference,
     TemporalIntervalData,
+    ProvenanceFieldStatus,
 )
 
 
@@ -115,8 +116,16 @@ class MethodReference:
 
 
 @dataclass(frozen=True, slots=True)
+class MeasureIdentityReference:
+    """Stable identity of an upstream derived-measure revision."""
+
+    measure_id: str
+    measure_version: str
+
+
+@dataclass(frozen=True, slots=True)
 class MeasureReference:
-    """Versioned derived measure and its unique formula-owner reference."""
+    """Versioned derived measure, formula owner, parameters and upstream refs."""
 
     measure_id: str
     measure_version: str
@@ -124,9 +133,11 @@ class MeasureReference:
     owner_version: str
     parameters: tuple[MethodParameter, ...]
     unit: str
+    upstream_measures: tuple[MeasureIdentityReference, ...]
 
     def __post_init__(self) -> None:
         _require_tuple("parameters", self.parameters)
+        _require_tuple("upstream_measures", self.upstream_measures)
 
 
 @dataclass(frozen=True, slots=True)
@@ -151,6 +162,7 @@ class FindingProvenance:
     input_series: tuple[InputSeriesReference, ...]
     temporal_scope: TemporalIntervalData | None
     completeness: FindingCompleteness
+    field_states: tuple[ProvenanceFieldStatus, ...]
     missing_reason_codes: tuple[str, ...]
 
     def __post_init__(self) -> None:
@@ -158,6 +170,7 @@ class FindingProvenance:
         _require_tuple("evidence_references", self.evidence_references)
         _require_tuple("source_records", self.source_records)
         _require_tuple("input_series", self.input_series)
+        _require_tuple("field_states", self.field_states)
         _require_tuple("missing_reason_codes", self.missing_reason_codes)
 
 
@@ -189,6 +202,7 @@ class PairwiseDependencyOutcome:
     left_finding: FindingReference
     right_finding: FindingReference
     comparison_scope_id: str
+    comparison_scope_revision: str
     target_claim: TargetClaimReference
     policy_id: str
     policy_version: str

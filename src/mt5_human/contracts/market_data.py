@@ -85,6 +85,24 @@ class MarketTemporalProvenance:
     reference_interval: TemporalIntervalData | None
 
 
+ProvenanceFieldState = Literal[
+    "present",
+    "absent",
+    "unknown",
+    "not_applicable",
+    "redacted",
+]
+
+
+@dataclass(frozen=True, slots=True)
+class ProvenanceFieldStatus:
+    """Distinguish why an individual provenance field is or is not available."""
+
+    field_path: str
+    state: ProvenanceFieldState
+    reason_code: str | None
+
+
 @dataclass(frozen=True, slots=True)
 class MarketObservationProvenance:
     """Stable provenance envelope for one normalized market observation."""
@@ -99,10 +117,12 @@ class MarketObservationProvenance:
     source_records: tuple[SourceRecordReference, ...]
     temporal: MarketTemporalProvenance
     completeness: ProvenanceCompleteness
+    field_states: tuple[ProvenanceFieldStatus, ...]
     missing_reason_codes: tuple[str, ...]
 
     def __post_init__(self) -> None:
         _require_tuple("source_records", self.source_records)
+        _require_tuple("field_states", self.field_states)
         _require_tuple("missing_reason_codes", self.missing_reason_codes)
 
 

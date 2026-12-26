@@ -11,6 +11,7 @@ from mt5_human.contracts.analysis import (
     EvidenceReference,
     FindingProvenance,
     FindingReference,
+    MeasureIdentityReference,
     MeasureReference,
     MethodParameter,
     MethodReference,
@@ -50,7 +51,8 @@ class AnalysisContractTests(unittest.TestCase):
         )
         self.measure = MeasureReference(
             "swing-prominence", "1.2", "domain.analysis.market_structure",
-            "2.1", (MethodParameter("minimum_prominence", 0.0004, "price"),), "price"
+            "2.1", (MethodParameter("minimum_prominence", 0.0004, "price"),),
+            "price", (MeasureIdentityReference("swing-range", "1.1"),)
         )
 
     def test_finding_preserves_claim_method_measure_and_parent_revisions(self) -> None:
@@ -61,6 +63,7 @@ class AnalysisContractTests(unittest.TestCase):
             (self.series_ref,),
             None,
             "complete",
+            (),
             (),
         )
         finding = AnalysisFinding(
@@ -109,6 +112,7 @@ class AnalysisContractTests(unittest.TestCase):
             self.finding_ref,
             self.parent_ref,
             "claim-eurusd-structure/r1",
+            "scope-r1",
             self.claim_ref,
             "ana03-pairwise-lineage",
             "1",
@@ -123,11 +127,17 @@ class AnalysisContractTests(unittest.TestCase):
     def test_pairwise_outcome_retains_both_immutable_finding_revisions(self) -> None:
         outcome = PairwiseDependencyOutcome(
             "comparison-2", "r1", self.finding_ref, self.parent_ref,
-            "scope-1", self.claim_ref, "policy-1", "1", "dependent",
+            "scope-1", "scope-r1", self.claim_ref, "policy-1", "1", "dependent",
             ("SHARED_PRIMARY_ORIGIN",), ()
         )
         self.assertEqual(outcome.left_finding.finding_revision, "r2")
         self.assertEqual(outcome.right_finding.finding_revision, "r4")
+
+    def test_measure_retains_versioned_upstream_measure_references(self) -> None:
+        self.assertEqual(
+            self.measure.upstream_measures,
+            (MeasureIdentityReference("swing-range", "1.1"),),
+        )
 
     def test_pairwise_comparison_keeps_exact_target_claim_revision(self) -> None:
         outcome = PairwiseDependencyOutcome(
