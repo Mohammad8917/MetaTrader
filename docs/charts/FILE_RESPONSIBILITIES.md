@@ -1187,7 +1187,7 @@ Git tree: `268f18d549df564c7fca095a081a490f140c1948`
 - `market_bias.py` consumes independent findings for directional context; it is not the final market-regime classifier.
 - `market_regime.py` remains the sole final regime classifier; `market_snapshot.py` aggregates an already classified regime and does not reclassify it.
 - `price_action.py` owns local OHLC behavior; `chart_patterns.py` owns multi-swing formations. `support_resistance.py`, `supply_demand.py` and `liquidity.py` remain distinct concepts even where their zones overlap spatially.
-- `confluence.py` combines compatible independent evidence; `analysis_conflicts.py` preserves and classifies contradictions. Neither may erase or double-count correlated evidence.
+- Same-scope specialist conflicts are classified by `analysis_conflicts.py`; aligned cross-timeframe conflicts are classified by `timeframe_reconciliation.py` after `multi_timeframe_alignment.py`. `confluence.py` aggregates only eligible compatible findings under the ANA-03 evidence-dependence policy; it neither resolves conflicts nor decides correlation independently.
 - `entry_exit_levels.py` owns candidate-level calculations; `scenario.py` composes already produced levels with triggers and invalidation and must not recalculate them.
 - Multi-timeframe responsibilities remain separate: `multi_timeframe.py` owns aggregate membership/completeness/provenance; `multi_timeframe_alignment.py` owns temporal alignment; `timeframe_reconciliation.py` owns agreement/divergence/conflict policy. `timeframe_analyzer.py` and `analysis_engine.py` coordinate rather than duplicate those Domain policies.
 
