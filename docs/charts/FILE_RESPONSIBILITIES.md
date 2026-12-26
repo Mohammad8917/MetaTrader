@@ -867,7 +867,7 @@ This section extends the Python source/test inventory to every non-Python file p
 | `.github/workflows/ci.yml` | تعریف workflow رسمی CI برای نصب lockfile به‌صورت frozen و اجرای quality/type/test/security checks؛ فقط اجرای gateهای مصوب | خالی |
 | `.gitignore` | مرز فایل‌های محلی/تولیدی/محرمانهٔ خارج از Git؛ virtualenv، cache، artifactهای screenshot/database و secretهای محلی باید با سیاست‌های مصوب پوشش داده شوند | خالی |
 | `.python-version` | انتخاب نسخهٔ پیش‌فرض محلی Python برای uv/developer tooling؛ یک نسخهٔ دقیق، نه جایگزین بازهٔ سازگاری pyproject | خالی |
-| `README.md` | صفحهٔ ورودی و فهرست ناوبری اسناد/استانداردها/ADRها/Backlog؛ نباید منبع موازی الزام یا ادعای اجرای قابلیت باشد | غیرخالی؛ لینک اسناد Chart هنوز درج نشده |
+| `README.md` | صفحهٔ ورودی و فهرست ناوبری اسناد/استانداردها/ADRها/Backlog؛ نباید منبع موازی الزام یا ادعای اجرای قابلیت باشد | غیرخالی؛ لینک Chart اضافه شد؛ اختلاف عنوان پروژه همچنان باز است |
 | `config/.gitkeep` | صرفاً marker نگهداری پوشهٔ config در Git؛ هیچ مسئولیت runtime ندارد | خالی؛ با وجود فایل‌های YAML فعلی از نظر Git زائد است، فعلاً بدون حذف نگه داشته شود |
 | `config/analysis.yaml` | پروفایل‌ها و پارامترهای صریح تحلیل که به Domain منتقل می‌شوند؛ بدون تعریف مجدد فرمول/الگوریتم یا منبع داده | خالی |
 | `config/application.yaml` | تنظیمات سطح Application برای workflowها، محدودیت‌های عملیاتی و انتخاب قابلیت‌های مجاز؛ بدون secret یا wiring پنهان | خالی |
@@ -887,7 +887,7 @@ This section extends the Python source/test inventory to every non-Python file p
 | `docs/adr/ADR-0002-remove-unconsumed-duplicate-placeholders.md` | ثبت تاریخی شواهد و تصمیم حذف پنج placeholder تکراری؛ تصمیم‌های بعدی را ADR-0003 تکمیل می‌کند | غیرخالی؛ تاریخی |
 | `docs/adr/ADR-0003-resolve-broker-and-observation-responsibilities.md` | تصمیم معماری نهایی برای تعیین تکلیف ۱۴ فایل broker/observation؛ شش حذف و هشت نگه‌داری‌شده | غیرخالی؛ Accepted for architecture/documentation phase |
 | `docs/charts/ARCHITECTURE.md` | بیان معماری هدف، لایه‌ها، جهت وابستگی، visual-only boundary و lifecycleهای نمودار/ترمینال | غیرخالی؛ target architecture، نه اثبات implementation |
-| `docs/charts/FILE_RESPONSIBILITIES.md` | مرجع مالکیت یکتای فایل‌ها، ورودی/خروجی، مرزها، وضعیت و تصمیم‌های ادغام/نگه‌داری | غیرخالی؛ نسخهٔ 0.4.8 در زمان ممیزی |
+| `docs/charts/FILE_RESPONSIBILITIES.md` | مرجع مالکیت یکتای فایل‌ها، ورودی/خروجی، مرزها، وضعیت و تصمیم‌های ادغام/نگه‌داری | غیرخالی؛ نسخهٔ 0.4.10 در زمان ممیزی |
 | `docs/standards/ARCHITECTURE_AND_BOUNDARIES.md` | استاندارد تخصصی معماری، مرزبندی ماژول‌ها و dependency direction | غیرخالی؛ alignment review pending |
 | `docs/standards/DEPENDENCY_BUILD_RELEASE_CI.md` | استاندارد مدیریت dependency، build، release، lockfile و CI | غیرخالی؛ alignment review pending |
 | `docs/standards/ENGINEERING_GOVERNANCE_AND_EVIDENCE.md` | استاندارد مالکیت، approval، waiver، evidence gate و conflict resolution | غیرخالی؛ formal acceptance pending |
@@ -912,7 +912,7 @@ This section extends the Python source/test inventory to every non-Python file p
 - All ten YAML files are empty in the audited tree; no runtime configuration values or configuration-loading behavior are implemented or verified.
 - `pyproject.toml`, `uv.lock`, `.python-version`, `.gitignore` and `.github/workflows/ci.yml` are empty. Therefore this tree does not currently establish a usable build/dependency lock, interpreter pin, ignore policy or active CI workflow. Do not claim reproducible installation, CI execution or secret/artifact exclusion from these empty files.
 - `config/.gitkeep` has no runtime responsibility and is redundant while tracked YAML files keep the directory present. Retain it in this phase; no deletion was performed.
-- README currently indexes standards, Backlog and ADRs but omits the chart architecture/register. Add those links so the authoritative chart documents are discoverable; do not copy their rules into README.
+- README indexes standards, Backlog, ADRs and the chart architecture/register. Keep it as a navigation page; do not copy normative requirements into it.
 - Standards are specialist policy sources, not proof of implementation. The Master Policy header marks v1.3.51 proposed/pending, with v1.3.25 as the last accepted baseline; the Requirements Traceability Matrix reports active rows as Not assessed. Do not present these documents as evidence of compliance.
 
 
