@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.13
+- Document version: 0.4.14
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1045,3 +1045,18 @@ Every package initializer is retained as a namespace/package-boundary file only.
 | `src/__init__.py` | Source-root namespace marker only; preserve until the package/build layout is configured and verified | No public package API, import side effects, package discovery logic or application startup. |
 
 All 26 package initializers are included in the 197 product Python source-file count. The separate `src/__init__.py` marker is outside `src/mt5_human/` and is tracked separately; it must not be confused with the product package root. Their current content is empty or Docstring-only; the assignments above do not authorize eager imports or package-level runtime behavior.
+
+
+## Verification delta — 2026-12-26 (source and CI follow-up)
+
+This section records evidence gathered after the 0.4.13 inventory checkpoint. It does not claim implementation or runtime compliance.
+
+- The exact drawing verification module path is `domain/charts/lifecycle/drawing_verification.py`; it exists and its documented scope is pure semantic/geometric comparison of a normalized observed object against an intended drawing specification. It does not capture frames, perform OCR, dispatch input, retry, or persist.
+- The production path `domain/charts/registry/drawing_tool_catalog.py` does not exist at this checkpoint. `tests/unit/test_tool_registry.py` is zero bytes, so it currently contains no test and has no corresponding production `tool_registry.py`. Do not create a duplicate registry/catalog or rename the test until the intended behavior is mapped to the existing `object_registry.py` or another already-owned capability.
+- `tests/component/test_visual_recovery.py` is zero bytes. Its intended coverage must exercise the existing `application/recovery_workflow.py` together with domain reconciliation decisions; it must not motivate a second recovery workflow.
+- `safety/entry_exit_validation.py`, `safety/scenario_validation.py`, `safety/risk_reward.py`, `safety/stop_loss.py`, and `safety/take_profit.py` are zero-byte files at this checkpoint. `safety/risk_validation.py` is Docstring-only and currently describes validating entry/exit/stop-loss/take-profit/risk-reward values, which overlaps the specialized module ownership. Its intended responsibility remains composition/aggregation of validation results, not duplicate formulas. `contracts/safety.py` is only a generic one-line Docstring and does not yet specify its canonical data schemas.
+- Source Docstring ownership drift remains unresolved in 12 files: five Ports (`broker_metadata_port.py`, `market_data_port.py`, `terminal_port.py`, `desktop_port.py`, `repository_port.py`); `contracts/drawing_plan.py`; `contracts/safety.py`; `safety/risk_validation.py`; `adapters/metatrader/terminal_session.py`; and `interaction/coordinate_clicks.py`, `interaction/chart_navigation.py`, `interaction/toolbar_navigation.py`. The source files were inspected but not edited. In particular, Ports must document callable Protocol ownership only; canonical request/result/status/error data belong to Contracts. `drawing_plan.py` must say data contract types, not callable protocol types. Terminal reconnection orchestration belongs to Application, not the terminal-session observation adapter. The three Interaction modules must remain within their already assigned narrow command-construction/validation responsibilities and must not absorb execution, workflow policy, or Vision detection.
+- GitHub Actions run `51929456002` for head `fc550eb92e7deaa3aa15aa4949b19450c38305c8` completed with conclusion `failure`. The workflow file `.github/workflows/ci.yml` is zero bytes at this checkpoint, and the run's jobs endpoint returned no job records. The failure cause is therefore not established from the available evidence; it must not be reported as a test/lint failure or as a passing CI run. The commit status endpoint has no reported statuses. No local tests, Ruff, Mypy, build, coverage, or security scan were executed during this audit.
+- These findings do not alter the existing file-retention decisions. Empty files remain assigned but unimplemented; no file is removed or repurposed by this audit.
+
+**Checkpoint:** feature branch `feature/chart-architecture-foundation`, source tree commit `fc550eb92e7deaa3aa15aa4949b19450c38305c8`. Source code and test files remain unchanged. Runtime behavior, dependency direction, manual-only enforcement, visual-only source restrictions, and platform support remain unproven until executable implementation and independent tests/evidence exist.
