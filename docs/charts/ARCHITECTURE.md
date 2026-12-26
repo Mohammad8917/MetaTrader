@@ -49,7 +49,7 @@ A process being alive, a terminal window being visible/focused, a terminal sessi
 - Desktop adapters own OS process/window primitives and desktop focus/capture/input mechanics; Application requests capabilities through Ports. Process creation is isolated in the process-controller adapter, while window observation/focus remains in `window_observer.py` and `desktop_port.py`.
 - The shared visual-observation Port does not expose platform-specific window handles or image-library objects.
 - The terminal-session adapter is assigned to observe and normalize terminal-specific session state; its current module is docstring-only, so no runtime observation capability is claimed.
-- Terminal-health collection is not yet an established capability. `adapters/metatrader/terminal_health.py` remains unresolved until a distinct approved visual health-signal source, typed evidence contract and independent consumer are demonstrated; it must not create a competing session/readiness state machine.
+- Terminal status observations belong to `adapters/metatrader/terminal_session.py`; Application readiness/lifecycle coordination belongs to `application/terminal_lifecycle.py`. The redundant `adapters/metatrader/terminal_health.py` placeholder was removed; do not introduce a second session/readiness state machine without a separately approved signal and consumer.
 - Application is assigned to orchestrate launch, bounded wait, readiness evaluation, loss detection, cancellation and recovery; the current lifecycle module is architectural documentation only, not an implemented workflow.
 - Chart readiness is decided only from fresh, valid observations and the capabilities required by the requested workflow.
 
