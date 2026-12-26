@@ -2,7 +2,7 @@
 
 - Project: MetaTrader
 - Document version: 0.4.14
-- Python target: 3.13–3.15; later stable releases after verification
+- Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -971,7 +971,7 @@ The instrument, temporal/market-data and safety source Docstrings were compared 
 
 ### Repository identity discrepancy
 
-The repository name and chart architecture documents identify the project as MetaTrader, while README.md currently titles it MT5-HUMAN-FOUNDATION. The README was updated to link the chart architecture/register, but the project display-name discrepancy is intentionally unresolved pending owner confirmation. Do not silently rename the repository, package or documentation identity in this audit.
+The project identity is confirmed as MetaTrader (`Mohammad8917/MetaTrader`). README.md now uses that identity. `MT5-HUMAN-FOUNDATION`, `MT5HF-*`, and Foundation WB-001 references found in inherited standards, matrix, backlog and audit records are historical provenance from a different repository; they are not MetaTrader requirement IDs, approvals, active work items or evidence. Those documents are preserved but explicitly classified as non-authoritative pending project-specific adaptation. See [Project Documentation Governance](../PROJECT_DOCUMENTATION_GOVERNANCE.md).
 
 
 ## Executable-source and verification proof checkpoint
