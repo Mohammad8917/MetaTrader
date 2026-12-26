@@ -9,7 +9,7 @@ Owns:
     - Checking configured terminal-session prerequisites.
     - Requesting session discovery/readiness and validating target identity.
     - Coordinating bounded startup/readiness waits when startup is permitted,
-      using the narrow process-launch port for launch requests and the
+      using `ports/process_port.py` for launch requests and the
       terminal/desktop ports for independent readiness evidence.
     - Ensuring the target session is ready before chart workflows proceed.
     - Coordinating orderly shutdown/cleanup of resources owned by the
