@@ -7,6 +7,7 @@ from dataclasses import FrozenInstanceError
 
 from mt5_human.contracts.analysis import (
     AnalysisFinding,
+    AnalysisScopeReference,
     ConfidenceMetadata,
     EvidenceReference,
     FindingProvenance,
@@ -69,6 +70,9 @@ class AnalysisContractTests(unittest.TestCase):
         finding = AnalysisFinding(
             self.finding_ref,
             self.claim_ref,
+            AnalysisScopeReference(
+                "instrument-eurusd", "r2", "timeframe-m1", "r1"
+            ),
             "structure",
             "swing_high",
             self.method,
@@ -79,6 +83,8 @@ class AnalysisContractTests(unittest.TestCase):
         )
         self.assertEqual(finding.identity.finding_revision, "r2")
         self.assertEqual(finding.target_claim.claim_revision, "r1")
+        self.assertEqual(finding.scope.instrument_revision, "r2")
+        self.assertEqual(finding.scope.timeframe_revision, "r1")
         self.assertEqual(finding.method.parameters[0].value, 3)
         self.assertEqual(finding.measures[0].owner_version, "2.1")
         self.assertEqual(finding.parent_findings, (self.parent_ref,))

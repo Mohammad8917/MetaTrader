@@ -175,11 +175,22 @@ class FindingProvenance:
 
 
 @dataclass(frozen=True, slots=True)
+class AnalysisScopeReference:
+    """Exact instrument and timeframe revision scope for one finding."""
+
+    instrument_id: str
+    instrument_revision: str
+    timeframe_id: str
+    timeframe_revision: str
+
+
+@dataclass(frozen=True, slots=True)
 class AnalysisFinding:
     """Immutable analysis finding envelope, not an analytical algorithm."""
 
     identity: FindingReference
     target_claim: TargetClaimReference
+    scope: AnalysisScopeReference
     finding_family: str
     finding_type: str
     method: MethodReference

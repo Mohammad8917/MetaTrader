@@ -250,11 +250,31 @@ class FindingProvenance:
 
 
 @dataclass(frozen=True, slots=True)
+class AnalysisScopeIdentity:
+    """Exact canonical instrument and timeframe revision scope."""
+
+    instrument_id: str
+    instrument_revision: str
+    timeframe_id: str
+    timeframe_revision: str
+
+    def __post_init__(self) -> None:
+        for name, value in (
+            ("instrument_id", self.instrument_id),
+            ("instrument_revision", self.instrument_revision),
+            ("timeframe_id", self.timeframe_id),
+            ("timeframe_revision", self.timeframe_revision),
+        ):
+            _require_text(name, value)
+
+
+@dataclass(frozen=True, slots=True)
 class AnalysisFinding:
     """Canonical internal finding consumed by Domain analysis policies."""
 
     identity: FindingIdentity
     target_claim: TargetClaimIdentity
+    scope: AnalysisScopeIdentity
     finding_family: str
     finding_type: str
     method: MethodIdentity
@@ -268,3 +288,13 @@ class AnalysisFinding:
         _require_text("finding_type", self.finding_type)
         _require_tuple("measures", self.measures)
         _require_tuple("parent_findings", self.parent_findings)
+        for series in self.provenance.input_series:
+            if (
+                series.instrument_id != self.scope.instrument_id
+                or series.instrument_revision != self.scope.instrument_revision
+                or series.timeframe_id != self.scope.timeframe_id
+                or series.timeframe_revision != self.scope.timeframe_revision
+            ):
+                raise ValueError(
+                    "every input series must match the finding's instrument/timeframe scope"
+                )
