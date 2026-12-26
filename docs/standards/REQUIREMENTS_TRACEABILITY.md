@@ -1,5 +1,8 @@
 # Engineering Requirements Traceability Matrix
 
+> **MetaTrader repository notice (2026-12-26):** Preserved as an imported reference from `Mohammad8917/MT5-HUMAN-FOUNDATION`; this document is **not currently normative for `Mohammad8917/MetaTrader`**. Its `MT5HF-*` identifiers, Foundation-specific cross-references, approvals and requirement mappings retain their original provenance and MUST NOT be treated as MetaTrader requirements or evidence. Useful clauses may be adapted only after project-specific applicability, architecture/safety compatibility, ownership, acceptance criteria and approval are established. See [Project Documentation Governance](../PROJECT_DOCUMENTATION_GOVERNANCE.md). No historical content is deleted by this notice.
+
+
 **Document ID:** MT5HF-REG-001  
 **Version:** 1.3.273  
 **Status:** Alignment proposal against proposed Master Policy v1.3.51 (pending repository-owner acceptance); Architecture v1.1.15, Governance v1.1.21, Testing v1.1.28, Delivery v1.0.33, Security v1.1.19, Performance v1.0.18, Reliability v1.0.14 and Quality v1.0.26 are the current specialist sources; Master Policy v1.3.25 remains the last accepted baseline — implementation evidence not yet assessed  
