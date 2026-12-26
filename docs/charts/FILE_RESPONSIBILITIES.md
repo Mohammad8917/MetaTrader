@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.21
+- Document version: 0.4.22
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1172,3 +1172,56 @@ Git tree: `268f18d549df564c7fca095a081a490f140c1948`
 - CI run [51999169694](https://github.com/Mohammad8917/MetaTrader/actions/runs/51999169694) completed successfully for this exact baseline commit; all three Python 3.13/3.14/3.15 jobs and both compile/static-guard steps passed. Its matrix covers CPython 3.13, 3.14 and 3.15, but its only commands are `compileall -q src tests/architecture` and unittest discovery under `tests/architecture`. This is syntax/static-guard evidence only—not product behavior, packaging, security runtime, visual analysis, drawing accuracy or MT5 integration evidence.
 - `.python-version` contains `3.15.3`. `pyproject.toml` and `uv.lock` are zero-byte. Dependency resolution, package build/install, Ruff, Mypy strict, coverage and product test enforcement are not established.
 - These counts and claims are scoped to the exact commit/tree above. Any later source/test tree change requires a fresh inventory and evidence read-back before the figures are reused.
+
+
+## Domain analysis audit checkpoint — 2026-12-26
+
+**Audit baseline:** branch `feature/chart-architecture-foundation`, commit `dc37bb41c9f78b22311ede5512ca26bff937ba76`. This checkpoint records a read-back audit of the existing Domain analysis ownership boundaries and the tracked test tree. It does not claim implementation completion.
+
+### Confirmed ownership boundaries
+
+- `market_structure.py` owns validated swing/structural-sequence findings, structural range/balance, structural breaks/breakouts and retest evidence. It does not own volatility measurement, trend-strength measurement, final regime classification or confirmed reversal decisions.
+- `trend_analysis.py` owns trend direction, persistence, strength and invalidation/failure evidence. It does not own structural range/balance/retest or final regime/reversal classification.
+- `volatility.py` owns volatility measurement and expansion/contraction evidence; low volatility alone does not establish a structural range.
+- `market_bias.py` consumes independent findings for directional context; it is not the final market-regime classifier.
+- `market_regime.py` remains the sole final regime classifier; `market_snapshot.py` aggregates an already classified regime and does not reclassify it.
+- `price_action.py` owns local OHLC behavior; `chart_patterns.py` owns multi-swing formations. `support_resistance.py`, `supply_demand.py` and `liquidity.py` remain distinct concepts even where their zones overlap spatially.
+- `confluence.py` combines compatible independent evidence; `analysis_conflicts.py` preserves and classifies contradictions. Neither may erase or double-count correlated evidence.
+- `entry_exit_levels.py` owns candidate-level calculations; `scenario.py` composes already produced levels with triggers and invalidation and must not recalculate them.
+- Multi-timeframe responsibilities remain separate: `multi_timeframe.py` owns aggregate membership/completeness/provenance; `multi_timeframe_alignment.py` owns temporal alignment; `timeframe_reconciliation.py` owns agreement/divergence/conflict policy. `timeframe_analyzer.py` and `analysis_engine.py` coordinate rather than duplicate those Domain policies.
+
+These are confirmed as documented ownership boundaries only. The reviewed source bodies do not provide executable evidence that these transformations or policies are implemented.
+
+### Formula ownership and duplication finding
+
+No executable specialist formula inventory can be produced from this baseline. The inspected specialist modules are empty or documentation-only; for example, `market_structure.py` explicitly states that no executable detection/classification algorithm is implemented, while `liquidity.py`, `momentum.py` and `trend_analysis.py` contain only short module docstrings. Consequently:
+
+- No reusable derived measure can yet be assigned a verified formula owner from executable code.
+- No consumer-to-formula call graph can be established.
+- No duplicate executable formula can be confirmed or ruled out.
+- Method-local intermediate calculations cannot be distinguished from reusable measures until actual implementations exist.
+
+Do not invent a measure catalogue, formula, or consumer mapping to fill this evidence gap. Keep `GAP-ANA-01` and `GAP-ANA-02` **OPEN** until implementations and independent reference vectors exist.
+
+### Test-owner audit
+
+The live test tree contains these relevant paths and states:
+
+| Existing test path | Read-back state | Permitted conclusion |
+|---|---|---|
+| `tests/unit/test_analysis_reconciliation.py` | Docstring-only | No executable conflict/reconciliation test |
+| `tests/unit/test_entry_exit_validation.py` | Empty | No executable candidate-level validation test |
+| `tests/unit/test_support_resistance.py` | Empty | No executable support/resistance test |
+| `tests/unit/test_multitimeframe_alignment.py` | Empty | No executable alignment test |
+| `tests/unit/test_scenario_risk.py` | Empty | No executable scenario test |
+| `tests/unit/test_market_data_invariants.py` | Docstring-only | No executable market-data invariant test |
+| `tests/performance/test_chart_analysis_performance.py` | Empty | No executable analysis performance test |
+| `tests/fixtures/market_data_fixtures.py` | Empty | No reusable market-data fixture corpus is present here |
+
+The existing filenames are candidate locations, not accepted test ownership assignments. No complete one-to-one specialist-method-to-test-owner crosswalk is established. In particular, no dedicated executable test owner is proven for market structure, trend, bias, momentum, volatility, price action, chart patterns, supply/demand, liquidity, confluence, analysis conflicts or specialist coverage/eligibility. Do not treat AST architecture tests, Docstrings, empty files, mocks or test names as behavioral coverage.
+
+### Closure rule
+
+Before closing `GAP-ANA-01`, each implemented specialist method must have one versioned method definition, one canonical source-measure owner for every reusable formula it consumes, an explicit consumer mapping, and one explicit test owner with executable hand-calculated positive/negative/boundary/missing/stale/conflict vectors. Before closing `GAP-ANA-02`, every genuinely reusable measure must map to exactly one existing formula owner; method-local intermediates must be explicitly excluded; duplicate formulas must be checked across consumers. Numerical correctness and analytical validity require independent reference evidence, not merely unit-test presence.
+
+**Checkpoint disposition:** documented ownership boundaries are confirmed; formula ownership, consumer mapping, and specialist test ownership remain unproven; `GAP-ANA-01`, `GAP-ANA-02`, `GAP-ANA-04`, `GAP-ANA-05` and `GAP-ANA-06` remain **OPEN**. No source code, new test file, new GAP ID or new registry is authorized by this record.
