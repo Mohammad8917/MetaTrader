@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.1
+- Document version: 0.4.2
 - Python target: 3.13–3.15; later stable releases after verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -563,3 +563,75 @@ These are documentation defects in source Docstrings, not accepted alternate des
 At this audit point, `market_observation.py`, `screen_capture.py`, `screenshot_quality.py`, `evidence_workflow.py` and `observation_repository.py` contain Docstrings only; `screenshot_repository.py` is empty; the three shared visual Contract/Port files are absent. Therefore the visual capture-to-observation-to-persistence path is not implemented. Before calling it complete, require contract tests for frame metadata/payload lifecycle, adapter conformance tests, Vision schema tests, Application acceptance/rejection tests, storage integrity/retention tests, and an authorized real-device integration test for each claimed platform. Mocks alone cannot establish real capture behavior.
 
 No Windows/Android parity is claimed. Desktop capture must be validated on the actual supported Windows/MetaTrader setup. Android remains unsupported until a separate capability implementation and real-device evidence exist.
+
+
+## Complete test-file responsibility and inventory reconciliation
+
+This section assigns one test responsibility to every Python file under `tests/`. Test filenames describe intended scope only; they do not prove executable assertions or coverage. Package initializers define namespace boundaries only. Fixture modules provide deterministic test data and must not perform live acquisition.
+
+**Verified inventory at tree `a2e1fd4c8939e5c27bc2646d076233f1e0ec22e3`:** 48 Python test files: 34 empty and 14 Docstring-only. All 14 non-empty test files were fetched and inspected; none contains a test function or test class. Consequently, the current tree has no executable tests in these 48 paths. The table records the intended exclusive scope and the observed file state.
+
+| Test file | Exclusive test responsibility | Current file state |
+|---|---|---|
+| `tests/__init__.py` | ریشهٔ فضای نام تست‌ها؛ بدون راه‌اندازی یا side effect | خالی |
+| `tests/architecture/__init__.py` | مرز بستهٔ تست‌های معماری | خالی |
+| `tests/architecture/test_layer_boundaries.py` | آزمون وابستگی لایه‌ها، جهت import، ممنوعیت وابستگی‌های بیرونی و side effect زمان import | خالی |
+| `tests/component/__init__.py` | مرز بستهٔ تست‌های مؤلفه‌ای | خالی |
+| `tests/component/test_chart_tool_catalog.py` | اعتبارسنجی محتوای کاتالوگ ابزارهای ترسیم: شناسهٔ یکتا، مشخصات، semantics و وضعیت پشتیبانی | خالی |
+| `tests/component/test_drawing_duplicates.py` | رفتار گروه‌بندی قطعی اشیای ترسیمی تکراری و مصرف گروه‌ها توسط matching؛ حفظ ابهام و منع انتخاب مخرب | Docstring-only |
+| `tests/component/test_drawing_lifecycle.py` | جریان هماهنگ چرخهٔ ترسیم از درخواست مجاز تا مشاهده و تطبیق نتیجه؛ بدون تکرار الگوریتم‌های Domain | Docstring-only |
+| `tests/component/test_drawing_verification.py` | صحت‌سنجی معنایی و هندسی یک شیء ترسیمی در domain/charts/lifecycle/drawing_verification.py | خالی |
+| `tests/component/test_tool_lifecycle.py` | قواعد انتقال وضعیت چرخهٔ عمر شیء ترسیمی و eligibility به‌روزرسانی/حذف؛ نه lifecycle ابزار UI | خالی |
+| `tests/component/test_tool_selection.py` | انتخاب قابلیت ابزار و ساخت گام‌های ناوبری نوار ابزار از کاتالوگ و شواهد کنترل‌های قابل مشاهده | خالی |
+| `tests/component/test_visual_recovery.py` | هماهنگی recovery_workflow با تصمیم‌های Domain برای matching/reconciliation؛ منع retry کور | خالی |
+| `tests/contract/__init__.py` | مرز بستهٔ تست‌های قرارداد | خالی |
+| `tests/contract/test_adapter_contracts.py` | انطباق Adapterها با Protocolهای Port و رفتارهای unsupported/partial/uncertain | Docstring-only |
+| `tests/contract/test_market_data_contracts.py` | اعتبارسنجی schemaهای contracts/market_data.py، provenance، units و وضعیت‌های نامعلوم؛ بدون تأیید منبع داده | خالی |
+| `tests/end_to_end/__init__.py` | مرز بستهٔ آزمون‌های انتها‌به‌انتها | خالی |
+| `tests/end_to_end/test_manual_chart_drawing.py` | جریان کامل ترسیم بصری دستی با مجوز انسانی و اثبات عدم ارسال/تغییر/بستن سفارش | خالی |
+| `tests/end_to_end/test_observe_analyze_draw_verify.py` | جریان کامل مشاهده، تحلیل، برنامه‌ریزی، مجوز، تعامل بصری، مشاهدهٔ مجدد و تطبیق | خالی |
+| `tests/end_to_end/test_observe_analyze_verify.py` | جریان مشاهده، تحلیل و صحت‌سنجی بدون اجرای ترسیم؛ حفظ provenance و وضعیت‌های ناموفق/نامعلوم | Docstring-only |
+| `tests/fixtures/__init__.py` | مرز بستهٔ fixtureها؛ بدون بارگذاری یا I/O هنگام import | خالی |
+| `tests/fixtures/market_data_fixtures.py` | داده‌های آزمایشی قطعی و source-labelled برای مدل‌های market data؛ بدون اتصال به منبع واقعی | خالی |
+| `tests/integration/__init__.py` | مرز بستهٔ تست‌های یکپارچه‌سازی | خالی |
+| `tests/integration/test_broker_context.py` | یکپارچگی نرمال‌سازی پروفایل غیرمحرمانهٔ صریح کاربر؛ رد credential/account/connectivity | Docstring-only |
+| `tests/integration/test_market_watch.py` | استخراج ردیف/سلول‌های قابل مشاهدهٔ Market Watch با provenance؛ منع API/IPC مخفی | Docstring-only |
+| `tests/integration/test_terminal_lifecycle.py` | راه‌اندازی محدود، مشاهدهٔ فرایند/پنجره، readiness و recovery با تفکیک وضعیت‌ها | خالی |
+| `tests/integration/test_terminal_observation.py` | مشاهدهٔ فقط‌خواندنی وضعیت Session ترمینال از مرزهای مجاز و حفظ unknown/unsupported | Docstring-only |
+| `tests/integration/test_terminal_recovery.py` | بازیابی ترمینال پس از خروج فرایند، تأخیر پنجره، از دست رفتن focus و وضعیت نامعلوم | خالی |
+| `tests/integration/test_visual_chart_calibration.py` | یکپارچگی capture، frame provenance، استخراج محور/viewport و کالیبراسیون روی محیط واقعی مجاز | خالی |
+| `tests/integration/test_visual_interaction.py` | تعامل بصری محدود با focus/target/frame freshness، مالکیت ورودی، cancellation و release | Docstring-only |
+| `tests/performance/__init__.py` | مرز بستهٔ تست‌های کارایی | خالی |
+| `tests/performance/test_chart_analysis_performance.py` | اندازه‌گیری زمان/حافظهٔ تحلیل نمودار با ورودی ثابت و حدود منابع مشخص؛ بدون معیارسازی ساختگی | خالی |
+| `tests/property/__init__.py` | مرز بستهٔ تست‌های مبتنی بر ویژگی | خالی |
+| `tests/property/test_market_data_properties.py` | خواص و invariantهای سری زمانی، OHLC، واحدها، ترتیب و دادهٔ ناقص با ورودی مولد | خالی |
+| `tests/security/__init__.py` | مرز بستهٔ تست‌های امنیتی | خالی |
+| `tests/security/test_manual_trading_boundary.py` | اثبات کنترل‌های مکمل manual-only، action authorization و input allowlist؛ منع مسیر سفارش | Docstring-only |
+| `tests/security/test_no_automated_order_execution.py` | کنترل معماری/وابستگی و runtime برای نبود قابلیت ارسال، اصلاح یا بستن خودکار سفارش | خالی |
+| `tests/security/test_no_mt5_api_bridge.py` | کنترل وابستگی و کد برای منع MetaTrader Python API، MQL5 bridge، terminal memory و IPC مخفی | خالی |
+| `tests/unit/__init__.py` | مرز بستهٔ تست‌های واحد | خالی |
+| `tests/unit/test_analysis_reconciliation.py` | قواعد قطعی توافق، واگرایی و تعارض تحلیل/تایم‌فریم با حفظ شواهد متناقض | Docstring-only |
+| `tests/unit/test_broker_symbol_specification.py` | نگاشت دادهٔ ابزار مالی با واحد/دقت دقیق، provenance و وضعیت unknown/stale | Docstring-only |
+| `tests/unit/test_chart_geometry.py` | قواعد هندسه، مختصات، viewport، calibration، freshness و تبدیل‌های ریاضی خالص | Docstring-only |
+| `tests/unit/test_entry_exit_validation.py` | اعتبارسنجی قیمت‌های ورود/خروج، جهت، واحد و هم‌ترازی tick | خالی |
+| `tests/unit/test_instrument_constraints.py` | سازگاری متقابل SymbolSpecification و BrokerConstraints؛ بدون تکرار اعتبارسنجی فیلدهای منفرد | Docstring-only |
+| `tests/unit/test_market_data_freshness.py` | طبقه‌بندی freshness بر اساس timestamp/reference instant/thresholdهای ورودی؛ بدون clock/I/O | خالی |
+| `tests/unit/test_market_data_invariants.py` | invariantهای مدل‌های market data و تفکیک دادهٔ ناقص/نامعتبر از مقدار صفر | Docstring-only |
+| `tests/unit/test_multitimeframe_alignment.py` | هم‌ترازی پنجره‌های زمانی معتبر میان timeframeها؛ مستقل از تحلیل و conflict reconciliation | خالی |
+| `tests/unit/test_scenario_risk.py` | اعتبارسنجی ساختاری سناریو و محاسبات مستقل risk/reward با واحدهای دقیق؛ بدون مجوز یا اجرا | خالی |
+| `tests/unit/test_support_resistance.py` | استخراج/اعتبارسنجی سطوح حمایت و مقاومت از ساختار قیمت نرمال‌شده؛ مستقل از supply/demand و liquidity | خالی |
+| `tests/unit/test_tool_registry.py` | آزمون lookup قطعی، یکتایی و ثبت metadata در drawing_tool_catalog.py؛ هیچ production tool_registry.py ایجاد نشود | خالی |
+
+### Test-file alignment decisions
+
+- `test_tool_registry.py` tests the existing `domain/charts/drawing/drawing_tool_catalog.py`; no production `tool_registry.py` is approved. Its scope is deterministic lookup/uniqueness, distinct from catalog-content validation in `test_chart_tool_catalog.py`.
+- `test_tool_lifecycle.py` targets Domain chart-object lifecycle/eligibility policies, not a second UI tool lifecycle service. Keep selection behavior in `test_tool_selection.py`.
+- `test_drawing_verification.py` targets the exact existing `domain/charts/lifecycle/drawing_verification.py`; it is not a missing module.
+- `test_visual_recovery.py` targets `application/recovery_workflow.py` and existing Domain recovery/reconciliation decisions; do not create `visual_recovery.py`.
+- The integration tests that refer to Market Watch, terminal and visual capture remain blocked by their documented contract/adapter prerequisites. Do not write mocks that falsely claim real platform integration.
+- Security tests must fail closed if the project adds an order-execution surface or a hidden MT5 data/control channel. They must not be limited to checking current imports if runtime/plugin loading could bypass the boundary.
+
+## Source-root initializer inventory exception
+
+The product-package responsibility count of 197 covers `src/mt5_human/**/*.py`, including `src/mt5_human/__init__.py`. The repository also contains an empty `src/__init__.py` outside that package inventory. It has no demonstrated product runtime consumer and is not the package initializer described by the table above. Retain it temporarily without assigning product behavior; decide whether it is an accidental package marker only after the build/package-discovery configuration is restored and reviewed. At this audit point `pyproject.toml` is empty, so deleting or retaining it as a packaging requirement cannot yet be justified. Do not count it as a product module or claim it provides packaging configuration.
+
