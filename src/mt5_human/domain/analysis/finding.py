@@ -16,7 +16,10 @@ from mt5_human.domain.market_data.price_series import (
     PriceSeriesIdentity,
     SourceRecordIdentity,
 )
-from mt5_human.domain.market_data.temporal import TemporalProvenance
+from mt5_human.domain.market_data.temporal import (
+    TemporalIntervalProvenance,
+    TemporalProvenance,
+)
 
 
 ParameterValue: TypeAlias = str | int | float | bool | None
