@@ -230,6 +230,8 @@ class ObservationStatus:
             raise ValueError("unsupported observation state")
         for code in self.reason_codes:
             _non_empty(code, "reason code")
+        if len(self.reason_codes) != len(set(self.reason_codes)):
+            raise ValueError("observation reason codes must be unique")
         if self.state != "complete" and not self.reason_codes:
             raise ValueError("non-complete observations require at least one reason code")
 
@@ -475,6 +477,7 @@ class VisionObservationEnvelope:
     observation_revision: str
     frame: FrameReference
     emitted_at: datetime
+    emission_clock_id: str
     status: ObservationStatus
     chart_presence: tuple[ChartPresenceObservation, ...] = ()
     regions: tuple[RegionObservation, ...] = ()
@@ -491,13 +494,12 @@ class VisionObservationEnvelope:
         _non_empty(self.observation_id, "observation_id")
         _non_empty(self.observation_revision, "observation_revision")
         _aware(self.emitted_at, "emitted_at")
+        _non_empty(self.emission_clock_id, "emission_clock_id")
         for name in (
             "chart_presence", "regions", "layouts", "viewports", "text",
             "axis_labels", "candles", "drawing_objects", "toolbars", "image_quality",
         ):
             _tuple(name, getattr(self, name))
-        if self.emitted_at < self.frame.captured_at:
-            raise ValueError("observation emission cannot precede its source frame capture")
         records: tuple[VisionObservation, ...] = (
             self.chart_presence + self.regions + self.layouts + self.viewports
             + self.text + self.axis_labels + self.candles + self.drawing_objects
@@ -506,6 +508,10 @@ class VisionObservationEnvelope:
         candidate_ids = tuple(item.source.candidate_id for item in records)
         if len(candidate_ids) != len(set(candidate_ids)):
             raise ValueError("candidate IDs must be unique within one observation envelope")
+        if not records and self.status.state == "complete":
+            raise ValueError("an empty observation envelope cannot be complete")
+        if self.status.state == "complete" and any(item.status.state != "complete" for item in records):
+            raise ValueError("complete envelope cannot contain non-complete observations")
         for item in self.chart_presence:
             if item.candidate_bounds is not None:
                 item.candidate_bounds.validate_for(self.frame)

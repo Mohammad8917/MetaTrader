@@ -52,7 +52,8 @@ class VisionObservationContractTests(unittest.TestCase):
             "observation_revision": "r1",
             "frame": self.frame,
             "emitted_at": self.captured + timedelta(milliseconds=10),
-            "status": ObservationStatus("complete"),
+            "emission_clock_id": "application-clock-session-1",
+            "status": ObservationStatus("unknown", ("no-observations",)),
         }
         values.update(overrides)
         return VisionObservationEnvelope(**values)  # type: ignore[arg-type]
@@ -214,9 +215,27 @@ class VisionObservationContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ImageQualityMetric("", 1.0, "score", "method", "1")
 
-    def test_envelope_rejects_emission_before_capture(self) -> None:
+    def test_emission_time_keeps_its_own_clock_identity(self) -> None:
+        envelope = self.envelope(
+            emitted_at=self.captured - timedelta(seconds=1),
+            emission_clock_id="different-wall-clock-domain",
+        )
+        self.assertEqual(envelope.emission_clock_id, "different-wall-clock-domain")
         with self.assertRaises(ValueError):
-            self.envelope(emitted_at=self.captured - timedelta(seconds=1))
+            self.envelope(emission_clock_id=" ")
+
+    def test_empty_observation_envelope_cannot_claim_complete(self) -> None:
+        with self.assertRaises(ValueError):
+            self.envelope(status=ObservationStatus("complete"))
+
+    def test_complete_envelope_cannot_contain_partial_observation(self) -> None:
+        partial_region = RegionObservation(
+            self.source, ObservationStatus("partial", ("occluded",)), "pane",
+            "chart_pane", PixelRect(0, 0, 100, 100), self.confidence,
+            self.uncertainty,
+        )
+        with self.assertRaises(ValueError):
+            self.envelope(status=ObservationStatus("complete"), regions=(partial_region,))
 
     def test_envelope_requires_immutable_tuple_collections(self) -> None:
         with self.assertRaises(TypeError):
