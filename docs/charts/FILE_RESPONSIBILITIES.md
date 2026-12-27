@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.49
+- Document version: 0.4.50
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -647,7 +647,7 @@ This section assigns one test responsibility to every Python file under tests/. 
 | `tests/unit/test_chart_geometry.py` | قواعد هندسه، مختصات، viewport، calibration، freshness و تبدیل‌های ریاضی خالص | Docstring-only |
 | `tests/unit/test_entry_exit_validation.py` | اعتبارسنجی قیمت‌های ورود/خروج، جهت، واحد و هم‌ترازی tick | خالی |
 | `tests/unit/test_instrument_constraints.py` | سازگاری متقابل SymbolSpecification و BrokerConstraints؛ بدون تکرار اعتبارسنجی فیلدهای منفرد | Docstring-only |
-| `tests/unit/test_market_data_freshness.py` | طبقه‌بندی freshness بر اساس timestamp/reference instant/thresholdهای ورودی؛ بدون clock/I/O | ۱۱ آزمون اجرایی؛ فقط پیاده‌سازی مستقل freshness، بدون اتصال به Confluence |
+| `tests/unit/test_market_data_freshness.py` | طبقه‌بندی مستقل freshness بر اساس timestamp/reference instant/thresholdهای ورودی؛ بدون clock/I/O | ۱۱ آزمون اجرایی؛ آزمون انتقال freshness به Confluence در `test_confluence.py` است |
 | `tests/unit/test_market_data_invariants.py` | invariantهای مدل‌های market data و هویت سری/رکورد منبع، و تفکیک دادهٔ ناقص/نامعتبر از مقدار صفر | ۴ آزمون اجرایی؛ مالک آزمون موجود، بدون ایجاد فایل موازی |
 | `tests/unit/test_temporal.py` | instant/interval semantics، timezone/DST، provenance ساعت منبع، نیمه‌بازبودن بازه و محاسبهٔ قطعی سن | ۲۱ آزمون اجرایی |
 | `tests/unit/test_multitimeframe_alignment.py` | هم‌ترازی پنجره‌های زمانی معتبر میان timeframeها؛ مستقل از تحلیل و conflict reconciliation | خالی |
