@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.38
+- Document version: 0.4.39
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1334,3 +1334,12 @@ The existing `application/analysis_workflow.py` is the single mapping boundary: 
 - `tests/contract/test_analysis_contracts.py` now contains 15 executable schema tests, including per-reason evidence coverage and fail-closed independent-disposition consistency.
 - CI run [52046683202](https://github.com/Mohammad8917/MetaTrader/actions/runs/52046683202) passed compilation, unit tests, contract tests and architecture guards on CPython 3.13, 3.14 and 3.15.
 - This is Contract result-shape and structural-consistency evidence only. No Domain confluence classifier, graph traversal, method-pair validation evidence or positive INDEPENDENT runtime result exists. GAP-ANA-03 remains **OPEN**.
+
+
+## Canonical Domain finding-invariant hardening checkpoint — 2026-12-27
+
+- The existing `domain/analysis/finding.py` remains the sole canonical Domain owner for immutable analysis finding/provenance values. It now independently validates the supported observation-kind, completeness and provenance-field-state values; the Application mapper is no longer the only enforcement point for these choices.
+- Provenance rejects duplicate field paths and duplicate missing-reason codes. Method parameters accept only the declared scalar value types and reject non-finite floats. Confidence rejects Boolean and non-numeric values as well as non-finite numeric values.
+- Four additional executable tests were added to the existing `tests/unit/test_analysis_finding.py`; that file now contains 12 tests. No production module or test-owner file was added.
+- Source commit: `e1fd5b6072b47aa12423f46e9c1f34273ccea91f`; test commit: `5acdd1fa862bcf45486876674f313224f05882f4`. CI run [52047682678](https://github.com/Mohammad8917/MetaTrader/actions/runs/52047682678) passed all three Python 3.13/3.14/3.15 jobs, including compilation, unit tests, contract tests and static architecture guards.
+- This does not establish lineage graph integrity, Confluence classification, method-pair independence, freshness/conflict producers or real MT5 chart analysis. GAP-ANA-03 remains **OPEN**.
