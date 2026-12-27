@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.61
+- Document version: 0.4.62
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -41,8 +41,8 @@ If a proposed requirement has no unambiguous owner, record it as an unresolved s
 | domain/charts/model/chart_state.py | Immutable observed-state model | Observation and persistence |
 | domain/charts/model/chart_layout.py | Logical chart regions | Image recognition |
 | domain/charts/model/subwindow.py | Subwindow domain model | Indicator calculations |
-| domain/charts/geometry/scale.py | Scale semantics | OCR and pixel extraction |
-| domain/charts/geometry/transform.py | Pure coordinate transforms | Calibration observation and clicking |
+| domain/charts/geometry/scale.py | Axis scale/range/unit semantics; optional validated instrument precision/tick context without making Tick a prerequisite for continuous price calibration | OCR/pixel extraction, calibration fitting or implicit tick alignment |
+| domain/charts/geometry/transform.py | Pure forward/inverse coordinate transforms that preserve unrounded values | Calibration observation, rounding-mode selection, price tick quantization, screen-pixel rounding or clicking |
 | domain/charts/geometry/calibration_quality.py | Calibration quality policy | Screenshot processing |
 | domain/charts/drawing/constraints.py | Drawing-intent validation | Market decisions and UI actions |
 | domain/charts/drawing/planning.py | Sole semantic drawing-tool selection owner: map an eligible, validated finding/drawing intent and approved market context to one canonical tool ID and compile its side-effect-free plan | Runtime platform/build capability, UI selection/activation, interaction sequencing, mouse/keyboard execution or market analysis formulas |
@@ -150,7 +150,7 @@ Boundary changes:
 | application/chart_state_workflow.py | Classify chart state changes and readiness from accepted observations | Operation-specific before/after verification |
 | domain/charts/lifecycle/reconciliation.py | Classify intended-versus-observed lifecycle discrepancies | Re-running matching or orchestrating recovery |
 | domain/charts/lifecycle/object_recovery.py | Pure domain decision whether a specific operation is safe to resume | Recovery sequencing or retries |
-| domain/charts/drawing/specifications.py | Canonical schema for each drawing tool: stable ID, family, anchor semantics, static property schema/defaults and declarative shared-constraint references | Constraint evaluation, family geometry algorithms, catalog registration or runtime platform mapping |
+| domain/charts/drawing/specifications.py | Canonical schema for each drawing tool: stable ID, family, anchor semantics, static property schema/defaults, declarative shared-constraint references and whether each anchor requires tick alignment with a reference to its permitted policy | Constraint evaluation, family geometry algorithms, executing tool-specific quantization, catalog registration or runtime platform mapping |
 | domain/charts/drawing/drawing_tool_catalog.py | Single canonical catalog composition and lookup | Tool geometry or runtime support claims |
 
 ## MetaTrader visual-adapter ownership
@@ -416,7 +416,7 @@ The drawing-family modules define platform-neutral geometry/specifications only.
 | domain/charts/drawing/text_objects.py | Text-box/callout bounds, anchor and optional leader geometry | Text-content validation, font metrics or OCR |
 | domain/charts/drawing/trendlines.py | Two-anchor infinite/bounded line equation and explicit extension policy | Trend interpretation, pivot detection or market signals |
 | domain/charts/drawing/vertical_lines.py | Timestamp-aligned vertical marker geometry with explicit price extent | Event/session interpretation or time-axis extraction |
-| domain/charts/geometry/coordinates.py | Immutable typed coordinate/anchor values with explicit space, axis, origin and units, including a distinct continuous horizontal `CHART_SLOT` space separate from `TIME` and `PRICE` | Coordinate conversion, calibration fitting, viewport discovery or treating elapsed timestamps and chart-slot positions as interchangeable |
+| domain/charts/geometry/coordinates.py | Immutable typed coordinate/anchor values with explicit space, axis, origin and units; PRICE preserves an unrounded estimate and is distinct from a tick-aligned drawing anchor; continuous `CHART_SLOT` remains separate from `TIME` and `BAR_INDEX` | Coordinate conversion, calibration fitting, viewport discovery, implicit tick alignment or treating elapsed timestamps and chart-slot positions as interchangeable |
 | domain/charts/geometry/viewport.py | Immutable visible chart viewport bounds, price/time ranges and viewport identity/version | Screenshot boundary detection, zoom/pan commands or coordinate conversion |
 | domain/charts/geometry/calibration.py | Pure calibration solution/fit from already validated anchor correspondences, tied to chart-state identity/version | Anchor discovery, quality thresholds, applying transforms or recalibration workflow |
 | domain/charts/lifecycle/object_lifecycle.py | Pure chart-object lifecycle state vocabulary and legal transition invariants | Workflow sequencing, input, persistence or retries |

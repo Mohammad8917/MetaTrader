@@ -6,10 +6,17 @@ Single responsibility:
 
 Owns:
     - Forward and inverse coordinate transformations.
-    - Explicit rounding/quantization at the boundary where instrument
-      tick-size or screen-pixel precision requires it.
+    - Preserving unrounded continuous values throughout forward/inverse
+      geometric conversion.
     - Reporting out-of-range, non-invertible, stale, or unsupported
       transformation outcomes.
+
+Quantization boundary:
+    This module never selects a rounding mode, snaps prices to instrument
+    ticks, or rounds screen coordinates. Tool-specific price tick alignment
+    is owned by the relevant drawing-family module; screen-pixel conversion
+    is an explicit visual-input boundary operation. The original unrounded
+    estimate must remain available after any downstream quantization.
 
 Does not own:
     - Discovering calibration observations, reading screenshots, or
@@ -27,5 +34,6 @@ Dependencies:
 
 Acceptance criteria:
     Round-trip error is bounded and reported; stale/invalid calibration is
-    rejected; no implicit mixing of price/time/pixel units occurs.
+    rejected; no implicit mixing of price/time/pixel units occurs; transforms
+    preserve unrounded values and perform no implicit quantization.
 """

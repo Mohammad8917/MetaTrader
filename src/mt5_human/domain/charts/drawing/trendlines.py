@@ -8,8 +8,10 @@ Owns:
     - Two-anchor trendline specification and stable anchor roles.
     - Line equation in price/time chart coordinates and explicit extension
       policy (none, forward, backward, or both where supported).
-    - Validation for coincident anchors, slope/domain validity, and
-      instrument price precision.
+    - Validation for coincident anchors, slope/domain validity and the
+      trendline's declared instrument-precision/tick-alignment requirements.
+    - Any trendline-specific tick-alignment rule, deterministic rounding
+      policy and quantization-displacement check; retain the unrounded input.
     - Distinction between trendline semantics and finite line segments/rays.
 
 Does not own:
@@ -30,5 +32,6 @@ Dependencies:
 Acceptance criteria:
     Extension semantics are explicit and deterministic; vertical-line
     singularities are routed to vertical_lines.py; invalid precision/anchors
-    are rejected; no trend interpretation is performed.
+    are rejected; any tick alignment is explicit, provenance-bound and
+    preserves the unrounded anchor; no trend interpretation is performed.
 """

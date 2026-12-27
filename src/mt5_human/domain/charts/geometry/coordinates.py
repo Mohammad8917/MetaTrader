@@ -13,7 +13,10 @@ Coordinate semantics:
       ordered series and frame; it is not a continuous coordinate.
     - TIME is a timestamp/temporal value and is not interchangeable with
       CHART_SLOT or BAR_INDEX.
-    - PRICE is an axis value with explicit scale/tick semantics.
+    - PRICE is an unrounded continuous axis estimate with an explicit unit
+      and scale identity; it is not implicitly tick-aligned or an authoritative
+      market-data quote. A tick-aligned drawing anchor is a separate semantic
+      state and requires accepted instrument metadata and tool policy.
 
 Owns:
     - Typed coordinate and anchor values, space/axis/origin/unit validation.

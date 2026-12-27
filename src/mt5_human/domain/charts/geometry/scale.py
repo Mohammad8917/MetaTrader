@@ -6,7 +6,7 @@ Single responsibility:
 
 Owns:
     - Linear/logarithmic mode semantics where explicitly supported.
-    - Price-axis bounds and instrument precision/tick-size context.
+    - Price-axis bounds and optional, provenance-validated instrument precision/tick-size context; tick metadata is not required for continuous axis calibration.
     - Time-axis range, interval semantics, and timezone-aware boundaries.
     - Validation of scale parameters and unsupported modes.
 
@@ -23,6 +23,8 @@ Dependencies:
     Instrument constraints and neutral geometry/time value objects only.
 
 Acceptance criteria:
-    Invalid ranges, non-finite values, unsupported modes, missing units, and
-    inconsistent instrument precision are rejected.
+    Invalid ranges, non-finite values, unsupported modes and missing price
+    units are rejected. Missing tick metadata does not invalidate a
+    continuous calibration; tick-dependent drawing policy is enforced by
+    the owning drawing-tool family.
 """
