@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.48
+- Document version: 0.4.49
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1308,7 +1308,7 @@ Before closing `GAP-ANA-01`, each implemented specialist method must have one ve
 
 ### Contract-to-Domain finding mapping ownership decision — 2026-12-27
 
-The existing `application/analysis_workflow.py` is the single mapping boundary: it accepts neutral finding DTOs, converts them losslessly into canonical Domain value objects, and maps Domain pairwise assessments into the existing neutral pairwise Contract. Comparison/policy IDs and revisions are supplied explicitly by Application context; Domain must not import Contracts, Contracts must not import Domain, and `intelligence/analysis_engine.py` must not create a competing mapper. No new production mapper module is authorized. The approved test-only owner `tests/unit/test_analysis_workflow.py` now contains 15 executable tests. Mapping must preserve every identity/revision, method/measure parameter, parent/source/evidence reference, scope, field state, confidence metadata and temporal role/fold; unsupported interval boundaries and invalid Domain invariants must fail closed. This ownership decision does not claim implementation or consumer integration.
+The existing `application/analysis_workflow.py` is the single mapping boundary: it accepts neutral finding DTOs, converts them losslessly into canonical Domain value objects, and maps Domain pairwise assessments into the existing neutral pairwise Contract. Comparison/policy IDs and revisions are supplied explicitly by Application context; Domain must not import Contracts, Contracts must not import Domain, and `intelligence/analysis_engine.py` must not create a competing mapper. No new production mapper module is authorized. The approved test-only owner `tests/unit/test_analysis_workflow.py` now contains 16 executable tests. Mapping must preserve every identity/revision, method/measure parameter, parent/source/evidence reference, scope, field state, confidence metadata and temporal role/fold; unsupported interval boundaries and invalid Domain invariants must fail closed. This ownership decision does not claim implementation or consumer integration.
 
 
 ## Contract-to-Domain finding mapping implementation checkpoint — 2026-12-27
