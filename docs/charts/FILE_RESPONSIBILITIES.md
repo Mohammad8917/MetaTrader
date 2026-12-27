@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.50
+- Document version: 0.4.51
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1214,9 +1214,10 @@ The live test tree contains these relevant paths and states:
 
 | Existing test path | Read-back state | Permitted conclusion |
 |---|---|---|
-| `tests/unit/test_analysis_finding.py` | 16 executable Domain finding-model tests | Shared finding-model invariants are executable; confluence policy is tested separately |
-| `tests/unit/test_analysis_workflow.py` | 16 executable Application finding/pairwise/freshness mapping tests | DTO-to-Domain field preservation and fail-closed boundary cases are executable; no producer/consumer workflow integration is implied |\n| `tests/unit/test_confluence.py` | 22 executable Domain pairwise-policy, freshness-evidence and lineage tests | Covers the current conservative pairwise assessment only; not method independence or runtime integration |
-| `tests/unit/test_analysis_reconciliation.py` | Docstring-only | No executable conflict/reconciliation test |
+| `tests/unit/test_analysis_finding.py` | 20 executable Domain finding/assertion-model tests | Finding invariants and typed assertion values are executable; no conflict classification is implied |
+| `tests/unit/test_analysis_workflow.py` | 18 executable Application finding/pairwise/assertion/freshness mapping tests | DTO-to-Domain preservation and fail-closed mapping are executable; no producer/consumer integration is implied |
+| `tests/unit/test_confluence.py` | 22 executable Domain pairwise-policy, freshness-evidence and lineage tests | Covers conservative pairwise assessment only; not method independence or runtime integration |
+| `tests/unit/test_analysis_reconciliation.py` | 13 executable same-scope assertion-conflict tests | Covers the isolated conservative conflict classifier only; not Confluence or timeframe reconciliation integration |
 | `tests/unit/test_entry_exit_validation.py` | Empty | No executable candidate-level validation test |
 | `tests/unit/test_support_resistance.py` | Empty | No executable support/resistance test |
 | `tests/unit/test_multitimeframe_alignment.py` | Empty | No executable alignment test |
@@ -1419,7 +1420,7 @@ The existing `application/analysis_workflow.py` is the single mapping boundary: 
 - `tests/unit/test_confluence.py` now contains 21 executable tests; `tests/unit/test_analysis_workflow.py` now contains 16 executable tests. The latter includes a stale-freshness-to-Contract mapping case.
 - CI run [52058013773](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058013773) passed all CPython 3.13, 3.14 and 3.15 jobs, including compilation, unit tests, contract tests and static architecture guards.
 
-**Still open:** no authoritative acquisition/trust proof for source timestamps; freshness is caller-supplied and not mandatory for each finding. `analysis_conflicts.py` remains empty because the canonical Finding model has no typed assertion/conclusion value with which to distinguish contradiction from mere difference. The existing `tests/unit/test_analysis_reconciliation.py` is Docstring-only and does not prove same-scope conflict behavior. A typed assertion Contract/Domain model and dedicated conflict tests are prerequisites; no conflict classifier or `SAME_SCOPE_CONFLICT_UNRESOLVED` reason is claimed. GAP-ANA-03 remains **OPEN**.
+**Still open:** no authoritative acquisition/trust proof for source timestamps; freshness is caller-supplied and not mandatory for every finding. The typed assertion Contract/Domain model and isolated conservative same-scope conflict classifier now exist, but there is no method-compatibility registry, no numeric comparator semantics, no Confluence conflict integration and no `SAME_SCOPE_CONFLICT_UNRESOLVED` Contract emission. The executable reconciliation tests prove only the isolated classifier. GAP-ANA-03 remains **OPEN**.
 
 
 ## Pairwise freshness evidence hardening checkpoint — 2026-12-27
@@ -1432,3 +1433,17 @@ The existing `application/analysis_workflow.py` is the single mapping boundary: 
 - CI run [52058127302](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058127302) passed CPython 3.13, 3.14 and 3.15, including compilation, unit tests, contract tests and static architecture guards.
 
 **Boundary remains:** caller-supplied freshness evidence only; no proof that every finding has a freshness assessment or that a source timestamp is truthful. GAP-ANA-03 remains **OPEN**.
+
+
+## Typed assertion model and isolated same-scope conflict classifier — 2026-12-27
+
+**Exact source/test baseline:** branch `feature/chart-architecture-foundation`; typed assertion schema and Application mapping commit `c6709a3879cad24d282a0dae436a4385bb2fe37c`, missing Domain temporal import correction `b1a95061b6d9b4ba661bffbb0fba78a3f48c49c2`, and isolated conflict classifier/test commit `45088e6a497ce28e141ea5575b0e4caa93b4ff1d`.
+
+- The existing Contract and Domain Finding owners now define versioned proposition identity, explicit conclusion stance, tagged categorical/Boolean/numeric/numeric-range values, evidence references and optional exact reference interval. The Application mapper preserves this data losslessly.
+- The existing `domain/analysis/analysis_conflicts.py` owns a pure, conservative same-scope classifier. It compares exact target claim, proposition, instrument/timeframe scope and reference interval; it requires identical method identity/parameters, explicit current freshness for both findings, non-empty evidence and identical typed values.
+- Opposing decisive stances yield `conflict`; same decisive stance and identical value yield `consistent`. Missing, stale, ambiguous, incompatible or unvalidated conditions fail closed to `unresolved`; mismatched target/scope/proposition is outside the classifier.
+- Numeric tolerance, rounding, unit conversion and cross-method compatibility are deliberately not invented. No Confluence or Contract pairwise conflict integration is claimed.
+- Existing tests: 20 Domain Finding tests, 18 Application mapping tests and 13 same-scope conflict tests. No new test-owner path was created.
+- CI run [52058759845](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058759845) passed all three CPython 3.13/3.14/3.15 jobs, including compilation, unit tests, contract tests and architecture guards.
+
+**Still open:** caller-supplied freshness is not proof of source timestamp truth; freshness is not mandatory for every finding; no method compatibility registry or numeric comparison semantics; no conflict integration into Confluence or pairwise Contract; no timeframe reconciliation integration or end-to-end analysis consumer chain. GAP-ANA-03 remains **OPEN**.

@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.5.8
+- Document version: 1.5.9
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -547,18 +547,20 @@ The existing `assess_pairwise_dependency` accepts optional, explicit per-finding
 
 This is caller-supplied freshness evidence only; it does not prove that the source timestamp itself is truthful or that every finding has a freshness assessment. No freshness producer/adapter, clock acquisition or live market-data path is introduced.
 
-### Blocking prerequisite for same-scope analytical conflict classification
+### Typed assertion model and conservative same-scope conflict classification
 
-The existing `domain/analysis/analysis_conflicts.py` is empty, and the current canonical finding schema does not yet carry enough semantic conclusion data to implement a defensible contradiction classifier:
+The canonical Contract and Domain Finding models now carry an optional typed `FindingAssertion` with versioned proposition identity, explicit stance, tagged categorical/Boolean/numeric/numeric-range values, evidence references and an optional exact half-open reference interval. The Application mapper preserves these fields without introducing Contract imports into Domain.
 
-- `TargetClaimIdentity` identifies the analytical question, not the answer asserted by a finding.
-- `finding_family` and `finding_type` classify a finding; they do not encode whether it supports, contradicts, qualifies or leaves the target claim unresolved.
-- `MeasureReference` carries measure identity/version, owner, parameters, unit and upstream lineage, but no observed measure value or method-specific comparison semantics.
-- Therefore, different finding types, different specialist methods or different measure identities cannot safely be treated as contradictory. Nor can numeric tolerance or conflict thresholds be invented generically.
+The existing pure Domain owner `analysis_conflicts.py` now implements `assess_same_scope_conflict`. It returns no comparison for mismatched target claim, instrument/timeframe scope or proposition identity. A candidate remains unresolved unless both assertions have exact matching reference intervals, non-empty evidence, exact same method identity and parameters, explicit current freshness for both findings, decisive stances and identical typed values.
 
-Before implementing `analysis_conflicts.py`, the existing `contracts/analysis.py` and canonical Domain `finding.py` need an explicit, typed assertion/conclusion representation: versioned proposition identity, conclusion stance/outcome, method-appropriate typed value or range where applicable, explicit unknown/ambiguous states, exact reference scope and evidence provenance. It must not be a free-form string or arbitrary untyped dictionary. Numeric equivalence/conflict thresholds remain method-specific and evidence-gated. Only after that schema is mapped losslessly should the pure same-scope conflict classifier and its dedicated executable test owner be implemented.
+- Opposing `supports`/`contradicts` stances with all prerequisites satisfied produce `conflict`; identical decisive stance/value produces `consistent`.
+- Missing assertions/evidence/intervals, interval mismatch, stale/unknown/missing freshness, non-decisive stances, incompatible values or unvalidated method differences remain `unresolved`.
+- Numeric values use exact typed equality only. No tolerance, rounding, unit conversion, overlapping-range interpretation or cross-method compatibility is inferred.
+- This is an isolated classifier only. It is not yet invoked by Confluence, does not emit the Contract reason `SAME_SCOPE_CONFLICT_UNRESOLVED`, and does not resolve multi-timeframe conflicts.
 
-`tests/unit/test_analysis_reconciliation.py` is currently Docstring-only and is not proof of same-scope conflict behavior; it must not be silently treated as a completed conflict test owner. Until the assertion schema and classifier exist, `SAME_SCOPE_CONFLICT_UNRESOLVED` cannot be generated from guessed semantics. GAP-ANA-03 remains **OPEN**.
+The existing test owners now contain 20 Domain Finding tests, 18 Application mapping tests and 13 executable same-scope conflict tests. CI run [52058759845](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058759845) passed CPython 3.13, 3.14 and 3.15, including compilation, unit tests, contract tests and architecture guards for the classifier/test commit. Assertion-schema CI run [52058501805](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058501805) passed the same three Python versions.
+
+**Still open:** no authoritative source timestamp trust/acquisition; freshness is caller-supplied; no method-compatibility registry; no numeric comparator semantics; no Confluence conflict integration; no pairwise Contract emission of unresolved conflicts; no analysis-engine consumer chain or end-to-end visual-only MT5 analysis. GAP-ANA-03 remains **OPEN**.
 
 
 ### Pairwise freshness evidence hardening — 2026-12-27
