@@ -14,6 +14,7 @@ from typing import Literal, TypeAlias
 
 PriceScaleMode: TypeAlias = Literal["linear", "logarithmic"]
 TimeScaleMode: TypeAlias = Literal["elapsed_time", "bar_slots"]
+BarTimestampRole: TypeAlias = Literal["bar_open_time", "bar_close_time"]
 
 
 def _require_aware(value: datetime, field_name: str) -> None:
@@ -76,6 +77,7 @@ class BarSlotAnchor:
     bar_index: int
     timestamp: datetime
     slot_position: Decimal
+    timestamp_role: BarTimestampRole
 
     def __post_init__(self) -> None:
         if type(self.bar_index) is not int:
@@ -87,6 +89,10 @@ class BarSlotAnchor:
             raise TypeError("slot_position must be a Decimal")
         if not self.slot_position.is_finite():
             raise ValueError("slot_position must be finite")
+        if self.timestamp_role not in ("bar_open_time", "bar_close_time"):
+            raise ValueError(
+                f"unsupported bar timestamp role: {self.timestamp_role!r}"
+            )
 
 
 @dataclass(frozen=True, slots=True)
@@ -138,7 +144,14 @@ class TimeAxisScale:
             raise ValueError("bar_slots mode requires at least two anchors")
 
         previous: BarSlotAnchor | None = None
+        timestamp_role: BarTimestampRole | None = None
         for anchor in self.bar_slot_anchors:
+            if timestamp_role is None:
+                timestamp_role = anchor.timestamp_role
+            elif anchor.timestamp_role != timestamp_role:
+                raise ValueError(
+                    "bar-slot anchors must use one consistent timestamp role"
+                )
             anchor_instant = _utc_instant(anchor.timestamp)
             if not (
                 _utc_instant(self.visible_start)
