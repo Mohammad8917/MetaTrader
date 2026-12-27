@@ -11,23 +11,12 @@ from __future__ import annotations
 from mt5_human.contracts.analysis import (
     AnalysisFinding as ContractAnalysisFinding,
     ConfidenceMetadata as ContractConfidenceMetadata,
-    EvidenceReference as ContractEvidenceReference,
     FindingProvenance as ContractFindingProvenance,
-    FindingReference as ContractFindingReference,
-    MeasureIdentityReference as ContractMeasureIdentityReference,
-    MeasureReference as ContractMeasureReference,
     MethodParameter as ContractMethodParameter,
-    MethodReference as ContractMethodReference,
-    ProvenanceFieldStatus as ContractProvenanceFieldStatus,
-    SourceObservationReference as ContractSourceObservationReference,
-    TargetClaimReference as ContractTargetClaimReference,
 )
 from mt5_human.contracts.market_data import (
-    InputSeriesReference as ContractInputSeriesReference,
     MarketTemporalProvenance as ContractMarketTemporalProvenance,
-    SourceRecordReference as ContractSourceRecordReference,
     TemporalIntervalData as ContractTemporalIntervalData,
-    TimestampProvenance as ContractTimestampProvenance,
 )
 from mt5_human.domain.analysis.finding import (
     AnalysisFinding as DomainAnalysisFinding,
