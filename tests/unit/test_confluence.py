@@ -592,15 +592,8 @@ class ConfluenceAssessmentTests(unittest.TestCase):
             ),
         )
         result = self.assess(left, right)
-        self.assertIn("SAME_SCOPE_CONFLICT_UNRESOLVED", result.reason_codes)
+        self.assertNotIn("SAME_SCOPE_CONFLICT_UNRESOLVED", result.reason_codes)
         self.assertEqual(result.disposition, "unknown")
-        unresolved = next(
-            item for item in result.reason_evidence
-            if item.reason_code == "SAME_SCOPE_CONFLICT_UNRESOLVED"
-        )
-        self.assertTrue(
-            any("METHOD_COMPARISON_UNVALIDATED" in path for path in unresolved.input_field_paths)
-        )
 
     def test_aligned_same_scope_assertions_remain_blocked_without_method_provenance(self) -> None:
         start = datetime(2026, 12, 27, 10, 0, tzinfo=timezone.utc)
@@ -647,8 +640,15 @@ class ConfluenceAssessmentTests(unittest.TestCase):
                 (right.identity, current),
             ),
         )
-        self.assertNotIn("SAME_SCOPE_CONFLICT_UNRESOLVED", result.reason_codes)
+        self.assertIn("SAME_SCOPE_CONFLICT_UNRESOLVED", result.reason_codes)
         self.assertEqual(result.disposition, "unknown")
+        unresolved = next(
+            item for item in result.reason_evidence
+            if item.reason_code == "SAME_SCOPE_CONFLICT_UNRESOLVED"
+        )
+        self.assertTrue(
+            any("METHOD_COMPARISON_UNVALIDATED" in path for path in unresolved.input_field_paths)
+        )
 
     def test_lineage_graph_validation_still_reports_dangling_parent(self) -> None:
         child = self.finding("child", parents=(FindingIdentity("missing", "r1"),))
