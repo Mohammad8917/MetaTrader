@@ -16,6 +16,7 @@ from mt5_human.domain.analysis.finding import (
     FindingIdentity,
     FindingProvenance,
     MethodIdentity,
+    MethodParameter,
     TargetClaimIdentity,
 )
 from mt5_human.domain.market_data.data_freshness import FreshnessPolicy, assess_freshness
@@ -151,6 +152,44 @@ class SameScopeConflictTests(unittest.TestCase):
         result = self.assess(left, right)
         self.assertEqual(result.reason_code, "METHOD_COMPARISON_UNVALIDATED")
         self.assertEqual(result.status, "unresolved")
+
+    def test_method_parameter_scalar_types_must_match_exactly(self) -> None:
+        for left_value, right_value in ((True, 1), (1, 1.0)):
+            with self.subTest(left_type=type(left_value), right_type=type(right_value)):
+                left_method = MethodIdentity(
+                    self.method.method_id,
+                    self.method.method_version,
+                    self.method.method_family,
+                    (MethodParameter("threshold", left_value, None),),
+                )
+                right_method = MethodIdentity(
+                    self.method.method_id,
+                    self.method.method_version,
+                    self.method.method_family,
+                    (MethodParameter("threshold", right_value, None),),
+                )
+                result = self.assess(
+                    self.finding("left", method=left_method),
+                    self.finding("right", method=right_method),
+                )
+                self.assertEqual(result.status, "unresolved")
+                self.assertEqual(
+                    result.reason_code,
+                    "METHOD_COMPARISON_UNVALIDATED",
+                )
+
+    def test_exact_typed_method_parameters_remain_comparable(self) -> None:
+        method = MethodIdentity(
+            self.method.method_id,
+            self.method.method_version,
+            self.method.method_family,
+            (MethodParameter("threshold", 1, None),),
+        )
+        result = self.assess(
+            self.finding("left", method=method),
+            self.finding("right", method=method),
+        )
+        self.assertEqual(result.status, "conflict")
 
     def test_missing_assertion_interval_is_unresolved(self) -> None:
         left = self.finding("left")
