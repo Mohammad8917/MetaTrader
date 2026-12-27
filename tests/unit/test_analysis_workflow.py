@@ -230,7 +230,7 @@ class AnalysisWorkflowMappingTests(unittest.TestCase):
             evidence_references=(),
             source_records=(),
             input_series=(),
-            temporal=MarketTemporalProvenance(),
+            temporal=MarketTemporalProvenance(None, None, None, None),
             completeness="unknown",
             field_states=(),
         )
