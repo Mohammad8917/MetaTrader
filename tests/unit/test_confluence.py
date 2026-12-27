@@ -595,7 +595,7 @@ class ConfluenceAssessmentTests(unittest.TestCase):
         self.assertNotIn("SAME_SCOPE_CONFLICT_UNRESOLVED", result.reason_codes)
         self.assertEqual(result.disposition, "unknown")
 
-    def test_aligned_same_scope_assertions_remain_blocked_without_method_provenance(self) -> None:
+    def test_aligned_assertions_require_method_provenance(self) -> None:
         start = datetime(2026, 12, 27, 10, 0, tzinfo=timezone.utc)
         end = datetime(2026, 12, 27, 10, 5, tzinfo=timezone.utc)
         interval = TemporalIntervalProvenance(
@@ -647,7 +647,10 @@ class ConfluenceAssessmentTests(unittest.TestCase):
             if item.reason_code == "SAME_SCOPE_CONFLICT_UNRESOLVED"
         )
         self.assertTrue(
-            any("METHOD_COMPARISON_UNVALIDATED" in path for path in unresolved.input_field_paths)
+            any(
+                "METHOD_COMPARISON_UNVALIDATED" in path
+                for path in unresolved.input_field_paths
+            )
         )
 
     def test_lineage_graph_validation_still_reports_dangling_parent(self) -> None:
