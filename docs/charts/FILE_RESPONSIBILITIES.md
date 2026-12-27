@@ -1486,3 +1486,6 @@ GAP-ANA-03 remains **OPEN**.
 - analysis_conflicts.py owns type-sensitive exact method-parameter comparison for same-scope assertion classification. The classifier checks method ID/version/family, parameter order/name/unit, exact scalar type and value; mismatches remain unresolved under METHOD_COMPARISON_UNVALIDATED.
 - Existing test owner tests/unit/test_analysis_reconciliation.py covers Python cross-type equality hazards (bool vs int, int vs float) and an exact typed-match control. No new module or test owner was created.
 - This is a conservative identity comparison only; it does not prove implementation provenance or cross-method compatibility. GAP-ANA-03 remains OPEN.
+
+
+- CI run [52060151455](https://github.com/Mohammad8917/MetaTrader/actions/runs/52060151455) initially failed in the exact-typed control test because both fixture findings had the same supporting stance while the test expected a conflict. The fixture has been corrected to use opposing stances. This failed run is retained and does not count as validation; fresh CI is pending.
