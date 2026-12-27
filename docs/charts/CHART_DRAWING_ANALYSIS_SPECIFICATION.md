@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.5.5
+- Document version: 1.5.6
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -520,3 +520,16 @@ The mapper does not decide dependence, invent comparison/policy identity, or cre
 The existing `tests/unit/test_analysis_workflow.py` now contains 15 executable tests. Three added cases verify dependent-result evidence preservation, unknown-result mapping without invented validation evidence, and rejection of missing policy identity. Source commit: `eacbc963aa0ec90e53687bbdb121e9d1eee754f6`; final test-fixture correction commit: `507484a537325b761cf71b476f44eb6f9ee538cd`. CI run [52057466187](https://github.com/Mohammad8917/MetaTrader/actions/runs/52057466187) passed compilation, unit tests, contract tests and static architecture guards on CPython 3.13, 3.14 and 3.15.
 
 This closes only the isolated Application mapping behavior. No analysis-engine consumer chain, authoritative graph-closure construction, freshness/conflict integration, common-causal-input detection, method-pair independence validation, empirical independence proof, or end-to-end visual-only MT5 analysis is established. GAP-ANA-03 remains **OPEN**.
+
+
+### Deterministic market-data freshness implementation checkpoint — 2026-12-27
+
+The existing `domain/market_data/data_freshness.py` now implements a pure freshness policy over explicit `SourceTimestamp` values, a caller-supplied reference timestamp and a versioned `FreshnessPolicy`. Both thresholds are mandatory inputs; no universal quote/candle age is invented.
+
+- Exact classification boundaries are: age ≤ `current_limit` is `current`; `current_limit` < age ≤ `expiry_limit` is `stale`; age > `expiry_limit` is `expired`. Missing or future observation timestamps produce `unknown`, not current.
+- The assessment preserves the observed and reference `SourceTimestamp` values, signed age, policy ID/version, status and machine-readable reason. It reuses `domain/market_data/temporal.py` `age_at`; it does not duplicate timestamp normalization, access the system clock, poll, acquire data or interpret sessions.
+- `FreshnessPolicy` rejects blank policy identity, non-`timedelta` thresholds, negative limits and expiry limits below current limits. `FreshnessAssessment` rejects manually constructed status/reason/age combinations that contradict its inputs.
+- The existing test owner `tests/unit/test_market_data_freshness.py` now contains 11 executable tests for exact threshold boundaries, stale/expired transitions, missing/future timestamps, deterministic explicit-reference evaluation, invalid policies and inconsistent result construction.
+- Source/test commit: `ceb4d5e8eb1f495f87b2a7ff3b29b9cb0b993344`. CI run [52057734849](https://github.com/Mohammad8917/MetaTrader/actions/runs/52057734849) passed compilation, unit tests, contract tests and static architecture guards on CPython 3.13, 3.14 and 3.15.
+
+This closes only the isolated freshness-classification implementation. Freshness results are not yet supplied to Confluence and do not yet emit the ANA-03 `INPUT_STALE` reason; no stale eligibility integration is claimed. GAP-ANA-03 and GAP-TEMP-01 remain **OPEN**.

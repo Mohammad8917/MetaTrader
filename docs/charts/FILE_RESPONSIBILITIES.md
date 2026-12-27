@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.44
+- Document version: 0.4.45
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -647,7 +647,7 @@ This section assigns one test responsibility to every Python file under tests/. 
 | `tests/unit/test_chart_geometry.py` | قواعد هندسه، مختصات، viewport، calibration، freshness و تبدیل‌های ریاضی خالص | Docstring-only |
 | `tests/unit/test_entry_exit_validation.py` | اعتبارسنجی قیمت‌های ورود/خروج، جهت، واحد و هم‌ترازی tick | خالی |
 | `tests/unit/test_instrument_constraints.py` | سازگاری متقابل SymbolSpecification و BrokerConstraints؛ بدون تکرار اعتبارسنجی فیلدهای منفرد | Docstring-only |
-| `tests/unit/test_market_data_freshness.py` | طبقه‌بندی freshness بر اساس timestamp/reference instant/thresholdهای ورودی؛ بدون clock/I/O | خالی |
+| `tests/unit/test_market_data_freshness.py` | طبقه‌بندی freshness بر اساس timestamp/reference instant/thresholdهای ورودی؛ بدون clock/I/O | ۱۱ آزمون اجرایی؛ فقط پیاده‌سازی مستقل freshness، بدون اتصال به Confluence |
 | `tests/unit/test_market_data_invariants.py` | invariantهای مدل‌های market data و هویت سری/رکورد منبع، و تفکیک دادهٔ ناقص/نامعتبر از مقدار صفر | ۴ آزمون اجرایی؛ مالک آزمون موجود، بدون ایجاد فایل موازی |
 | `tests/unit/test_temporal.py` | instant/interval semantics، timezone/DST، provenance ساعت منبع، نیمه‌بازبودن بازه و محاسبهٔ قطعی سن | ۲۱ آزمون اجرایی |
 | `tests/unit/test_multitimeframe_alignment.py` | هم‌ترازی پنجره‌های زمانی معتبر میان timeframeها؛ مستقل از تحلیل و conflict reconciliation | خالی |
@@ -1394,3 +1394,16 @@ The existing `application/analysis_workflow.py` is the single mapping boundary: 
 - CI run [52057466187](https://github.com/Mohammad8917/MetaTrader/actions/runs/52057466187) completed with `success` for the final test commit on CPython 3.13, 3.14 and 3.15; compilation, unit tests, contract tests and static architecture guards passed.
 
 **Still open:** no analysis-engine consumer chain invokes the mapper/policy end-to-end; caller-supplied graph closure is not independently proven; freshness and same-scope conflict producers are not integrated; common-causal-input detection is absent; method-pair independence validation and empirical validation are absent; no positive `INDEPENDENT` result is justified. GAP-ANA-03 remains **OPEN**.
+
+
+## Deterministic market-data freshness implementation checkpoint — 2026-12-27
+
+**Exact source/test baseline:** branch `feature/chart-architecture-foundation`; commit `ceb4d5e8eb1f495f87b2a7ff3b29b9cb0b993344`.
+
+- The existing `domain/market_data/data_freshness.py` now implements explicit, versioned freshness thresholds and deterministic `current`/`stale`/`expired`/`unknown` outcomes using canonical `SourceTimestamp` and `age_at` semantics.
+- The caller supplies both threshold durations, the policy ID/version, observed timestamp and reference timestamp. No hard-coded market-age assumptions or system-clock reads are introduced.
+- Missing and future timestamps remain `unknown`; exact boundary behavior is tested. The assessment preserves source/reference timestamp provenance and the policy identity/version.
+- The existing `tests/unit/test_market_data_freshness.py` now contains 11 executable tests. No new module or test-owner path was created.
+- CI run [52057734849](https://github.com/Mohammad8917/MetaTrader/actions/runs/52057734849) completed successfully on CPython 3.13, 3.14 and 3.15; compilation, unit tests, contract tests and static architecture guards passed.
+
+**Still open:** freshness assessment is not yet passed into Confluence and does not yet produce the ANA-03 `INPUT_STALE` pairwise reason. Freshness policy is not a same-timeframe stream-state machine and does not prove any real source timestamp is trustworthy. GAP-ANA-03 and GAP-TEMP-01 remain **OPEN**.
