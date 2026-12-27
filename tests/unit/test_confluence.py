@@ -73,7 +73,9 @@ class LineageGraphValidationTests(unittest.TestCase):
             parents=(parent.identity,),
             measures=(derived_measure,),
         )
-        self.assertEqual(validate_lineage_graph((parent, child), closure_complete=True), ())
+        self.assertEqual(
+            validate_lineage_graph((parent, child), closure_complete=True), ()
+        )
 
     def test_missing_parent_is_reported_as_dangling(self) -> None:
         child = self.finding(
@@ -159,6 +161,19 @@ class LineageGraphValidationTests(unittest.TestCase):
         self.assertIn("INCOMPLETE_GRAPH_SNAPSHOT", codes)
         self.assertIn("UNRESOLVED_PARENT_FINDING", codes)
         self.assertNotIn("DANGLING_PARENT_FINDING", codes)
+
+    def test_incomplete_snapshot_marks_missing_measure_unresolved(self) -> None:
+        derived = self.measure(
+            "derived", upstream=(MeasureIdentity("not-loaded", "1"),)
+        )
+        finding = self.finding("finding", measures=(derived,))
+        codes = self.codes((finding,), closure_complete=False)
+        self.assertIn("UNRESOLVED_UPSTREAM_MEASURE", codes)
+        self.assertNotIn("DANGLING_UPSTREAM_MEASURE", codes)
+
+    def test_closure_flag_must_be_boolean(self) -> None:
+        with self.assertRaisesRegex(TypeError, "must be a bool"):
+            validate_lineage_graph((), closure_complete=1)  # type: ignore[arg-type]
 
     def test_graph_requires_an_immutable_tuple(self) -> None:
         with self.assertRaisesRegex(TypeError, "must be a tuple"):
