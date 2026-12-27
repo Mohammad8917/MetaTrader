@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.5.17
+- Document version: 1.5.18
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -551,7 +551,7 @@ This is caller-supplied freshness evidence only; it does not prove that the sour
 
 The canonical Contract and Domain Finding models now carry an optional typed `FindingAssertion` with versioned proposition identity, explicit stance, tagged categorical/Boolean/numeric/numeric-range values, evidence references and an optional exact half-open reference interval. The Application mapper preserves these fields without introducing Contract imports into Domain.
 
-The existing pure Domain owner `analysis_conflicts.py` now implements `assess_same_scope_conflict`. It returns no comparison for mismatched target claim, instrument/timeframe scope or proposition identity. A candidate remains unresolved unless both assertions have exact matching reference intervals, non-empty evidence, exact same method identity and parameters, explicit current freshness for both findings, decisive stances and identical typed values.
+The existing pure Domain owner `analysis_conflicts.py` now implements `assess_same_scope_conflict`. It returns no comparison for mismatched target claim, instrument/timeframe scope or proposition identity. A candidate remains unresolved unless its assertion prerequisites are satisfied **and** the producing method is bound to an approved immutable implementation. Current Finding/MethodReference data carries declared method metadata only, so exact equality of method identity and parameters is not sufficient; until producer-to-implementation provenance is implemented, every in-scope same-proposition pair remains unresolved with `METHOD_COMPARISON_UNVALIDATED`.
 
 - Opposing `supports`/`contradicts` stances with all prerequisites satisfied produce `conflict`; identical decisive stance/value produces `consistent`.
 - Missing assertions/evidence/intervals, interval mismatch, stale/unknown/missing freshness, non-decisive stances, incompatible values or unvalidated method differences remain `unresolved`.
@@ -629,3 +629,19 @@ This is a distinct unresolved provenance gap, not a reason to add an unverified 
 **Current code-review caveat:** the isolated same-scope conflict classifier's exact method-field comparison is not an authenticity check. Its `conflict`/`consistent` assessments must not be represented as proof that the same executable algorithm produced both findings. This limitation requires explicit handling before the classifier can support an authoritative analytical acceptance claim.
 
 **Status:** implementation provenance is **UNPROVEN**; method compatibility and empirical method-pair independence remain **UNPROVEN**; GAP-ANA-03 remains **OPEN**. No production schema, method registry, new module or new test owner is authorized by this record.
+
+
+### Runtime fail-closed enforcement for missing method provenance — 2026-12-27
+
+A code-level gap was found after the method-provenance boundary was documented: the same-scope classifier still emitted decisive `conflict` or `consistent` assessments when caller-declared method IDs, versions, families and parameters matched. Domain Confluence consumed those results, allowing a declaration-only match to add or remove the same-scope conflict blocker despite the absence of an implementation binding.
+
+The existing classifier has now been made fail-closed:
+
+- It still rejects out-of-scope target/scope/proposition pairs as before.
+- It still validates assertion presence, exact reference interval, evidence presence, supplied freshness, decisive stance and typed value compatibility. Specific missing/stale/unknown/incompatible prerequisites retain their own unresolved reason codes.
+- When those prerequisites pass, the classifier now returns `unresolved / METHOD_COMPARISON_UNVALIDATED` because no producer-to-approved-implementation binding exists. This applies even when all declared method fields and parameter types match exactly.
+- Domain Confluence therefore preserves `SAME_SCOPE_CONFLICT_UNRESOLVED` for both opposing and aligned same-scope assertions until method provenance can be established. Neither conflict nor consistency is asserted from unverified method metadata.
+- Existing test owners were updated to prove that opposing assertions, aligned assertions, cross-type parameters and exact-typed parameters all remain unresolved without implementation provenance. The Confluence consumer test proves that aligned assertions cannot silently remove the blocker.
+- No new Contract field, method registry, production module, Port or test owner was added. The existing Finding, Contract and Application boundaries remain unchanged.
+
+This is deliberately conservative and temporarily disables decisive same-scope conflict/consistency classification. Re-enabling it requires the provenance acceptance criteria in the preceding section, not merely a matching method ID/version or an unbound digest. GAP-ANA-03 remains **OPEN**.
