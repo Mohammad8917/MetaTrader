@@ -1,47 +1,270 @@
-"""Coordinates analysis use cases over validated chart observations.
+"""Application boundary for loss-preserving analysis DTO translation and workflow.
 
-Single responsibility:
-    Orchestrate the requested analysis by selecting and sequencing analysis
-    capabilities over accepted observations, then package their findings
-    with provenance and quality information.
-
-Owns:
-    - Checking analysis prerequisites and observation suitability.
-    - Selecting the analysis scope and invoking the declared analysis
-      services in the required order.
-    - Coordinating timeframe/context inputs when explicitly available.
-    - Combining findings without changing the domain meaning of those
-      findings.
-    - Returning provenance, confidence/quality metadata, limitations, and
-      unresolved conflicts alongside the analysis result.
-
-Does not own:
-    - Image acquisition, OCR, visual detection, or coordinate calibration.
-    - Trend, support/resistance, liquidity, momentum, or pattern algorithms.
-    - Trading strategy, financial advice, order sizing, or order execution.
-    - Drawing geometry, chart-object mutation, or user-interface control.
-
-Inputs:
-    Validated observation references, an explicit analysis request, and
-    operation context. Unverified or stale observations are not valid input.
-
-Outputs:
-    A typed analysis result with findings, source-observation references,
-    method/version provenance, quality limitations, and explicit status.
-    Findings are analytical outputs, not instructions to place trades.
-
-Dependencies:
-    May call domain analysis services and declared analysis interfaces.
-    Must not import concrete vision, desktop, MetaTrader, broker, storage,
-    or trading adapters.
-
-Failure boundary:
-    Preserve partial results and individual capability failures. Conflicting
-    findings must remain visible rather than being silently averaged or
-    discarded. Cancellation and deadlines must propagate.
-
-Acceptance criteria:
-    Only validated observations are analyzed; algorithm ownership remains
-    in the analysis/domain layer; every finding is traceable; no trading
-    action or chart mutation can be triggered from this workflow.
+This module translates neutral finding Contracts into canonical Domain values
+before Domain analysis policies are invoked. Domain never imports Contracts.
+It owns no analytical formula, lineage-dependence decision, temporal policy,
+confidence calibration, acquisition, persistence, UI action or trading action.
 """
+
+from __future__ import annotations
+
+from mt5_human.contracts.analysis import (
+    AnalysisFinding as ContractAnalysisFinding,
+    ConfidenceMetadata as ContractConfidenceMetadata,
+    EvidenceReference as ContractEvidenceReference,
+    FindingProvenance as ContractFindingProvenance,
+    FindingReference as ContractFindingReference,
+    MeasureIdentityReference as ContractMeasureIdentityReference,
+    MeasureReference as ContractMeasureReference,
+    MethodParameter as ContractMethodParameter,
+    MethodReference as ContractMethodReference,
+    ProvenanceFieldStatus as ContractProvenanceFieldStatus,
+    SourceObservationReference as ContractSourceObservationReference,
+    TargetClaimReference as ContractTargetClaimReference,
+)
+from mt5_human.contracts.market_data import (
+    InputSeriesReference as ContractInputSeriesReference,
+    MarketTemporalProvenance as ContractMarketTemporalProvenance,
+    SourceRecordReference as ContractSourceRecordReference,
+    TemporalIntervalData as ContractTemporalIntervalData,
+    TimestampProvenance as ContractTimestampProvenance,
+)
+from mt5_human.domain.analysis.finding import (
+    AnalysisFinding as DomainAnalysisFinding,
+    AnalysisScopeIdentity,
+    ConfidenceMetadata as DomainConfidenceMetadata,
+    EvidenceIdentity,
+    FindingIdentity,
+    FindingProvenance as DomainFindingProvenance,
+    MeasureIdentity,
+    MeasureReference as DomainMeasureReference,
+    MethodIdentity,
+    MethodParameter as DomainMethodParameter,
+    ProvenanceFieldStatus as DomainProvenanceFieldStatus,
+    SourceObservationIdentity,
+    TargetClaimIdentity,
+)
+from mt5_human.domain.market_data.price_series import (
+    PriceSeriesIdentity,
+    SourceRecordIdentity,
+)
+from mt5_human.domain.market_data.temporal import (
+    SourceTimestamp,
+    TemporalIntervalProvenance,
+    TemporalProvenance,
+)
+
+
+def _require_choice(name: str, value: str, allowed: tuple[str, ...]) -> None:
+    """Reject values outside a Literal contract at the runtime boundary."""
+    if value not in allowed:
+        raise ValueError(f"{name} has unsupported value: {value!r}")
+
+
+def _map_method_parameter(value: ContractMethodParameter) -> DomainMethodParameter:
+    return DomainMethodParameter(name=value.name, value=value.value, unit=value.unit)
+
+
+def _map_timestamp(value: ContractTimestampProvenance) -> SourceTimestamp:
+    return SourceTimestamp(
+        value=value.value,
+        source_clock_id=value.source_clock_id,
+        source_timezone_id=value.source_timezone_id,
+        source_timezone_database_version=value.source_timezone_database_version,
+        source_utc_offset_seconds=value.source_utc_offset_seconds,
+        ambiguous_fold=value.ambiguous_fold,
+    )
+
+
+def _map_interval(
+    value: ContractTemporalIntervalData | None,
+) -> TemporalIntervalProvenance | None:
+    if value is None:
+        return None
+    if value.boundary != "start_inclusive_end_exclusive":
+        raise ValueError(
+            "only start-inclusive/end-exclusive temporal intervals are supported"
+        )
+    return TemporalIntervalProvenance(
+        start=_map_timestamp(value.start),
+        end=_map_timestamp(value.end),
+    )
+
+
+def _map_temporal(value: ContractMarketTemporalProvenance) -> TemporalProvenance:
+    if not isinstance(value, ContractMarketTemporalProvenance):
+        raise TypeError("finding temporal provenance must use MarketTemporalProvenance")
+    return TemporalProvenance(
+        event_time=_map_timestamp(value.event_time) if value.event_time is not None else None,
+        observation_time=(
+            _map_timestamp(value.observation_time)
+            if value.observation_time is not None
+            else None
+        ),
+        ingestion_time=(
+            _map_timestamp(value.ingestion_time)
+            if value.ingestion_time is not None
+            else None
+        ),
+        reference_interval=_map_interval(value.reference_interval),
+    )
+
+
+def _map_confidence(
+    value: ContractConfidenceMetadata | None,
+) -> DomainConfidenceMetadata | None:
+    if value is None:
+        return None
+    return DomainConfidenceMetadata(
+        value=value.value,
+        scale_id=value.scale_id,
+        semantics_id=value.semantics_id,
+        semantics_version=value.semantics_version,
+        calibration_id=value.calibration_id,
+        calibration_version=value.calibration_version,
+    )
+
+
+def _map_provenance(value: ContractFindingProvenance) -> DomainFindingProvenance:
+    _require_choice("provenance completeness", value.completeness, ("complete", "partial", "unknown"))
+    source_observations = []
+    for item in value.source_observations:
+        _require_choice(
+            "observation kind",
+            item.observation_kind,
+            ("market_observation", "vision_observation", "chart_state", "other"),
+        )
+        source_observations.append(
+            SourceObservationIdentity(
+                observation_kind=item.observation_kind,
+                observation_id=item.observation_id,
+                observation_revision=item.observation_revision,
+                field_reference=item.field_reference,
+            )
+        )
+
+    field_states = []
+    for item in value.field_states:
+        _require_choice(
+            "provenance field state",
+            item.state,
+            ("present", "absent", "unknown", "not_applicable", "redacted"),
+        )
+        field_states.append(
+            DomainProvenanceFieldStatus(
+                field_path=item.field_path,
+                state=item.state,
+                reason_code=item.reason_code,
+            )
+        )
+
+    return DomainFindingProvenance(
+        source_observations=tuple(source_observations),
+        evidence_references=tuple(
+            EvidenceIdentity(
+                evidence_kind=item.evidence_kind,
+                evidence_id=item.evidence_id,
+                evidence_revision=item.evidence_revision,
+                field_reference=item.field_reference,
+            )
+            for item in value.evidence_references
+        ),
+        source_records=tuple(
+            SourceRecordIdentity(
+                source_id=item.source_id,
+                source_revision=item.source_revision,
+                record_id=item.record_id,
+                record_revision=item.record_revision,
+            )
+            for item in value.source_records
+        ),
+        input_series=tuple(
+            PriceSeriesIdentity(
+                series_id=item.series_id,
+                series_revision=item.series_revision,
+                instrument_id=item.instrument_id,
+                instrument_revision=item.instrument_revision,
+                timeframe_id=item.timeframe_id,
+                timeframe_revision=item.timeframe_revision,
+                source_id=item.source_id,
+                source_revision=item.source_revision,
+                unit=item.unit,
+            )
+            for item in value.input_series
+        ),
+        temporal=_map_temporal(value.temporal),
+        completeness=value.completeness,
+        field_states=tuple(field_states),
+        missing_reason_codes=value.missing_reason_codes,
+    )
+
+
+def to_domain_analysis_finding(
+    value: ContractAnalysisFinding,
+) -> DomainAnalysisFinding:
+    """Translate one neutral finding DTO into the canonical Domain value.
+
+    All identity/revision, method/measure, lineage, confidence, scope,
+    provenance and temporal fields are preserved. Domain constructors perform
+    semantic validation; unsupported Contract interval closure and invalid
+    Literal values are rejected here. No analytical decision is made.
+    """
+    if not isinstance(value, ContractAnalysisFinding):
+        raise TypeError("value must be a contracts.analysis.AnalysisFinding")
+
+    method = MethodIdentity(
+        method_id=value.method.method_id,
+        method_version=value.method.method_version,
+        method_family=value.method.method_family,
+        parameters=tuple(_map_method_parameter(item) for item in value.method.parameters),
+    )
+    measures = tuple(
+        DomainMeasureReference(
+            measure_id=item.measure_id,
+            measure_version=item.measure_version,
+            owner_id=item.owner_id,
+            owner_version=item.owner_version,
+            parameters=tuple(
+                _map_method_parameter(parameter) for parameter in item.parameters
+            ),
+            unit=item.unit,
+            upstream_measures=tuple(
+                MeasureIdentity(
+                    measure_id=upstream.measure_id,
+                    measure_version=upstream.measure_version,
+                )
+                for upstream in item.upstream_measures
+            ),
+        )
+        for item in value.measures
+    )
+
+    return DomainAnalysisFinding(
+        identity=FindingIdentity(
+            finding_id=value.identity.finding_id,
+            finding_revision=value.identity.finding_revision,
+        ),
+        target_claim=TargetClaimIdentity(
+            claim_id=value.target_claim.claim_id,
+            claim_revision=value.target_claim.claim_revision,
+        ),
+        scope=AnalysisScopeIdentity(
+            instrument_id=value.scope.instrument_id,
+            instrument_revision=value.scope.instrument_revision,
+            timeframe_id=value.scope.timeframe_id,
+            timeframe_revision=value.scope.timeframe_revision,
+        ),
+        finding_family=value.finding_family,
+        finding_type=value.finding_type,
+        method=method,
+        measures=measures,
+        parent_findings=tuple(
+            FindingIdentity(
+                finding_id=item.finding_id,
+                finding_revision=item.finding_revision,
+            )
+            for item in value.parent_findings
+        ),
+        provenance=_map_provenance(value.provenance),
+        confidence=_map_confidence(value.confidence),
+    )
