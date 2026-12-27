@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.60
+- Document version: 0.4.61
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1499,3 +1499,8 @@ The current Contract/Domain method identity is declaration metadata; the Applica
 ## Runtime fail-closed method provenance gate — 2026-12-27
 
 The existing classifier and Confluence consumer now enforce the unresolved method-provenance boundary at runtime, not documentation alone. See [the canonical specification checkpoint](CHART_DRAWING_ANALYSIS_SPECIFICATION.md#runtime-fail-closed-enforcement-for-missing-method-provenance-2026-12-27). Ownership remains unchanged: `domain/analysis/analysis_conflicts.py` owns the pure conservative policy; `domain/analysis/confluence.py` consumes it; the existing reconciliation and Confluence tests remain the test owners. No new schema, registry, module, Port or test owner was added. GAP-ANA-03 remains **OPEN**.
+
+
+## Specialist producer implementation prerequisite — 2026-12-27
+
+A read-back of the assigned specialist owners confirms that the inspected analytical modules are empty or documentation-only, while `intelligence/analysis_engine.py` has no executable coordinator. `finding.py` is a value model, not an algorithm producer. The sequencing and exact inspected scope are recorded in [the canonical analysis specification](CHART_DRAWING_ANALYSIS_SPECIFICATION.md#method-provenance-implementation-sequencing-gate). No method registry or producer-provenance schema should be introduced before an actual specialist implementation and Finding producer exist. GAP-ANA-01 and GAP-ANA-03 remain **OPEN**.
