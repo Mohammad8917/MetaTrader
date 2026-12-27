@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.5.3
+- Document version: 1.5.4
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -450,12 +450,12 @@ The analysis finding Contract now references `MarketTemporalProvenance` from the
 
 ### Contract-to-Domain mapping boundary decision — 2026-12-27
 
-The existing `application/analysis_workflow.py` is assigned as the sole DTO-to-Domain translation boundary; it must preserve all canonical fields and rely on Domain constructors for semantic invariant validation, while explicitly rejecting unsupported interval closure. No separate production mapper module is authorized. `tests/unit/test_analysis_workflow.py` now exists with 12 executable tests for field preservation and fail-closed invalid inputs; consumer integration remains unproven. `domain/analysis/finding.py` remains the canonical Domain model; neither it nor any other Domain module may import Contracts. `intelligence/analysis_engine.py` remains a coordinator and must not implement a competing conversion path. This is an ownership decision, not implementation evidence. GAP-ANA-03 remains OPEN.
+The existing `application/analysis_workflow.py` is assigned as the sole finding-DTO-to-Domain and Domain-pairwise-result-to-Contract translation boundary; it must preserve all canonical fields and rely on Domain constructors for semantic invariant validation, while explicitly rejecting unsupported interval closure. No separate production mapper module is authorized. `tests/unit/test_analysis_workflow.py` now contains 15 executable tests for finding-field preservation, fail-closed invalid inputs and pairwise outcome mapping; consumer integration remains unproven. `domain/analysis/finding.py` remains the canonical Domain model; neither it nor any other Domain module may import Contracts. `intelligence/analysis_engine.py` remains a coordinator and must not implement a competing conversion path. This is an ownership decision, not implementation evidence. GAP-ANA-03 remains OPEN.
 
 
 ### Contract-to-Domain mapping implementation evidence — 2026-12-27
 
-The existing Application owner `application/analysis_workflow.py` now implements `to_domain_analysis_finding`. The mapping preserves all current Contract finding fields, including immutable identities/revisions, method and measure lineage, source/evidence references, instrument/timeframe scope, confidence metadata, completeness/field states, event/observation/ingestion timestamps, interval endpoint provenance and DST fold. Unsupported interval closure and invalid Literal values are rejected; Domain constructors validate temporal and finding invariants. `tests/unit/test_analysis_workflow.py` contains 12 executable tests, including negative cases for scope mismatch, unsupported interval closure, ambiguous local time without fold, naive timestamps, timezone identity mismatch, non-finite confidence and missing temporal container. Exact code commit: `c19eeb3069592e5567d6fbfb624ed6ba69b1815e`; tree: `6178b6bfc0102caf47efea327fbb52b603021cd7`; CI run [52046369719](https://github.com/Mohammad8917/MetaTrader/actions/runs/52046369719) passed on Python 3.13/3.14/3.15. This closes only the isolated mapping implementation/test checkpoint. It does not prove a live specialist producer-to-Application-to-Domain consumer chain, Confluence behavior, independence validation or actual chart-analysis runtime. GAP-ANA-03 remains OPEN.
+The existing Application owner `application/analysis_workflow.py` now implements `to_domain_analysis_finding`. The mapping preserves all current Contract finding fields, including immutable identities/revisions, method and measure lineage, source/evidence references, instrument/timeframe scope, confidence metadata, completeness/field states, event/observation/ingestion timestamps, interval endpoint provenance and DST fold. Unsupported interval closure and invalid Literal values are rejected; Domain constructors validate temporal and finding invariants. `tests/unit/test_analysis_workflow.py` contains 15 executable tests, including pairwise Contract-result mapping and negative cases for scope mismatch, unsupported interval closure, ambiguous local time without fold, naive timestamps, timezone identity mismatch, non-finite confidence and missing temporal container. Exact code commit: `c19eeb3069592e5567d6fbfb624ed6ba69b1815e`; tree: `6178b6bfc0102caf47efea327fbb52b603021cd7`; CI run [52046369719](https://github.com/Mohammad8917/MetaTrader/actions/runs/52046369719) passed on Python 3.13/3.14/3.15. This closes only the isolated mapping implementation/test checkpoint. It does not prove a live specialist producer-to-Application-to-Domain consumer chain, Confluence behavior, independence validation or actual chart-analysis runtime. GAP-ANA-03 remains OPEN.
 
 
 ### Pairwise dependency result-contract hardening — reconciled 2026-12-27
@@ -509,3 +509,14 @@ This hardens Domain value construction only. It does not classify pairwise depen
 - This is pairwise Domain policy evidence only. `COMMON_CAUSAL_INPUT` detection is not implemented; freshness and same-scope conflict producers are not connected; no Contract output mapper or `analysis_engine` consumer chain exists; caller closure attestation is not independently proven; no method-pair independence validation, empirical independence evidence, calibrated confidence aggregation or live MT5 chart-analysis chain is established.
 
 GAP-ANA-03 remains **OPEN**. No pair can receive independent-contribution credit from this checkpoint.
+
+
+### Application mapping of pairwise Confluence outcomes — 2026-12-27
+
+The existing `application/analysis_workflow.py` now implements `to_contract_pairwise_dependency_outcome` alongside the existing finding DTO mapper. It accepts a Domain `PairwiseDependencyAssessment`, requires explicit non-empty comparison ID/revision and policy ID/version from Application context, and maps the exact finding revisions, target claim, instrument/timeframe scope, disposition, reason codes, per-reason evidence references and input-field paths into the existing `contracts/analysis.py` `PairwiseDependencyOutcome` schema.
+
+The mapper does not decide dependence, invent comparison/policy identity, or create validation evidence. The current Domain assessment can emit only `dependent` or `unknown`; `validation_evidence` therefore remains empty. No `INDEPENDENT` outcome can be produced through this path.
+
+The existing `tests/unit/test_analysis_workflow.py` now contains 15 executable tests. Three added cases verify dependent-result evidence preservation, unknown-result mapping without invented validation evidence, and rejection of missing policy identity. Source commit: `eacbc963aa0ec90e53687bbdb121e9d1eee754f6`; final test-fixture correction commit: `507484a537325b761cf71b476f44eb6f9ee538cd`. CI run [52057466187](https://github.com/Mohammad8917/MetaTrader/actions/runs/52057466187) passed compilation, unit tests, contract tests and static architecture guards on CPython 3.13, 3.14 and 3.15.
+
+This closes only the isolated Application mapping behavior. No analysis-engine consumer chain, authoritative graph-closure construction, freshness/conflict integration, common-causal-input detection, method-pair independence validation, empirical independence proof, or end-to-end visual-only MT5 analysis is established. GAP-ANA-03 remains **OPEN**.
