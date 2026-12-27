@@ -560,6 +560,36 @@ class ConfluenceAssessmentTests(unittest.TestCase):
             any("ASSERTION_MISSING" in path for path in evidence.input_field_paths)
         )
 
+    def test_different_propositions_do_not_create_conflict_blocker(self) -> None:
+        start = datetime(2026, 12, 27, 10, 0, tzinfo=timezone.utc)
+        end = datetime(2026, 12, 27, 10, 5, tzinfo=timezone.utc)
+        interval = TemporalIntervalProvenance(
+            SourceTimestamp(start),
+            SourceTimestamp(end),
+        )
+        value = CategoricalAssertionValue("breakout-confirmed", "r1")
+        left = self.finding(
+            "left",
+            assertion=FindingAssertion(
+                "price-breakout", "r2", "supports",
+                value,
+                (EvidenceIdentity("chart_frame", "frame-left", "r1", None),),
+                interval,
+            ),
+        )
+        right = self.finding(
+            "right",
+            assertion=FindingAssertion(
+                "price-reversal", "r1", "contradicts",
+                value,
+                (EvidenceIdentity("chart_frame", "frame-right", "r1", None),),
+                interval,
+            ),
+        )
+        result = self.assess(left, right)
+        self.assertNotIn("SAME_SCOPE_CONFLICT_UNRESOLVED", result.reason_codes)
+        self.assertEqual(result.disposition, "unknown")
+
     def test_consistent_same_scope_assertions_do_not_add_conflict_reason(self) -> None:
         start = datetime(2026, 12, 27, 10, 0, tzinfo=timezone.utc)
         end = datetime(2026, 12, 27, 10, 5, tzinfo=timezone.utc)
