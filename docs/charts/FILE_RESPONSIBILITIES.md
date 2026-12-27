@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.62
+- Document version: 0.4.63
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -414,7 +414,7 @@ The drawing-family modules define platform-neutral geometry/specifications only.
 | domain/charts/drawing/rectangles.py | Axis-aligned price/time rectangle and zone geometry | Supply/demand or support/resistance interpretation, screenshot detection |
 | domain/charts/drawing/shapes.py | Non-specialized polygonal/composite geometry not owned by dedicated shape families | Dedicated rectangle/ellipse/arrow/channel/analytical constructions |
 | domain/charts/drawing/text_objects.py | Text-box/callout bounds, anchor and optional leader geometry | Text-content validation, font metrics or OCR |
-| domain/charts/drawing/trendlines.py | Two-anchor infinite/bounded line equation and explicit extension policy | Trend interpretation, pivot detection or market signals |
+| domain/charts/drawing/trendlines.py | Two-anchor infinite/bounded line equation, explicit extension policy and trendline-specific tick-alignment/precision policy with quantization displacement; retain unrounded anchors | Trend interpretation, pivot detection or market signals |
 | domain/charts/drawing/vertical_lines.py | Timestamp-aligned vertical marker geometry with explicit price extent | Event/session interpretation or time-axis extraction |
 | domain/charts/geometry/coordinates.py | Immutable typed coordinate/anchor values with explicit space, axis, origin and units; PRICE preserves an unrounded estimate and is distinct from a tick-aligned drawing anchor; continuous `CHART_SLOT` remains separate from `TIME` and `BAR_INDEX` | Coordinate conversion, calibration fitting, viewport discovery, implicit tick alignment or treating elapsed timestamps and chart-slot positions as interchangeable |
 | domain/charts/geometry/viewport.py | Immutable visible chart viewport bounds, price/time ranges and viewport identity/version | Screenshot boundary detection, zoom/pan commands or coordinate conversion |
