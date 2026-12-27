@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.4.9
+- Document version: 1.5.0
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -472,3 +472,14 @@ Contract tests: 15 analysis and 9 market-data tests. Exact reviewed code baselin
 ### Canonical Domain finding-invariant hardening — 2026-12-27
 
 The canonical Domain model in `domain/analysis/finding.py` now validates its own observation-kind, provenance-completeness and field-state choices rather than relying solely on the Application Contract mapper. It rejects duplicate provenance field paths and duplicate missing-reason codes, unsupported/non-scalar method-parameter values, non-finite floating-point parameters, and Boolean/non-numeric confidence values. Four additional executable tests cover these invariants in `tests/unit/test_analysis_finding.py` (12 tests in that file after the change). Exact source commit: `e1fd5b6072b47aa12423f46e9c1f34273ccea91f`; test commit: `5acdd1fa862bcf45486876674f313224f05882f4`. CI run [52047682678](https://github.com/Mohammad8917/MetaTrader/actions/runs/52047682678) passed compilation, unit tests, contract tests and architecture guards on CPython 3.13, 3.14 and 3.15. This strengthens the canonical value boundary only; it does not implement lineage graph validation, Confluence or a producer/consumer analysis chain. GAP-ANA-03 remains OPEN.
+
+
+### Confluence lineage-graph validation implementation checkpoint — 2026-12-27
+
+The existing Domain owner `domain/analysis/confluence.py` now contains a pure structural validator for a caller-supplied Finding/Measure lineage snapshot. It checks exact identity/revision resolution, duplicate Finding identities, conflicting definitions for one Measure identity, dangling references when the caller attests closure, unresolved references when closure is incomplete, and directed cycles in both Finding-parent and Measure-upstream graphs. Traversal is iterative and does not rely on Python recursion depth.
+
+The validator requires an explicit `closure_complete` Boolean. A false value emits `INCOMPLETE_GRAPH_SNAPSHOT`; absent references are then reported as unresolved, not dangling. This is a fail-closed classification of the supplied snapshot, but the Boolean is only a caller attestation and is not independent proof of completeness. A trusted snapshot-construction/closure proof remains an integration requirement.
+
+The existing test owner `tests/unit/test_confluence.py` now contains 15 executable test methods for clean graphs, duplicate identities, missing and revision-mismatched references, Finding and Measure cycles, shared versus conflicting Measure definitions, incomplete closure and strict input types. These tests are authored but their execution on the final branch HEAD has not yet been confirmed by CI.
+
+This checkpoint implements graph-integrity validation only. It does not yet implement pairwise dependency classification, source/evidence/series-overlap rules, non-transitive pair assessment, stale/conflict handling, method-pair independence validation, Contract result mapping or analysis-engine consumption. It does not close GAP-ANA-03. No positive INDEPENDENT outcome is justified.
