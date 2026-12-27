@@ -122,7 +122,17 @@ class VisualFrameContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.make_frame(rotation_degrees=45)
         with self.assertRaises(ValueError):
+            self.make_frame(rotation_degrees=True)
+        with self.assertRaises(ValueError):
             self.make_frame(image_origin="center")
+
+    def test_extreme_dimensions_fail_without_integer_overflow_or_allocation(self) -> None:
+        with self.assertRaises(ValueError):
+            self.make_frame(width=10**100, row_stride=3 * 10**100, pixels=b"")
+
+    def test_affine_coefficients_reject_unrepresentably_large_integers(self) -> None:
+        with self.assertRaises(ValueError):
+            ImageToScreenMapping(10**1000, 0.0, 0.0, 1.0, 0.0, 0.0, "top_left")
 
     def test_frame_and_nested_values_are_immutable(self) -> None:
         frame = self.make_frame()

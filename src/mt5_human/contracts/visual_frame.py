@@ -37,7 +37,11 @@ def _non_empty_text(value: object, field_name: str) -> None:
 def _finite_number(value: object, field_name: str) -> None:
     if type(value) not in (int, float):
         raise TypeError(f"{field_name} must be an int or float, not bool or another type")
-    if not math.isfinite(float(value)):
+    try:
+        finite = math.isfinite(float(value))
+    except OverflowError:
+        finite = False
+    if not finite:
         raise ValueError(f"{field_name} must be finite")
 
 
@@ -84,7 +88,7 @@ class ImageToScreenMapping:
     def __post_init__(self) -> None:
         for name in ("m11", "m12", "m21", "m22", "offset_x", "offset_y"):
             _finite_number(getattr(self, name), name)
-        if self.screen_origin not in _ORIGINS:
+        if not isinstance(self.screen_origin, str) or self.screen_origin not in _ORIGINS:
             raise ValueError(f"unsupported screen_origin: {self.screen_origin!r}")
         determinant = self.m11 * self.m22 - self.m12 * self.m21
         if not math.isfinite(determinant) or determinant == 0:
@@ -135,17 +139,17 @@ class VisualFrame:
             raise ValueError("monotonic_time_ns must be non-negative")
         if self.width <= 0 or self.height <= 0:
             raise ValueError("frame dimensions must be positive")
-        if self.pixel_format not in _PIXEL_FORMATS:
+        if not isinstance(self.pixel_format, str) or self.pixel_format not in _PIXEL_FORMATS:
             raise ValueError(f"unsupported pixel_format: {self.pixel_format!r}")
-        if self.color_space not in _COLOR_SPACES:
+        if not isinstance(self.color_space, str) or self.color_space not in _COLOR_SPACES:
             raise ValueError(f"unsupported color_space: {self.color_space!r}")
         if self.pixel_format == "GRAY8" and self.color_space != "GRAY":
             raise ValueError("GRAY8 requires the GRAY color space")
         if self.pixel_format != "GRAY8" and self.color_space == "GRAY":
             raise ValueError("RGB/BGR pixel formats require a color RGB color space")
-        if self.rotation_degrees not in _ROTATIONS:
+        if type(self.rotation_degrees) is not int or self.rotation_degrees not in _ROTATIONS:
             raise ValueError(f"unsupported rotation_degrees: {self.rotation_degrees!r}")
-        if self.image_origin not in _ORIGINS:
+        if not isinstance(self.image_origin, str) or self.image_origin not in _ORIGINS:
             raise ValueError(f"unsupported image_origin: {self.image_origin!r}")
         if not isinstance(self.image_to_screen, ImageToScreenMapping):
             raise TypeError("image_to_screen must be an ImageToScreenMapping")
