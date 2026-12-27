@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.47
+- Document version: 0.4.48
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
