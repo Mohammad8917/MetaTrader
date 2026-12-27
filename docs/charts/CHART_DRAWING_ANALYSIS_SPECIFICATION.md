@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.5.15
+- Document version: 1.5.16
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -556,7 +556,7 @@ The existing pure Domain owner `analysis_conflicts.py` now implements `assess_sa
 - Opposing `supports`/`contradicts` stances with all prerequisites satisfied produce `conflict`; identical decisive stance/value produces `consistent`.
 - Missing assertions/evidence/intervals, interval mismatch, stale/unknown/missing freshness, non-decisive stances, incompatible values or unvalidated method differences remain `unresolved`.
 - Numeric values use exact typed equality only. No tolerance, rounding, unit conversion, overlapping-range interpretation or cross-method compatibility is inferred.
-- This is an isolated classifier only. It is not yet invoked by Confluence, does not emit the Contract reason `SAME_SCOPE_CONFLICT_UNRESOLVED`, and does not resolve multi-timeframe conflicts.
+- The classifier is invoked by Domain Confluence for exact target/scope pairs, and its unresolved/conflict reason is preserved through the existing Application mapper and Contract. Proposition mismatches are excluded from this classifier rather than treated as unresolved conflicts. Multi-timeframe reconciliation remains separate and open.
 
 The existing test owners now contain 20 Domain Finding tests, 18 Application mapping tests and 14 executable same-scope conflict tests. CI run [52058759845](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058759845) passed CPython 3.13, 3.14 and 3.15, including compilation, unit tests, contract tests and architecture guards for the classifier/test commit. Assertion-schema CI run [52058501805](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058501805) passed the same three Python versions.
 
@@ -581,7 +581,7 @@ The existing Domain Confluence pairwise assessment now invokes the isolated same
 
 A consistent assertion comparison removes only the conflict blocker; it does not establish independence. Missing assertion or freshness data remains unresolved. Numeric tolerances, unit conversion and cross-method compatibility are not inferred. Integration commit: `e95d88d9dbf187a2f37bbd16ec55695bdc7331a4`.
 
-The first integration CI run [52059071010](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059071010) failed because an Application test still asserted the pre-integration reason-code tuple. The test expectation is being corrected; this run is not accepted as passing evidence.
+The first integration CI run [52059071010](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059071010) failed because an Application test still asserted the pre-integration reason-code tuple. The expectation was corrected; subsequent CI run [52059333848](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059333848) passed all three Python 3.13/3.14/3.15 jobs. The failed run remains recorded as historical evidence.
 
 **Still open:** authoritative freshness acquisition/trust; mandatory freshness coverage; method-pair compatibility validation; numeric comparator semantics; timeframe reconciliation; analysis-engine consumer chain; end-to-end visual-only MT5 analysis. GAP-ANA-03 remains **OPEN**.
 
@@ -590,14 +590,14 @@ The first integration CI run [52059071010](https://github.com/Mohammad8917/MetaT
 
 The Domain result object now enforces a closed reason-code set and coherent status/reason combinations: `conflict` is reserved for opposing assertion stances, `consistent` for aligned assertions, and all other reasons require `unresolved`. It also requires canonical finding identity order, non-empty input-field provenance, and explicit evidence references for decisive conflict/consistent outcomes. Reversed input order is tested for deterministic symmetry. This hardening does not expand method compatibility or numeric comparison semantics.
 
-Parent baseline: `e9a51698f386d3e6dbe030cc9896bfe6025085b7`. Validation is pending; GAP-ANA-03 remains **OPEN**.
+Parent baseline: `e9a51698f386d3e6dbe030cc9896bfe6025085b7`. This checkpoint was subsequently validated on the hardened baseline by CI run [52059333848](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059333848), successful on Python 3.13, 3.14 and 3.15. GAP-ANA-03 remains **OPEN**.
 
 
 ### Proposition identity boundary correction — 2026-12-27
 
 A pair with the same target-claim and instrument/timeframe scope but a different proposition identity or revision is outside the same-proposition comparison domain. The classifier returns `None` for this case; it does not manufacture an unresolved conflict assessment or add a Confluence conflict blocker. The existing reconciliation test now verifies this exclusion. This aligns runtime behavior with the classifier's documented boundary and the responsibility register. It does not imply that different propositions are consistent or independent.
 
-The prior value-object hardening commit `fa6e4520fd4f91ef7134c9b8df2509047e90e1c2` was independently validated by CI run [52059333848](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059333848), with all CPython 3.13, 3.14 and 3.15 jobs successful. This correction requires its own CI validation. GAP-ANA-03 remains **OPEN**.
+The prior value-object hardening commit `fa6e4520fd4f91ef7134c9b8df2509047e90e1c2` was independently validated by CI run [52059333848](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059333848), with all CPython 3.13, 3.14 and 3.15 jobs successful. The proposition-boundary correction and its Confluence consumer regression test subsequently passed CI run [52059766328](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059766328) on Python 3.13, 3.14 and 3.15. GAP-ANA-03 remains **OPEN**.
 
 
 The existing Confluence test owner now also proves the consumer-level boundary: two findings with the same target claim/scope but different proposition identities do not emit `SAME_SCOPE_CONFLICT_UNRESOLVED`. Their pairwise disposition remains `unknown`; the test does not infer consistency or independence. CI run [52059766328](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059766328) passed all three Python 3.13/3.14/3.15 jobs, including compilation, unit tests, contract tests and architecture guards for the classifier-boundary correction.
@@ -608,4 +608,4 @@ The existing Confluence test owner now also proves the consumer-level boundary: 
 The same-scope conflict classifier no longer relies on Python dataclass equality alone for method parameters. It compares method ID, version, family, declared parameter order, parameter names and units, and requires exact scalar runtime type plus value equality. This prevents Python cross-type numeric equality (for example True == 1 and 1 == 1.0) from treating distinct parameter configurations as the same method identity. A type mismatch remains METHOD_COMPARISON_UNVALIDATED and therefore unresolved; no cross-method compatibility is inferred. Existing tests cover both cross-type pairs and an exact typed match. This does not establish method implementation provenance or empirical compatibility. GAP-ANA-03 remains OPEN.
 
 
-The first CI run for the type-sensitive method comparison (run [52060151455](https://github.com/Mohammad8917/MetaTrader/actions/runs/52060151455)) exposed a test-fixture error: the exact-typed control case used two supporting stances while asserting a conflict. The production comparison passed compilation; the test's expected outcome was invalid. The fixture is corrected to use opposing stances while retaining identical typed method parameters. The failed run is retained as evidence and is not counted as passing validation; a fresh CI run is required.
+The first CI run for the type-sensitive method comparison (run [52060151455](https://github.com/Mohammad8917/MetaTrader/actions/runs/52060151455)) exposed a test-fixture error: the exact-typed control case used two supporting stances while asserting a conflict. The production comparison passed compilation; the test's expected outcome was invalid. The fixture was corrected to use opposing stances while retaining identical typed method parameters. The failed run is retained as historical evidence. The corrected branch passed CI run [52060212218](https://github.com/Mohammad8917/MetaTrader/actions/runs/52060212218) on Python 3.13, 3.14 and 3.15.
