@@ -421,8 +421,8 @@ def assess_pairwise_dependency(
             add_reason(
                 "INPUT_STALE",
                 paths=(
-                    f"{freshness_path}.status",
-                    f"{freshness_path}.reason_code",
+                    f"{freshness_path}.status@{assessment.status}",
+                    f"{freshness_path}.reason_code@{assessment.reason_code}",
                     f"{freshness_path}.observed_at",
                     f"{freshness_path}.reference_at",
                     f"{freshness_path}.policy.policy_id@{assessment.policy.policy_id}",
@@ -432,8 +432,8 @@ def assess_pairwise_dependency(
         elif assessment.status == "unknown":
             freshness_uncertainty_paths.update(
                 (
-                    f"{freshness_path}.status",
-                    f"{freshness_path}.reason_code",
+                    f"{freshness_path}.status@{assessment.status}",
+                    f"{freshness_path}.reason_code@{assessment.reason_code}",
                     f"{freshness_path}.observed_at",
                     f"{freshness_path}.reference_at",
                 )

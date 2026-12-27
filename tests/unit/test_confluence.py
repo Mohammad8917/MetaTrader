@@ -418,7 +418,7 @@ class ConfluenceAssessmentTests(unittest.TestCase):
         )
         left = self.finding("left")
         right = self.finding("right")
-        with self.assertRaisesRegex(ValueError, "only have one"):
+        with self.assertRaisesRegex(ValueError, "one freshness assessment"):
             self.assess(
                 left,
                 right,
