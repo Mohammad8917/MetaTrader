@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.5.14
+- Document version: 1.5.15
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -601,3 +601,8 @@ The prior value-object hardening commit `fa6e4520fd4f91ef7134c9b8df2509047e90e1c
 
 
 The existing Confluence test owner now also proves the consumer-level boundary: two findings with the same target claim/scope but different proposition identities do not emit `SAME_SCOPE_CONFLICT_UNRESOLVED`. Their pairwise disposition remains `unknown`; the test does not infer consistency or independence. CI run [52059766328](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059766328) passed all three Python 3.13/3.14/3.15 jobs, including compilation, unit tests, contract tests and architecture guards for the classifier-boundary correction.
+
+
+### Type-sensitive method parameter identity — 2026-12-27
+
+The same-scope conflict classifier no longer relies on Python dataclass equality alone for method parameters. It compares method ID, version, family, declared parameter order, parameter names and units, and requires exact scalar runtime type plus value equality. This prevents Python cross-type numeric equality (for example True == 1 and 1 == 1.0) from treating distinct parameter configurations as the same method identity. A type mismatch remains METHOD_COMPARISON_UNVALIDATED and therefore unresolved; no cross-method compatibility is inferred. Existing tests cover both cross-type pairs and an exact typed match. This does not establish method implementation provenance or empirical compatibility. GAP-ANA-03 remains OPEN.
