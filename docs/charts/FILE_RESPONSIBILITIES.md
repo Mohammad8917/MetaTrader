@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.57
+- Document version: 0.4.58
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1394,7 +1394,7 @@ The existing `application/analysis_workflow.py` is the single mapping boundary: 
 - The existing `tests/unit/test_analysis_workflow.py` now contains 15 executable tests. Three new cases cover dependent-result mapping with reason evidence preservation, unknown-result mapping without invented validation evidence, and rejection of missing policy identity.
 - CI run [52057466187](https://github.com/Mohammad8917/MetaTrader/actions/runs/52057466187) completed with `success` for the final test commit on CPython 3.13, 3.14 and 3.15; compilation, unit tests, contract tests and static architecture guards passed.
 
-**Still open:** no analysis-engine consumer chain invokes the mapper/policy end-to-end; caller-supplied graph closure is not independently proven; freshness and same-scope conflict producers are not integrated; common-causal-input detection is absent; method-pair independence validation and empirical validation are absent; no positive `INDEPENDENT` result is justified. GAP-ANA-03 remains **OPEN**.
+**Still open:** no analysis-engine consumer chain invokes the mapper/policy end-to-end; caller-supplied graph closure is not independently proven; common-causal-input detection is absent; method-pair independence validation and empirical validation are absent; no positive `INDEPENDENT` result is justified. Freshness and same-scope conflict integration were completed in later dated checkpoints below. GAP-ANA-03 remains **OPEN**.
 
 
 ## Deterministic market-data freshness implementation checkpoint — 2026-12-27
@@ -1407,7 +1407,7 @@ The existing `application/analysis_workflow.py` is the single mapping boundary: 
 - The existing `tests/unit/test_market_data_freshness.py` now contains 11 executable tests. No new module or test-owner path was created.
 - CI run [52057734849](https://github.com/Mohammad8917/MetaTrader/actions/runs/52057734849) completed successfully on CPython 3.13, 3.14 and 3.15; compilation, unit tests, contract tests and static architecture guards passed.
 
-**Still open:** freshness assessment is not yet passed into Confluence and does not yet produce the ANA-03 `INPUT_STALE` pairwise reason. Freshness policy is not a same-timeframe stream-state machine and does not prove any real source timestamp is trustworthy. GAP-ANA-03 and GAP-TEMP-01 remain **OPEN**.
+**Historical status at this checkpoint:** freshness had not yet been passed into Confluence. This was superseded by the later Pairwise freshness-evidence integration checkpoint below (CI run [52058013773](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058013773)). Freshness policy is still not a same-timeframe stream-state machine and does not prove that any real source timestamp is trustworthy. GAP-ANA-03 and GAP-TEMP-01 remain **OPEN**.
 
 
 ## Pairwise freshness-evidence integration checkpoint — 2026-12-27
@@ -1467,7 +1467,7 @@ The existing `application/analysis_workflow.py` is the single mapping boundary: 
 
 - `ConflictAssessment` now rejects unknown reason codes, incoherent status/reason combinations, non-canonical finding-pair ordering, empty input-path evidence, and decisive conflict/consistent results without source evidence.
 - Existing reconciliation tests now exercise invalid value-object construction and pair-order symmetry. No new module or test-owner path was introduced.
-- Validation is pending for the resulting commit; no CI success is claimed here.
+- At this checkpoint, CI validation was pending. The subsequent hardened baseline `fa6e4520fd4f91ef7134c9b8df2509047e90e1c2` passed CI run [52059333848](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059333848) across Python 3.13, 3.14 and 3.15.
 
 GAP-ANA-03 remains **OPEN**.
 
@@ -1488,4 +1488,4 @@ GAP-ANA-03 remains **OPEN**.
 - This is a conservative identity comparison only; it does not prove implementation provenance or cross-method compatibility. GAP-ANA-03 remains OPEN.
 
 
-- CI run [52060151455](https://github.com/Mohammad8917/MetaTrader/actions/runs/52060151455) initially failed in the exact-typed control test because both fixture findings had the same supporting stance while the test expected a conflict. The fixture has been corrected to use opposing stances. This failed run is retained and does not count as validation; fresh CI is pending.
+- CI run [52060151455](https://github.com/Mohammad8917/MetaTrader/actions/runs/52060151455) initially failed in the exact-typed control test because both fixture findings had the same supporting stance while the test expected a conflict. The fixture was corrected to use opposing stances. The failed run is retained as historical evidence; corrected CI run [52060212218](https://github.com/Mohammad8917/MetaTrader/actions/runs/52060212218) passed Python 3.13, 3.14 and 3.15.
