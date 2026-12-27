@@ -209,6 +209,42 @@ class AnalysisContractTests(unittest.TestCase):
                 ),
             )
 
+    def test_reason_evidence_requires_a_supporting_reference_or_input_path(self) -> None:
+        with self.assertRaisesRegex(ValueError, "identify evidence or an input field"):
+            DependencyReasonEvidence("SHARED_PRIMARY_ORIGIN", (), ())
+
+    def test_independent_disposition_requires_validation_evidence(self) -> None:
+        with self.assertRaisesRegex(ValueError, "requires validation evidence"):
+            PairwiseDependencyOutcome(
+                "comparison-independent-1", "r1", self.finding_ref,
+                self.parent_ref, "scope-1", "scope-r1", self.claim_ref,
+                "policy-1", "1", "independent", ("INDEPENDENCE_VALIDATED",),
+                (),
+                (
+                    DependencyReasonEvidence(
+                        "INDEPENDENCE_VALIDATED", (), ("method_pair_validation",)
+                    ),
+                ),
+            )
+
+    def test_independent_disposition_cannot_include_shared_origin_reason(self) -> None:
+        with self.assertRaisesRegex(ValueError, "cannot be marked independent"):
+            PairwiseDependencyOutcome(
+                "comparison-independent-2", "r1", self.finding_ref,
+                self.parent_ref, "scope-1", "scope-r1", self.claim_ref,
+                "policy-1", "1", "independent",
+                ("INDEPENDENCE_VALIDATED", "SHARED_PRIMARY_ORIGIN"),
+                (self.evidence_ref,),
+                (
+                    DependencyReasonEvidence(
+                        "INDEPENDENCE_VALIDATED", (self.evidence_ref,), ()
+                    ),
+                    DependencyReasonEvidence(
+                        "SHARED_PRIMARY_ORIGIN", (self.evidence_ref,), ()
+                    ),
+                ),
+            )
+
     def test_measure_retains_versioned_upstream_measure_references(self) -> None:
         self.assertEqual(
             self.measure.upstream_measures,
