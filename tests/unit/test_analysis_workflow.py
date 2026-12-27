@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 from dataclasses import replace
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from mt5_human.application.analysis_workflow import (
@@ -34,7 +34,12 @@ from mt5_human.contracts.market_data import (
     TimestampProvenance,
 )
 from mt5_human.domain.analysis.confluence import assess_pairwise_dependency
+from mt5_human.domain.market_data.data_freshness import (
+    FreshnessPolicy,
+    assess_freshness,
+)
 from mt5_human.domain.market_data.temporal import (
+    SourceTimestamp,
     AmbiguousLocalTimeError,
     InconsistentTimezoneProvenanceError,
     NaiveDateTimeError,
@@ -292,6 +297,81 @@ class AnalysisWorkflowMappingTests(unittest.TestCase):
                 policy_id="policy",
                 policy_version=" ",
             )
+
+
+    def test_stale_freshness_reason_maps_to_pairwise_contract(self) -> None:
+        sparse_provenance = replace(
+            self.finding.provenance,
+            source_observations=(),
+            evidence_references=(),
+            source_records=(),
+            input_series=(),
+            temporal=MarketTemporalProvenance(None, None, None, None),
+            completeness="unknown",
+            field_states=(),
+        )
+        left_contract = replace(
+            self.finding,
+            identity=FindingReference("finding-left", "r1"),
+            parent_findings=(),
+            measures=(),
+            provenance=sparse_provenance,
+        )
+        right_contract = replace(
+            self.finding,
+            identity=FindingReference("finding-right", "r1"),
+            parent_findings=(),
+            measures=(),
+            provenance=sparse_provenance,
+        )
+        left = to_domain_analysis_finding(left_contract)
+        right = to_domain_analysis_finding(right_contract)
+        reference = SourceTimestamp(
+            datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc),
+            source_clock_id="reference",
+            source_timezone_id="Etc/UTC",
+            source_utc_offset_seconds=0,
+        )
+        observed = SourceTimestamp(
+            reference.value - timedelta(seconds=10),
+            source_clock_id="source",
+            source_timezone_id="Etc/UTC",
+            source_utc_offset_seconds=0,
+        )
+        freshness = assess_freshness(
+            observed,
+            reference_at=reference,
+            policy=FreshnessPolicy(
+                "quote-freshness",
+                "v1",
+                timedelta(seconds=5),
+                timedelta(seconds=30),
+            ),
+        )
+        assessment = assess_pairwise_dependency(
+            left,
+            right,
+            findings=(left, right),
+            closure_complete=True,
+            freshness_assessments=((left.identity, freshness),),
+        )
+        outcome = to_contract_pairwise_dependency_outcome(
+            assessment,
+            comparison_id="comparison-stale",
+            comparison_revision="r1",
+            policy_id="lineage-policy",
+            policy_version="1",
+        )
+
+        self.assertEqual(outcome.disposition, "unknown")
+        self.assertIn("INPUT_STALE", outcome.reason_codes)
+        stale_evidence = next(
+            item for item in outcome.reason_evidence
+            if item.reason_code == "INPUT_STALE"
+        )
+        self.assertTrue(
+            any("policy.policy_version@v1" in path for path in stale_evidence.input_field_paths)
+        )
 
     def test_mapping_preserves_all_finding_identity_and_method_lineage(self) -> None:
         result = to_domain_analysis_finding(self.finding)
