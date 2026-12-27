@@ -544,9 +544,11 @@ class ConfluenceAssessmentTests(unittest.TestCase):
         self.assertEqual(conflict_evidence.evidence_references, ())
         self.assertIn("left.method", conflict_evidence.input_field_paths)
         self.assertIn("right.method", conflict_evidence.input_field_paths)
-        self.assertIn(
-            "METHOD_COMPARISON_UNVALIDATED",
-            conflict_evidence.input_field_paths[0] + " " + " ".join(conflict_evidence.input_field_paths),
+        self.assertTrue(
+            any(
+                "reason_code@METHOD_COMPARISON_UNVALIDATED" in path
+                for path in conflict_evidence.input_field_paths
+            )
         )
 
     def test_unresolved_assertion_comparison_blocks_confluence(self) -> None:
