@@ -192,16 +192,6 @@ def assess_same_scope_conflict(
     ):
         return None
 
-    # Method identity is currently caller-declared metadata only. There is
-    # no producer-to-approved-implementation binding in AnalysisFinding, so
-    # both a declared match and mismatch are insufficient for a decisive
-    # same-method assertion comparison.
-    return ConflictAssessment(
-        left.identity, right.identity, left.target_claim,
-        "unresolved", "METHOD_COMPARISON_UNVALIDATED", (),
-        ("left.method", "right.method"),
-    )
-
 
     left_interval = left_assertion.reference_interval
     right_interval = right_assertion.reference_interval
@@ -310,12 +300,11 @@ def assess_same_scope_conflict(
         "left.freshness_assessment.status",
         "right.freshness_assessment.status",
     )
-    if left_assertion.stance != right_assertion.stance:
-        return ConflictAssessment(
-            left.identity, right.identity, left.target_claim,
-            "conflict", "OPPOSING_ASSERTION_STANCES", evidence, paths,
-        )
+    # All declared fields and prerequisites may be internally consistent,
+    # but no producer-to-approved-implementation binding exists. Do not let
+    # matching metadata turn that into a decisive conflict/consistency result.
     return ConflictAssessment(
         left.identity, right.identity, left.target_claim,
-        "consistent", "ASSERTIONS_ALIGNED", evidence, paths,
+        "unresolved", "METHOD_COMPARISON_UNVALIDATED", (),
+        ("left.method", "right.method"),
     )
