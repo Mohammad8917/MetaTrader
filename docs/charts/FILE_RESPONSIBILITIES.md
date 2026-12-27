@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.52
+- Document version: 0.4.53
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1442,8 +1442,20 @@ The existing `application/analysis_workflow.py` is the single mapping boundary: 
 - The existing Contract and Domain Finding owners now define versioned proposition identity, explicit conclusion stance, tagged categorical/Boolean/numeric/numeric-range values, evidence references and optional exact reference interval. The Application mapper preserves this data losslessly.
 - The existing `domain/analysis/analysis_conflicts.py` owns a pure, conservative same-scope classifier. It compares exact target claim, proposition, instrument/timeframe scope and reference interval; it requires identical method identity/parameters, explicit current freshness for both findings, non-empty evidence and identical typed values.
 - Opposing decisive stances yield `conflict`; same decisive stance and identical value yield `consistent`. Missing, stale, ambiguous, incompatible or unvalidated conditions fail closed to `unresolved`; mismatched target/scope/proposition is outside the classifier.
-- Numeric tolerance, rounding, unit conversion and cross-method compatibility are deliberately not invented. No Confluence or Contract pairwise conflict integration is claimed.
+- Numeric tolerance, rounding, unit conversion and cross-method compatibility are deliberately not invented. The classifier is now consumed by Domain Confluence, and the resulting `SAME_SCOPE_CONFLICT_UNRESOLVED` reason is preserved through the existing Application pairwise mapper and Contract reason-code schema.
 - Existing tests: 20 Domain Finding tests, 18 Application mapping tests and 14 same-scope conflict tests. No new test-owner path was created.
 - CI run [52058759845](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058759845) passed all three CPython 3.13/3.14/3.15 jobs, including compilation, unit tests, contract tests and architecture guards.
 
-**Still open:** caller-supplied freshness is not proof of source timestamp truth; freshness is not mandatory for every finding; no method compatibility registry or numeric comparison semantics; no conflict integration into Confluence or pairwise Contract; no timeframe reconciliation integration or end-to-end analysis consumer chain. GAP-ANA-03 remains **OPEN**.
+**Still open:** caller-supplied freshness is not proof of source timestamp truth; freshness is not mandatory for every finding; no method compatibility registry or numeric comparison semantics; no timeframe reconciliation integration or end-to-end analysis consumer chain. GAP-ANA-03 remains **OPEN**.
+
+
+## Same-scope conflict gating in pairwise Confluence — 2026-12-27
+
+**Exact source baseline:** branch `feature/chart-architecture-foundation`; integration commit `e95d88d9dbf187a2f37bbd16ec55695bdc7331a4`.
+
+- `domain/analysis/confluence.py` now calls the existing pure same-scope classifier for exact target/scope pairs and records both opposing conflicts and unresolved comparisons as `SAME_SCOPE_CONFLICT_UNRESOLVED` with the classifier's reason and source evidence/input paths.
+- The existing Application mapper and Contract reason-code schema preserve this reason without fabricating `validation_evidence`; the disposition remains `unknown` unless positive lineage proves `dependent`. No `independent` outcome is introduced.
+- A consistent assertion pair adds no conflict-blocking reason, but it does not prove independence. Missing assertions and freshness remain unresolved and block independent-contribution credit.
+- CI run [52059071010](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059071010) exposed one stale Application expectation: the test omitted the newly required unresolved-conflict reason. That run failed in unit tests on CPython 3.13, 3.14 and 3.15; this is recorded as a failed validation, not a pass.
+
+**Still open:** authoritative freshness acquisition/trust, mandatory freshness coverage, method-pair compatibility validation, numeric comparison semantics, timeframe reconciliation, and end-to-end analysis consumer chain. GAP-ANA-03 remains **OPEN**.

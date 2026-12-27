@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.5.10
+- Document version: 1.5.11
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -560,7 +560,7 @@ The existing pure Domain owner `analysis_conflicts.py` now implements `assess_sa
 
 The existing test owners now contain 20 Domain Finding tests, 18 Application mapping tests and 14 executable same-scope conflict tests. CI run [52058759845](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058759845) passed CPython 3.13, 3.14 and 3.15, including compilation, unit tests, contract tests and architecture guards for the classifier/test commit. Assertion-schema CI run [52058501805](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058501805) passed the same three Python versions.
 
-**Still open:** no authoritative source timestamp trust/acquisition; freshness is caller-supplied; no method-compatibility registry; no numeric comparator semantics; no Confluence conflict integration; no pairwise Contract emission of unresolved conflicts; no analysis-engine consumer chain or end-to-end visual-only MT5 analysis. GAP-ANA-03 remains **OPEN**.
+**Still open:** no authoritative source timestamp trust/acquisition; freshness is caller-supplied; no method-compatibility registry; no numeric comparator semantics; no timeframe reconciliation integration; no analysis-engine consumer chain or end-to-end visual-only MT5 analysis. GAP-ANA-03 remains **OPEN**.
 
 
 ### Pairwise freshness evidence hardening — 2026-12-27
@@ -573,3 +573,14 @@ Unknown freshness provenance must remain visible even when the pair is already p
 - Hardening commit: `8e2348ad90bc9a51deb2ffd900f72bb804eaf8f8`. CI run [52058127302](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058127302) passed all three Python 3.13/3.14/3.15 jobs, including compilation, unit tests, contract tests and architecture guards.
 
 The caller still controls which freshness assessments are supplied. Missing assessments are not evidence of current data, and no source timestamp trust or real-time acquisition is established.
+
+
+### Same-scope conflict gating in pairwise Confluence — 2026-12-27
+
+The existing Domain Confluence pairwise assessment now invokes the isolated same-scope assertion classifier for findings whose versioned target claim and complete instrument/timeframe scope match. Opposing stances and unresolved assertion comparisons are preserved as `SAME_SCOPE_CONFLICT_UNRESOLVED` with per-reason evidence and input-field paths; they cannot receive independent-contribution credit. The existing Application mapper preserves the new reason through the Contract DTO, while `validation_evidence` remains empty because no method-pair independence validation has been established.
+
+A consistent assertion comparison removes only the conflict blocker; it does not establish independence. Missing assertion or freshness data remains unresolved. Numeric tolerances, unit conversion and cross-method compatibility are not inferred. Integration commit: `e95d88d9dbf187a2f37bbd16ec55695bdc7331a4`.
+
+The first integration CI run [52059071010](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059071010) failed because an Application test still asserted the pre-integration reason-code tuple. The test expectation is being corrected; this run is not accepted as passing evidence.
+
+**Still open:** authoritative freshness acquisition/trust; mandatory freshness coverage; method-pair compatibility validation; numeric comparator semantics; timeframe reconciliation; analysis-engine consumer chain; end-to-end visual-only MT5 analysis. GAP-ANA-03 remains **OPEN**.

@@ -272,7 +272,17 @@ class AnalysisWorkflowMappingTests(unittest.TestCase):
         self.assertEqual(outcome.disposition, "unknown")
         self.assertEqual(
             outcome.reason_codes,
-            ("INDEPENDENCE_VALIDATION_INSUFFICIENT",),
+            (
+                "INDEPENDENCE_VALIDATION_INSUFFICIENT",
+                "SAME_SCOPE_CONFLICT_UNRESOLVED",
+            ),
+        )
+        conflict_evidence = next(
+            item for item in outcome.reason_evidence
+            if item.reason_code == "SAME_SCOPE_CONFLICT_UNRESOLVED"
+        )
+        self.assertTrue(
+            any("ASSERTION_MISSING" in path for path in conflict_evidence.input_field_paths)
         )
         self.assertEqual(outcome.validation_evidence, ())
 
