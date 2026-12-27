@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.5.18
+- Document version: 1.5.19
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -645,3 +645,25 @@ The existing classifier has now been made fail-closed:
 - No new Contract field, method registry, production module, Port or test owner was added. The existing Finding, Contract and Application boundaries remain unchanged.
 
 This is deliberately conservative and temporarily disables decisive same-scope conflict/consistency classification. Re-enabling it requires the provenance acceptance criteria in the preceding section, not merely a matching method ID/version or an unbound digest. GAP-ANA-03 remains **OPEN**.
+
+
+### Method provenance implementation sequencing gate — 2026-12-27
+
+A repository read-back of the existing analysis owners confirms that method provenance cannot yet be implemented as a meaningful producer-to-artifact binding because the specialist producers and top-level runtime consumer are not implemented. This is not merely an absent metadata field:
+
+- The inspected specialist owners `market_structure.py`, `trend_analysis.py`, `market_bias.py`, `momentum.py`, `volatility.py`, `price_action.py`, `chart_patterns.py`, `support_resistance.py`, `supply_demand.py`, `liquidity.py` and `entry_exit_levels.py` contain no executable functions or classes at this checkpoint; they are empty or documentation-only.
+- `intelligence/analysis_engine.py` contains an acceptance-oriented module docstring but no executable coordinator, functions or classes.
+- `domain/analysis/finding.py` is the canonical value model; it does not implement specialist algorithms or identify an executable producer.
+- `contracts/analysis.py` and `application/analysis_workflow.py` define and map metadata, but the mapping operation is not evidence that a specialist algorithm actually ran.
+
+The sequencing dependency is therefore:
+
+1. Close the relevant part of GAP-ANA-01 by implementing a specific specialist algorithm in its already assigned owner, with exact inputs/units, parameters, formula/predicates, boundary and missing/stale behavior, limitations and independent hand-calculated reference vectors.
+2. Establish the actual producer path that invokes that implementation and creates a canonical Finding from validated, provenance-bearing inputs.
+3. Only then define the smallest canonical producer-to-method-definition/artifact binding needed to prove which reviewed implementation and build produced that Finding. Keep method definition ownership with the existing specialist owner or an explicitly approved existing canonical owner; do not create a speculative parallel registry.
+4. Verify immutable version-to-artifact mapping, parameter schema/serialization, dependency/build identity, tamper/change detection and fail-closed behavior with executable tests and independent reference evidence.
+5. Re-enable decisive same-scope conflict/consistency classification only after the binding is present and validated for both compared findings.
+
+Until these prerequisites exist, a digest, version string, Docstring, empty owner module, Contract mapper or synthetic unit-test fixture cannot establish implementation provenance. The runtime classifier must remain `unresolved / METHOD_COMPARISON_UNVALIDATED` for otherwise eligible same-scope assertions. This gate does not authorize implementation of all specialists at once or creation of a new method registry.
+
+**Status:** specialist analytical implementation coverage is **UNPROVEN / NOT IMPLEMENTED** for the inspected owners; producer-to-method provenance is **UNPROVEN**; GAP-ANA-01 and GAP-ANA-03 remain **OPEN**.
