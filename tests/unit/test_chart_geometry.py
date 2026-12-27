@@ -70,7 +70,7 @@ class TimeAxisScaleTests(unittest.TestCase):
         self.assertEqual(scale.visible_start, self.start)
 
     def test_elapsed_time_rejects_bar_identity_or_anchors(self) -> None:
-        anchor = BarSlotAnchor(0, self.start, Decimal("0"))
+        anchor = BarSlotAnchor(0, self.start, Decimal("0"), "bar_open_time")
         with self.assertRaisesRegex(ValueError, "series/frame"):
             TimeAxisScale(
                 "t", self.start, self.end, "elapsed_time", series_id="series"
@@ -108,8 +108,8 @@ class TimeAxisScaleTests(unittest.TestCase):
         first_time = datetime(2026, 10, 25, 2, 30, tzinfo=berlin, fold=0)
         second_time = datetime(2026, 10, 25, 2, 30, tzinfo=berlin, fold=1)
         anchors = (
-            BarSlotAnchor(10, first_time, Decimal("0")),
-            BarSlotAnchor(11, second_time, Decimal("1")),
+            BarSlotAnchor(10, first_time, Decimal("0"), "bar_open_time"),
+            BarSlotAnchor(11, second_time, Decimal("1"), "bar_open_time"),
         )
 
         scale = TimeAxisScale(
@@ -124,8 +124,8 @@ class TimeAxisScaleTests(unittest.TestCase):
         later_instant = datetime(2026, 10, 25, 2, 45, tzinfo=berlin, fold=1)
         earlier_instant = datetime(2026, 10, 25, 2, 50, tzinfo=berlin, fold=0)
         anchors = (
-            BarSlotAnchor(10, later_instant, Decimal("0")),
-            BarSlotAnchor(11, earlier_instant, Decimal("1")),
+            BarSlotAnchor(10, later_instant, Decimal("0"), "bar_open_time"),
+            BarSlotAnchor(11, earlier_instant, Decimal("1"), "bar_open_time"),
         )
 
         with self.assertRaisesRegex(ValueError, "timestamps"):
@@ -134,10 +134,27 @@ class TimeAxisScaleTests(unittest.TestCase):
                 series_id="series", frame_id="frame", bar_slot_anchors=anchors,
             )
 
+    def test_bar_slots_reject_mixed_timestamp_roles(self) -> None:
+        anchors = (
+            BarSlotAnchor(1, self.start, Decimal("0"), "bar_open_time"),
+            BarSlotAnchor(2, self.end, Decimal("1"), "bar_close_time"),
+        )
+
+        with self.assertRaisesRegex(ValueError, "consistent timestamp role"):
+            TimeAxisScale(
+                "mixed-role", self.start, self.end, "bar_slots",
+                series_id="series", frame_id="frame", bar_slot_anchors=anchors,
+            )
+
+    def test_bar_slot_anchor_rejects_unknown_timestamp_role(self) -> None:
+        with self.assertRaisesRegex(ValueError, "unsupported bar timestamp role"):
+            BarSlotAnchor(
+                1, self.start, Decimal("0"), "unspecified"  # type: ignore[arg-type]
+            )
     def test_bar_slots_preserve_session_gap_without_elapsed_time_assumption(self) -> None:
-        first = BarSlotAnchor(10, self.start, Decimal("0"))
+        first = BarSlotAnchor(10, self.start, Decimal("0"), "bar_open_time")
         second = BarSlotAnchor(
-            11, self.start + timedelta(hours=23), Decimal("1")
+            11, self.start + timedelta(hours=23), Decimal("1"), "bar_open_time"
         )
         scale = TimeAxisScale(
             "t", self.start, self.end, "bar_slots",
@@ -155,13 +172,13 @@ class TimeAxisScaleTests(unittest.TestCase):
         )
 
     def test_bar_slots_require_two_anchors_and_identity(self) -> None:
-        one = BarSlotAnchor(0, self.start, Decimal("0"))
+        one = BarSlotAnchor(0, self.start, Decimal("0"), "bar_open_time")
         with self.assertRaisesRegex(ValueError, "at least two"):
             TimeAxisScale(
                 "t", self.start, self.end, "bar_slots",
                 series_id="s", frame_id="f", bar_slot_anchors=(one,),
             )
-        two = BarSlotAnchor(1, self.end, Decimal("1"))
+        two = BarSlotAnchor(1, self.end, Decimal("1"), "bar_open_time")
         with self.assertRaisesRegex(ValueError, "series_id"):
             TimeAxisScale(
                 "t", self.start, self.end, "bar_slots",
@@ -169,11 +186,11 @@ class TimeAxisScaleTests(unittest.TestCase):
             )
 
     def test_bar_slots_require_strictly_increasing_index_time_and_slot(self) -> None:
-        first = BarSlotAnchor(1, self.start, Decimal("0"))
+        first = BarSlotAnchor(1, self.start, Decimal("0"), "bar_open_time")
         invalid_pairs = (
-            (first, BarSlotAnchor(1, self.end, Decimal("1"))),
-            (first, BarSlotAnchor(2, self.start, Decimal("1"))),
-            (first, BarSlotAnchor(2, self.end, Decimal("0"))),
+            (first, BarSlotAnchor(1, self.end, Decimal("1"), "bar_open_time")),
+            (first, BarSlotAnchor(2, self.start, Decimal("1"), "bar_open_time")),
+            (first, BarSlotAnchor(2, self.end, Decimal("0"), "bar_open_time")),
         )
         for anchors in invalid_pairs:
             with self.subTest(anchors=anchors):
@@ -186,8 +203,8 @@ class TimeAxisScaleTests(unittest.TestCase):
 
     def test_bar_slot_anchor_must_be_inside_visible_time_domain(self) -> None:
         anchors = (
-            BarSlotAnchor(1, self.start - timedelta(seconds=1), Decimal("0")),
-            BarSlotAnchor(2, self.end, Decimal("1")),
+            BarSlotAnchor(1, self.start - timedelta(seconds=1), Decimal("0"), "bar_open_time"),
+            BarSlotAnchor(2, self.end, Decimal("1"), "bar_open_time"),
         )
         with self.assertRaisesRegex(ValueError, "outside visible bounds"):
             TimeAxisScale(
@@ -201,8 +218,8 @@ class TimeAxisScaleTests(unittest.TestCase):
                 "t", self.start, self.end, "bar_slots",
                 series_id="s", frame_id="f",
                 bar_slot_anchors=[  # type: ignore[arg-type]
-                    BarSlotAnchor(1, self.start, Decimal("0")),
-                    BarSlotAnchor(2, self.end, Decimal("1")),
+                    BarSlotAnchor(1, self.start, Decimal("0"), "bar_open_time"),
+                    BarSlotAnchor(2, self.end, Decimal("1"), "bar_open_time"),
                 ],
             )
 
