@@ -201,7 +201,7 @@ class AnalysisContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cover every"):
             PairwiseDependencyOutcome(
                 "comparison-4", "r1", self.finding_ref, self.parent_ref,
-                "scope-1", "scope-r1", self.claim_ref, "policy-1", "1", "unknown",
+                self.scope_ref, self.claim_ref, "policy-1", "1", "unknown",
                 ("SHARED_PRIMARY_ORIGIN", "INDEPENDENCE_VALIDATION_INSUFFICIENT"),
                 (),
                 (
@@ -233,7 +233,7 @@ class AnalysisContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot be marked independent"):
             PairwiseDependencyOutcome(
                 "comparison-independent-2", "r1", self.finding_ref,
-                self.parent_ref, "scope-1", "scope-r1", self.claim_ref,
+                self.parent_ref, self.scope_ref, self.claim_ref,
                 "policy-1", "1", "independent",
                 ("INDEPENDENCE_VALIDATED", "SHARED_PRIMARY_ORIGIN"),
                 (self.evidence_ref,),
