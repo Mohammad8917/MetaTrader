@@ -35,6 +35,9 @@ class AnalysisContractTests(unittest.TestCase):
         self.finding_ref = FindingReference("finding-swing-high-17", "r2")
         self.parent_ref = FindingReference("finding-pivot-9", "r4")
         self.claim_ref = TargetClaimReference("claim-eurusd-structure", "r1")
+        self.scope_ref = AnalysisScopeReference(
+            "instrument-eurusd", "r2", "timeframe-m1", "r1"
+        )
         self.observation_ref = SourceObservationReference(
             "vision_observation", "vision-observation-31", "r5", "swing.high"
         )
@@ -152,8 +155,7 @@ class AnalysisContractTests(unittest.TestCase):
             "r1",
             self.finding_ref,
             self.parent_ref,
-            "claim-eurusd-structure/r1",
-            "scope-r1",
+            self.scope_ref,
             self.claim_ref,
             "ana03-pairwise-lineage",
             "1",
@@ -175,7 +177,7 @@ class AnalysisContractTests(unittest.TestCase):
     def test_pairwise_outcome_retains_both_immutable_finding_revisions(self) -> None:
         outcome = PairwiseDependencyOutcome(
             "comparison-2", "r1", self.finding_ref, self.parent_ref,
-            "scope-1", "scope-r1", self.claim_ref, "policy-1", "1", "dependent",
+            self.scope_ref, self.claim_ref, "policy-1", "1", "dependent",
             ("SHARED_PRIMARY_ORIGIN",),
             (),
             (
@@ -217,7 +219,7 @@ class AnalysisContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "requires validation evidence"):
             PairwiseDependencyOutcome(
                 "comparison-independent-1", "r1", self.finding_ref,
-                self.parent_ref, "scope-1", "scope-r1", self.claim_ref,
+                self.parent_ref, self.scope_ref, self.claim_ref,
                 "policy-1", "1", "independent", ("INDEPENDENCE_VALIDATED",),
                 (),
                 (
