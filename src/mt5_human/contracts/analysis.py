@@ -54,8 +54,6 @@ DependencyReasonCode = Literal[
     "POLICY_UNSUPPORTED",
     "INDEPENDENCE_VALIDATION_INSUFFICIENT",
     "INDEPENDENCE_VALIDATED",
-    "TARGET_CLAIM_MISMATCH",
-    "ANALYSIS_SCOPE_MISMATCH",
     "LINEAGE_DUPLICATE_IDENTITY",
     "LINEAGE_PROVENANCE_INCONSISTENT",
 ]
@@ -236,8 +234,7 @@ class PairwiseDependencyOutcome:
     comparison_revision: str
     left_finding: FindingReference
     right_finding: FindingReference
-    comparison_scope_id: str
-    comparison_scope_revision: str
+    comparison_scope: AnalysisScopeReference
     target_claim: TargetClaimReference
     policy_id: str
     policy_version: str
