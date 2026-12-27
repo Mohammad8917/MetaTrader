@@ -217,6 +217,65 @@ class AnalysisFindingModelTests(unittest.TestCase):
         with self.assertRaisesRegex(TypeError, "numeric scalar"):
             ConfidenceMetadata("high", "scale", "semantics", "1", None, None)  # type: ignore[arg-type]
 
+    def test_nested_collection_members_are_type_checked(self) -> None:
+        with self.assertRaisesRegex(TypeError, r"parameters\[0\]"):
+            MethodIdentity("method", "1", "family", (object(),))  # type: ignore[arg-type]
+        with self.assertRaisesRegex(TypeError, r"upstream_measures\[0\]"):
+            MeasureReference(
+                "measure", "1", "owner", "1", (), "price", (object(),)
+            )  # type: ignore[arg-type]
+        with self.assertRaisesRegex(TypeError, r"source_observations\[0\]"):
+            FindingProvenance(
+                (object(),), (), (), (), TemporalProvenance(), "unknown", (), ()
+            )  # type: ignore[arg-type]
+        with self.assertRaisesRegex(TypeError, "temporal must be"):
+            FindingProvenance((), (), (), (), object(), "unknown", (), ())  # type: ignore[arg-type]
+
+    def test_finding_rejects_malformed_nested_references_before_access(self) -> None:
+        valid_provenance = FindingProvenance(
+            (), (), (), (), TemporalProvenance(), "complete", (), ()
+        )
+        args = (
+            self.identity, self.claim,
+            AnalysisScopeIdentity("instrument", "1", "timeframe", "1"),
+            "structure", "swing", self.method, (), (), valid_provenance, None,
+        )
+        with self.assertRaisesRegex(TypeError, r"measures\[0\]"):
+            AnalysisFinding(*args[:6], (object(),), *args[7:])  # type: ignore[arg-type]
+        with self.assertRaisesRegex(TypeError, r"parent_findings\[0\]"):
+            AnalysisFinding(*args[:7], (object(),), *args[8:])  # type: ignore[arg-type]
+        with self.assertRaisesRegex(TypeError, "identity must be"):
+            AnalysisFinding(
+                object(), *args[1:]
+            )  # type: ignore[arg-type]
+
+    def test_finding_rejects_duplicate_parent_and_measure_references(self) -> None:
+        provenance = FindingProvenance(
+            (), (), (), (), TemporalProvenance(), "complete", (), ()
+        )
+        scope = AnalysisScopeIdentity("instrument", "1", "timeframe", "1")
+        with self.assertRaisesRegex(ValueError, "parent_findings.*duplicate"):
+            AnalysisFinding(
+                self.identity, self.claim, scope, "structure", "swing",
+                self.method, (), (self.parent, self.parent), provenance, None,
+            )
+        repeated_measure = self.measure
+        with self.assertRaisesRegex(ValueError, "measure identities must be unique"):
+            AnalysisFinding(
+                self.identity, self.claim, scope, "structure", "swing",
+                self.method, (repeated_measure, repeated_measure), (), provenance, None,
+            )
+
+    def test_provenance_rejects_duplicate_exact_source_references(self) -> None:
+        observation = SourceObservationIdentity(
+            "vision_observation", "vision-31", "r5", "swing.high"
+        )
+        with self.assertRaisesRegex(ValueError, "source_observations.*duplicate"):
+            FindingProvenance(
+                (observation, observation), (), (), (), TemporalProvenance(),
+                "complete", (), (),
+            )
+
     def test_finding_identity_is_immutable(self) -> None:
         with self.assertRaises(FrozenInstanceError):
             self.identity.finding_id = "mutated"  # type: ignore[misc]

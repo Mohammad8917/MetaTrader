@@ -46,6 +46,20 @@ def _require_tuple(name: str, value: object) -> None:
         raise TypeError(f"{name} must be a tuple")
 
 
+def _require_items(name: str, value: object, item_type: type[object]) -> None:
+    _require_tuple(name, value)
+    for index, item in enumerate(value):
+        if not isinstance(item, item_type):
+            raise TypeError(
+                f"{name}[{index}] must be {item_type.__name__}"
+            )
+
+
+def _require_unique(name: str, values: tuple[object, ...]) -> None:
+    if len(values) != len(set(values)):
+        raise ValueError(f"{name} must not contain duplicate entries")
+
+
 def _require_choice(name: str, value: str, allowed: tuple[str, ...]) -> None:
     if value not in allowed:
         raise ValueError(f"{name} has unsupported value: {value!r}")
@@ -148,7 +162,7 @@ class MethodIdentity:
             ("method_family", self.method_family),
         ):
             _require_text(name, value)
-        _require_tuple("parameters", self.parameters)
+        _require_items("parameters", self.parameters, MethodParameter)
         names = tuple(parameter.name for parameter in self.parameters)
         if len(names) != len(set(names)):
             raise ValueError("method parameter names must be unique")
@@ -187,8 +201,8 @@ class MeasureReference:
             ("unit", self.unit),
         ):
             _require_text(name, value)
-        _require_tuple("parameters", self.parameters)
-        _require_tuple("upstream_measures", self.upstream_measures)
+        _require_items("parameters", self.parameters, MethodParameter)
+        _require_items("upstream_measures", self.upstream_measures, MeasureIdentity)
         names = tuple(parameter.name for parameter in self.parameters)
         if len(names) != len(set(names)):
             raise ValueError("measure parameter names must be unique")
@@ -262,12 +276,20 @@ class FindingProvenance:
     missing_reason_codes: tuple[str, ...]
 
     def __post_init__(self) -> None:
-        _require_tuple("source_observations", self.source_observations)
-        _require_tuple("evidence_references", self.evidence_references)
-        _require_tuple("source_records", self.source_records)
-        _require_tuple("input_series", self.input_series)
-        _require_tuple("field_states", self.field_states)
-        _require_tuple("missing_reason_codes", self.missing_reason_codes)
+        _require_items(
+            "source_observations", self.source_observations, SourceObservationIdentity
+        )
+        _require_items("evidence_references", self.evidence_references, EvidenceIdentity)
+        _require_items("source_records", self.source_records, SourceRecordIdentity)
+        _require_items("input_series", self.input_series, PriceSeriesIdentity)
+        _require_items("field_states", self.field_states, ProvenanceFieldStatus)
+        _require_items("missing_reason_codes", self.missing_reason_codes, str)
+        if not isinstance(self.temporal, TemporalProvenance):
+            raise TypeError("temporal must be a TemporalProvenance")
+        _require_unique("source_observations", self.source_observations)
+        _require_unique("evidence_references", self.evidence_references)
+        _require_unique("source_records", self.source_records)
+        _require_unique("input_series", self.input_series)
         _require_choice(
             "provenance completeness",
             self.completeness,
@@ -317,10 +339,29 @@ class AnalysisFinding:
     confidence: ConfidenceMetadata | None
 
     def __post_init__(self) -> None:
+        for name, value, expected_type in (
+            ("identity", self.identity, FindingIdentity),
+            ("target_claim", self.target_claim, TargetClaimIdentity),
+            ("scope", self.scope, AnalysisScopeIdentity),
+            ("method", self.method, MethodIdentity),
+            ("provenance", self.provenance, FindingProvenance),
+        ):
+            if not isinstance(value, expected_type):
+                raise TypeError(f"{name} must be a {expected_type.__name__}")
+        if self.confidence is not None and not isinstance(
+            self.confidence, ConfidenceMetadata
+        ):
+            raise TypeError("confidence must be ConfidenceMetadata or None")
         _require_text("finding_family", self.finding_family)
         _require_text("finding_type", self.finding_type)
-        _require_tuple("measures", self.measures)
-        _require_tuple("parent_findings", self.parent_findings)
+        _require_items("measures", self.measures, MeasureReference)
+        _require_items("parent_findings", self.parent_findings, FindingIdentity)
+        _require_unique("parent_findings", self.parent_findings)
+        measure_keys = tuple(
+            (measure.measure_id, measure.measure_version) for measure in self.measures
+        )
+        if len(measure_keys) != len(set(measure_keys)):
+            raise ValueError("measure identities must be unique within a finding")
         for series in self.provenance.input_series:
             if (
                 series.instrument_id != self.scope.instrument_id
