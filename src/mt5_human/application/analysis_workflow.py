@@ -222,7 +222,9 @@ def to_domain_analysis_finding(
         method_id=value.method.method_id,
         method_version=value.method.method_version,
         method_family=value.method.method_family,
-        parameters=tuple(_map_method_parameter(item) for item in value.method.parameters),
+        parameters=tuple(
+            _map_method_parameter(item) for item in value.method.parameters
+        ),
     )
     measures = tuple(
         DomainMeasureReference(
