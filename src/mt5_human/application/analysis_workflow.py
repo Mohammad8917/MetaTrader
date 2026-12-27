@@ -17,6 +17,7 @@ from mt5_human.contracts.analysis import (
 from mt5_human.contracts.market_data import (
     MarketTemporalProvenance as ContractMarketTemporalProvenance,
     TemporalIntervalData as ContractTemporalIntervalData,
+    TimestampProvenance as ContractTimestampProvenance,
 )
 from mt5_human.domain.analysis.finding import (
     AnalysisFinding as DomainAnalysisFinding,
