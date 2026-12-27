@@ -1,7 +1,7 @@
 # Chart Architecture
 
 - Project: MetaTrader
-- Document version: 0.3.4
+- Document version: 0.3.5
 - Python target: CPython 3.13, 3.14 and 3.15; latest stable maintenance release of each supported series preferred. Latest stable CPython at this review: 3.15.3 (2026-12-26). Later stable feature series only after compatibility verification.
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -22,7 +22,7 @@ Do not restate ownership or architectural rules in the gap register. A capabilit
 
 - Domain: chart identity/state, geometry semantics, drawing specifications/constraints, lifecycle policy and canonical analytical finding value semantics. `domain/analysis/finding.py` owns the shared internal finding/provenance model; `domain/market_state/market_regime.py` owns final regime classification from validated specialist findings; specialists own their source measures/findings, and `market_snapshot.py` only assembles the point-in-time snapshot.
 - Domain drawing planning owns the semantic mapping from an accepted finding/intent and validated market context to a canonical drawing-tool ID and side-effect-free plan. Interaction `tool_selector.py` performs only the later runtime match against verified per-build capability data; it does not decide analytical or market suitability.
-- Application: workflow orchestration, deadlines, cancellation, readiness and recovery decisions. `analysis_engine.py` coordinates analysis execution but does not classify regimes or own specialist formulas.
+- Application: workflow orchestration, deadlines, cancellation, readiness and recovery decisions. At the analysis boundary, `application/analysis_workflow.py` alone translates neutral finding DTOs from Contracts into canonical Domain finding values before Domain policy is invoked; Domain never imports Contracts, and Intelligence does not create a competing mapper. `analysis_engine.py` coordinates analysis execution but does not classify regimes or own specialist formulas.
 - Contracts: platform-neutral data schemas only (requests, results, statuses, errors and evidence metadata); they contain no callable Protocols or I/O.
 - Ports: callable Protocols only; each Protocol consumes/returns canonical Contract types and must not redeclare their data schemas. The shared visual-frame acquisition Port is an approved future boundary and is not yet materialized.
 - Vision: screenshot quality assessment and visual observations with explicit confidence, uncertainty, provenance and freshness.
