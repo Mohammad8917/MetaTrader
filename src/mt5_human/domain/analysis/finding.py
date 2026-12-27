@@ -46,6 +46,11 @@ def _require_tuple(name: str, value: object) -> None:
         raise TypeError(f"{name} must be a tuple")
 
 
+def _require_choice(name: str, value: str, allowed: tuple[str, ...]) -> None:
+    if value not in allowed:
+        raise ValueError(f"{name} has unsupported value: {value!r}")
+
+
 @dataclass(frozen=True, slots=True)
 class FindingIdentity:
     """Stable identity of one immutable finding revision."""
@@ -80,6 +85,11 @@ class SourceObservationIdentity:
     field_reference: str | None
 
     def __post_init__(self) -> None:
+        _require_choice(
+            "observation kind",
+            self.observation_kind,
+            ("market_observation", "vision_observation", "chart_state", "other"),
+        )
         _require_text("observation_id", self.observation_id)
         _require_text("observation_revision", self.observation_revision)
         if self.field_reference is not None:
@@ -115,6 +125,11 @@ class MethodParameter:
         _require_text("parameter name", self.name)
         if self.unit is not None:
             _require_text("parameter unit", self.unit)
+        if self.value is not None:
+            if type(self.value) not in (str, int, float, bool):
+                raise TypeError("parameter value must be a supported scalar")
+            if isinstance(self.value, float) and not isfinite(self.value):
+                raise ValueError("floating-point parameter values must be finite")
 
 
 @dataclass(frozen=True, slots=True)
@@ -202,8 +217,11 @@ class ConfidenceMetadata:
             ("semantics_version", self.semantics_version),
         ):
             _require_text(name, value)
-        if self.value is not None and not isfinite(self.value):
-            raise ValueError("confidence value must be finite when supplied")
+        if self.value is not None:
+            if isinstance(self.value, bool) or not isinstance(self.value, (int, float)):
+                raise TypeError("confidence value must be a numeric scalar")
+            if not isfinite(self.value):
+                raise ValueError("confidence value must be finite when supplied")
         if (self.calibration_id is None) != (self.calibration_version is None):
             raise ValueError("calibration identity and version must be supplied together")
         if self.calibration_id is not None:
@@ -221,6 +239,11 @@ class ProvenanceFieldStatus:
 
     def __post_init__(self) -> None:
         _require_text("field_path", self.field_path)
+        _require_choice(
+            "provenance field state",
+            self.state,
+            ("present", "absent", "unknown", "not_applicable", "redacted"),
+        )
         if self.reason_code is not None:
             _require_text("reason_code", self.reason_code)
 
@@ -245,6 +268,16 @@ class FindingProvenance:
         _require_tuple("input_series", self.input_series)
         _require_tuple("field_states", self.field_states)
         _require_tuple("missing_reason_codes", self.missing_reason_codes)
+        _require_choice(
+            "provenance completeness",
+            self.completeness,
+            ("complete", "partial", "unknown"),
+        )
+        field_paths = tuple(item.field_path for item in self.field_states)
+        if len(field_paths) != len(set(field_paths)):
+            raise ValueError("provenance field paths must be unique")
+        if len(self.missing_reason_codes) != len(set(self.missing_reason_codes)):
+            raise ValueError("missing reason codes must be unique")
         for reason in self.missing_reason_codes:
             _require_text("missing reason code", reason)
 
