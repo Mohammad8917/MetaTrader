@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.4.8
+- Document version: 1.4.9
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -467,3 +467,8 @@ The neutral `PairwiseDependencyOutcome` schema includes one `DependencyReasonEvi
 The final reason vocabulary retains only `LINEAGE_DUPLICATE_IDENTITY` and `LINEAGE_PROVENANCE_INCONSISTENT` from the four codes considered during the intermediate design. `TARGET_CLAIM_MISMATCH` and `ANALYSIS_SCOPE_MISMATCH` are not part of the current Contract schema because mismatched pairs are not candidates. Every retained reason still requires its own evidence/input-path record; lineage support remains distinct from validation evidence.
 
 Contract tests: 15 analysis and 9 market-data tests. Exact reviewed code baseline: commit `587e0d525003573d27c44b49b2e6af8a9ab47c77`. CI run [52047105845](https://github.com/Mohammad8917/MetaTrader/actions/runs/52047105845) completed successfully on Python 3.13, 3.14 and 3.15; all three jobs passed compilation, unit tests, contract tests and static architecture guards. This does not implement Domain confluence, graph validation or establish any method-pair independence. GAP-ANA-03 remains OPEN.
+
+
+### Canonical Domain finding-invariant hardening — 2026-12-27
+
+The canonical Domain model in `domain/analysis/finding.py` now validates its own observation-kind, provenance-completeness and field-state choices rather than relying solely on the Application Contract mapper. It rejects duplicate provenance field paths and duplicate missing-reason codes, unsupported/non-scalar method-parameter values, non-finite floating-point parameters, and Boolean/non-numeric confidence values. Four additional executable tests cover these invariants in `tests/unit/test_analysis_finding.py` (12 tests in that file after the change). Exact source commit: `e1fd5b6072b47aa12423f46e9c1f34273ccea91f`; test commit: `5acdd1fa862bcf45486876674f313224f05882f4`. CI run [52047682678](https://github.com/Mohammad8917/MetaTrader/actions/runs/52047682678) passed compilation, unit tests, contract tests and architecture guards on CPython 3.13, 3.14 and 3.15. This strengthens the canonical value boundary only; it does not implement lineage graph validation, Confluence or a producer/consumer analysis chain. GAP-ANA-03 remains OPEN.
