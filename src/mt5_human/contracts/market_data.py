@@ -28,6 +28,7 @@ MarketDataStatus = Literal[
 ]
 ProvenanceCompleteness = Literal["complete", "partial", "unknown"]
 IntervalBoundary = Literal["start_inclusive_end_exclusive"]
+Fold = Literal[0, 1]
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,6 +65,7 @@ class TimestampProvenance:
     source_timezone_id: str | None
     source_timezone_database_version: str | None
     source_utc_offset_seconds: int | None
+    ambiguous_fold: Fold | None = None
 
 
 @dataclass(frozen=True, slots=True)
