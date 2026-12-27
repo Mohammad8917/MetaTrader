@@ -12,6 +12,8 @@ from mt5_human.domain.analysis.confluence import (
 from mt5_human.domain.analysis.finding import (
     AnalysisFinding,
     AnalysisScopeIdentity,
+    CategoricalAssertionValue,
+    FindingAssertion,
     EvidenceIdentity,
     FindingIdentity,
     FindingProvenance,
@@ -74,6 +76,8 @@ class ConfluenceAssessmentTests(unittest.TestCase):
         provenance: FindingProvenance | None = None,
         target: TargetClaimIdentity | None = None,
         scope: AnalysisScopeIdentity | None = None,
+        method: MethodIdentity | None = None,
+        assertion: FindingAssertion | None = None,
     ) -> AnalysisFinding:
         return AnalysisFinding(
             FindingIdentity(finding_id, "r1"),
@@ -81,11 +85,12 @@ class ConfluenceAssessmentTests(unittest.TestCase):
             scope or AnalysisScopeIdentity("instrument", "r1", "timeframe", "r1"),
             "structure",
             "swing",
-            MethodIdentity("method", "1", "structure", ()),
+            method or MethodIdentity("method", "1", "structure", ()),
             measures,
             parents,
             provenance or self.provenance(),
             None,
+            assertion,
         )
 
     def measure(
@@ -484,6 +489,124 @@ class ConfluenceAssessmentTests(unittest.TestCase):
         self.assertTrue(
             any("UNKNOWN_TIMESTAMP_MISSING" in path for path in insufficient.input_field_paths)
         )
+
+
+    def test_opposing_same_scope_assertions_block_confluence_with_evidence(self) -> None:
+        start = datetime(2026, 12, 27, 10, 0, tzinfo=timezone.utc)
+        end = datetime(2026, 12, 27, 10, 5, tzinfo=timezone.utc)
+        interval = TemporalIntervalProvenance(
+            SourceTimestamp(start),
+            SourceTimestamp(end),
+        )
+        left_evidence = EvidenceIdentity("chart_frame", "frame-left", "r1", "pane-1")
+        right_evidence = EvidenceIdentity("chart_frame", "frame-right", "r1", "pane-1")
+        shared_value = CategoricalAssertionValue("breakout-confirmed", "r1")
+        left = self.finding(
+            "left",
+            assertion=FindingAssertion(
+                "price-breakout", "r2", "supports", shared_value,
+                (left_evidence,), interval,
+            ),
+        )
+        right = self.finding(
+            "right",
+            assertion=FindingAssertion(
+                "price-breakout", "r2", "contradicts", shared_value,
+                (right_evidence,), interval,
+            ),
+        )
+        reference = SourceTimestamp(
+            datetime(2026, 12, 27, 10, 5, tzinfo=timezone.utc)
+        )
+        policy = FreshnessPolicy(
+            "confluence-freshness", "v1",
+            timedelta(seconds=10), timedelta(seconds=60),
+        )
+        current = assess_freshness(
+            SourceTimestamp(reference.value - timedelta(seconds=1)),
+            reference_at=reference,
+            policy=policy,
+        )
+        result = self.assess(
+            left,
+            right,
+            freshness_assessments=(
+                (left.identity, current),
+                (right.identity, current),
+            ),
+        )
+        self.assertEqual(result.disposition, "unknown")
+        self.assertIn("SAME_SCOPE_CONFLICT_UNRESOLVED", result.reason_codes)
+        conflict_evidence = next(
+            item for item in result.reason_evidence
+            if item.reason_code == "SAME_SCOPE_CONFLICT_UNRESOLVED"
+        )
+        self.assertEqual(
+            {item.evidence_id for item in conflict_evidence.evidence_references},
+            {"frame-left", "frame-right"},
+        )
+
+    def test_unresolved_assertion_comparison_blocks_confluence(self) -> None:
+        left = self.finding("left")
+        right = self.finding("right")
+        result = self.assess(left, right)
+        self.assertEqual(result.disposition, "unknown")
+        self.assertIn("SAME_SCOPE_CONFLICT_UNRESOLVED", result.reason_codes)
+        evidence = next(
+            item for item in result.reason_evidence
+            if item.reason_code == "SAME_SCOPE_CONFLICT_UNRESOLVED"
+        )
+        self.assertTrue(
+            any("ASSERTION_MISSING" in path for path in evidence.input_field_paths)
+        )
+
+    def test_consistent_same_scope_assertions_do_not_add_conflict_reason(self) -> None:
+        start = datetime(2026, 12, 27, 10, 0, tzinfo=timezone.utc)
+        end = datetime(2026, 12, 27, 10, 5, tzinfo=timezone.utc)
+        interval = TemporalIntervalProvenance(
+            SourceTimestamp(start),
+            SourceTimestamp(end),
+        )
+        left = self.finding(
+            "left",
+            assertion=FindingAssertion(
+                "price-breakout", "r2", "supports",
+                CategoricalAssertionValue("breakout-confirmed", "r1"),
+                (EvidenceIdentity("chart_frame", "frame-left", "r1", None),),
+                interval,
+            ),
+        )
+        right = self.finding(
+            "right",
+            assertion=FindingAssertion(
+                "price-breakout", "r2", "supports",
+                CategoricalAssertionValue("breakout-confirmed", "r1"),
+                (EvidenceIdentity("chart_frame", "frame-right", "r1", None),),
+                interval,
+            ),
+        )
+        reference = SourceTimestamp(
+            datetime(2026, 12, 27, 10, 5, tzinfo=timezone.utc)
+        )
+        policy = FreshnessPolicy(
+            "confluence-freshness", "v1",
+            timedelta(seconds=10), timedelta(seconds=60),
+        )
+        current = assess_freshness(
+            SourceTimestamp(reference.value - timedelta(seconds=1)),
+            reference_at=reference,
+            policy=policy,
+        )
+        result = self.assess(
+            left,
+            right,
+            freshness_assessments=(
+                (left.identity, current),
+                (right.identity, current),
+            ),
+        )
+        self.assertNotIn("SAME_SCOPE_CONFLICT_UNRESOLVED", result.reason_codes)
+        self.assertEqual(result.disposition, "unknown")
 
     def test_lineage_graph_validation_still_reports_dangling_parent(self) -> None:
         child = self.finding("child", parents=(FindingIdentity("missing", "r1"),))

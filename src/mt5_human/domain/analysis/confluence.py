@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal, TypeAlias
 
+from mt5_human.domain.analysis.analysis_conflicts import assess_same_scope_conflict
 from mt5_human.domain.analysis.finding import (
     AnalysisFinding,
     AnalysisScopeIdentity,
@@ -34,6 +35,7 @@ DependencyReasonCode = Literal[
     "OVERLAPPING_SERIES_INTERVAL",
     "COMMON_CAUSAL_INPUT",
     "INPUT_STALE",
+    "SAME_SCOPE_CONFLICT_UNRESOLVED",
     "LINEAGE_MISSING_SOURCE",
     "LINEAGE_MISSING_SERIES_IDENTITY",
     "LINEAGE_MISSING_SERIES_VERSION",
@@ -352,7 +354,9 @@ def assess_pairwise_dependency(
     Different or disjoint series intervals are not evidence of independence.
     This policy has no method-pair validation evidence and therefore never
     emits INDEPENDENT. Freshness and conflict eligibility are not assessed
-    because their authoritative producers are not implemented at this layer.
+    because authoritative acquisition and freshness trust remain outside Domain.
+    Same-scope assertion conflicts are independently classified; unresolved or
+    opposing assertions are recorded as an aggregation-blocking reason.
     """
     if not isinstance(left, AnalysisFinding) or not isinstance(right, AnalysisFinding):
         raise TypeError("left and right must be AnalysisFinding values")
@@ -438,6 +442,25 @@ def assess_pairwise_dependency(
                     f"{freshness_path}.reference_at",
                 )
             )
+
+    conflict_assessment = assess_same_scope_conflict(
+        left,
+        right,
+        freshness_assessments=freshness_assessments,
+    )
+    if conflict_assessment is not None and conflict_assessment.status in (
+        "conflict",
+        "unresolved",
+    ):
+        add_reason(
+            "SAME_SCOPE_CONFLICT_UNRESOLVED",
+            paths=(
+                f"same_scope_conflict.status@{conflict_assessment.status}",
+                f"same_scope_conflict.reason_code@{conflict_assessment.reason_code}",
+                *conflict_assessment.input_field_paths,
+            ),
+            evidence=conflict_assessment.evidence_references,
+        )
 
     left_prefix = f"findings[{_format_key(left_key)}].provenance"
     right_prefix = f"findings[{_format_key(right_key)}].provenance"

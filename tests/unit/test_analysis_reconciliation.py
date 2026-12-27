@@ -125,14 +125,16 @@ class SameScopeConflictTests(unittest.TestCase):
         self.assertEqual(result.status, "unresolved")
         self.assertEqual(result.reason_code, "ASSERTION_MISSING")
 
-    def test_different_proposition_is_not_a_comparable_pair(self) -> None:
+    def test_different_proposition_with_same_target_and_scope_is_unresolved(self) -> None:
         left = self.finding("left")
         assertion = replace(
             self.finding("right").assertion,
             proposition_id="different-proposition",
         )
         right = replace(self.finding("right"), assertion=assertion)
-        self.assertIsNone(self.assess(left, right))
+        result = self.assess(left, right)
+        self.assertEqual(result.status, "unresolved")
+        self.assertEqual(result.reason_code, "PROPOSITION_MISMATCH")
 
     def test_scope_mismatch_is_not_a_comparable_pair(self) -> None:
         left = self.finding("left")
