@@ -187,7 +187,7 @@ class SameScopeConflictTests(unittest.TestCase):
         )
         result = self.assess(
             self.finding("left", method=method),
-            self.finding("right", method=method),
+            self.finding("right", "contradicts", method=method),
         )
         self.assertEqual(result.status, "conflict")
 
