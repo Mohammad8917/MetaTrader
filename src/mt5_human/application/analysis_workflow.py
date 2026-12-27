@@ -10,15 +10,22 @@ from __future__ import annotations
 
 from mt5_human.contracts.analysis import (
     AnalysisFinding as ContractAnalysisFinding,
+    AnalysisScopeReference as ContractAnalysisScopeReference,
     ConfidenceMetadata as ContractConfidenceMetadata,
+    DependencyReasonEvidence as ContractDependencyReasonEvidence,
+    EvidenceReference as ContractEvidenceReference,
     FindingProvenance as ContractFindingProvenance,
+    FindingReference as ContractFindingReference,
     MethodParameter as ContractMethodParameter,
+    PairwiseDependencyOutcome as ContractPairwiseDependencyOutcome,
+    TargetClaimReference as ContractTargetClaimReference,
 )
 from mt5_human.contracts.market_data import (
     MarketTemporalProvenance as ContractMarketTemporalProvenance,
     TemporalIntervalData as ContractTemporalIntervalData,
     TimestampProvenance as ContractTimestampProvenance,
 )
+from mt5_human.domain.analysis.confluence import PairwiseDependencyAssessment
 from mt5_human.domain.analysis.finding import (
     AnalysisFinding as DomainAnalysisFinding,
     AnalysisScopeIdentity,
@@ -275,4 +282,78 @@ def to_domain_analysis_finding(
         ),
         provenance=_map_provenance(value.provenance),
         confidence=_map_confidence(value.confidence),
+    )
+
+
+
+def to_contract_pairwise_dependency_outcome(
+    value: PairwiseDependencyAssessment,
+    *,
+    comparison_id: str,
+    comparison_revision: str,
+    policy_id: str,
+    policy_version: str,
+) -> ContractPairwiseDependencyOutcome:
+    """Map a Domain pairwise assessment into its neutral Contract DTO.
+
+    Comparison identity and policy identity are supplied by the Application
+    workflow because they are execution/context metadata, not Domain finding
+    semantics. This mapper preserves the Domain disposition and every
+    per-reason evidence reference/path. The current Domain policy can emit only
+    dependent or unknown, so validation_evidence is deliberately empty and
+    this mapper cannot manufacture an independent outcome.
+    """
+    if not isinstance(value, PairwiseDependencyAssessment):
+        raise TypeError("value must be a PairwiseDependencyAssessment")
+    for name, item in (
+        ("comparison_id", comparison_id),
+        ("comparison_revision", comparison_revision),
+        ("policy_id", policy_id),
+        ("policy_version", policy_version),
+    ):
+        if not isinstance(item, str) or not item.strip():
+            raise ValueError(f"{name} must be a non-empty string")
+
+    return ContractPairwiseDependencyOutcome(
+        comparison_id=comparison_id,
+        comparison_revision=comparison_revision,
+        left_finding=ContractFindingReference(
+            finding_id=value.left_finding.finding_id,
+            finding_revision=value.left_finding.finding_revision,
+        ),
+        right_finding=ContractFindingReference(
+            finding_id=value.right_finding.finding_id,
+            finding_revision=value.right_finding.finding_revision,
+        ),
+        comparison_scope=ContractAnalysisScopeReference(
+            instrument_id=value.comparison_scope.instrument_id,
+            instrument_revision=value.comparison_scope.instrument_revision,
+            timeframe_id=value.comparison_scope.timeframe_id,
+            timeframe_revision=value.comparison_scope.timeframe_revision,
+        ),
+        target_claim=ContractTargetClaimReference(
+            claim_id=value.target_claim.claim_id,
+            claim_revision=value.target_claim.claim_revision,
+        ),
+        policy_id=policy_id,
+        policy_version=policy_version,
+        disposition=value.disposition,
+        reason_codes=value.reason_codes,
+        validation_evidence=(),
+        reason_evidence=tuple(
+            ContractDependencyReasonEvidence(
+                reason_code=item.reason_code,
+                evidence_references=tuple(
+                    ContractEvidenceReference(
+                        evidence_kind=evidence.evidence_kind,
+                        evidence_id=evidence.evidence_id,
+                        evidence_revision=evidence.evidence_revision,
+                        field_reference=evidence.field_reference,
+                    )
+                    for evidence in item.evidence_references
+                ),
+                input_field_paths=item.input_field_paths,
+            )
+            for item in value.reason_evidence
+        ),
     )

@@ -7,7 +7,10 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
-from mt5_human.application.analysis_workflow import to_domain_analysis_finding
+from mt5_human.application.analysis_workflow import (
+    to_contract_pairwise_dependency_outcome,
+    to_domain_analysis_finding,
+)
 from mt5_human.contracts.analysis import (
     AnalysisFinding as ContractAnalysisFinding,
     AnalysisScopeReference,
@@ -30,6 +33,7 @@ from mt5_human.contracts.market_data import (
     TemporalIntervalData,
     TimestampProvenance,
 )
+from mt5_human.domain.analysis.confluence import assess_pairwise_dependency
 from mt5_human.domain.market_data.temporal import (
     AmbiguousLocalTimeError,
     InconsistentTimezoneProvenanceError,
@@ -169,6 +173,123 @@ class AnalysisWorkflowMappingTests(unittest.TestCase):
                 "3",
             ),
         )
+
+
+    def test_pairwise_dependent_assessment_maps_all_reason_evidence(self) -> None:
+        left_contract = replace(
+            self.finding,
+            identity=FindingReference("finding-left", "r1"),
+            parent_findings=(),
+        )
+        right_contract = replace(
+            self.finding,
+            identity=FindingReference("finding-right", "r2"),
+            parent_findings=(),
+        )
+        left = to_domain_analysis_finding(left_contract)
+        right = to_domain_analysis_finding(right_contract)
+        assessment = assess_pairwise_dependency(
+            left,
+            right,
+            findings=(left, right),
+            closure_complete=True,
+        )
+        outcome = to_contract_pairwise_dependency_outcome(
+            assessment,
+            comparison_id="comparison-1",
+            comparison_revision="r1",
+            policy_id="lineage-policy",
+            policy_version="1",
+        )
+
+        self.assertEqual(outcome.disposition, "dependent")
+        self.assertEqual(outcome.left_finding.finding_id, "finding-left")
+        self.assertEqual(outcome.right_finding.finding_revision, "r2")
+        self.assertEqual(outcome.comparison_scope.instrument_revision, "r2")
+        self.assertEqual(outcome.target_claim.claim_id, "claim-eurusd-structure")
+        self.assertEqual(outcome.policy_version, "1")
+        self.assertEqual(outcome.validation_evidence, ())
+        self.assertEqual(
+            {item.reason_code for item in outcome.reason_evidence},
+            set(outcome.reason_codes),
+        )
+        primary_origin = next(
+            item for item in outcome.reason_evidence
+            if item.reason_code == "SHARED_PRIMARY_ORIGIN"
+        )
+        self.assertEqual(
+            primary_origin.evidence_references[0].evidence_id,
+            "frame-31",
+        )
+        self.assertTrue(primary_origin.input_field_paths)
+
+    def test_pairwise_unknown_assessment_maps_without_inventing_validation(self) -> None:
+        sparse_provenance = replace(
+            self.finding.provenance,
+            source_observations=(),
+            evidence_references=(),
+            source_records=(),
+            input_series=(),
+            temporal=MarketTemporalProvenance(),
+            completeness="unknown",
+            field_states=(),
+        )
+        left_contract = replace(
+            self.finding,
+            identity=FindingReference("finding-left", "r1"),
+            parent_findings=(),
+            provenance=sparse_provenance,
+        )
+        right_contract = replace(
+            self.finding,
+            identity=FindingReference("finding-right", "r1"),
+            parent_findings=(),
+            provenance=sparse_provenance,
+        )
+        left = to_domain_analysis_finding(left_contract)
+        right = to_domain_analysis_finding(right_contract)
+        assessment = assess_pairwise_dependency(
+            left,
+            right,
+            findings=(left, right),
+            closure_complete=True,
+        )
+        outcome = to_contract_pairwise_dependency_outcome(
+            assessment,
+            comparison_id="comparison-unknown",
+            comparison_revision="r1",
+            policy_id="lineage-policy",
+            policy_version="1",
+        )
+
+        self.assertEqual(outcome.disposition, "unknown")
+        self.assertEqual(
+            outcome.reason_codes,
+            ("INDEPENDENCE_VALIDATION_INSUFFICIENT",),
+        )
+        self.assertEqual(outcome.validation_evidence, ())
+
+    def test_pairwise_contract_mapping_rejects_missing_policy_identity(self) -> None:
+        left = to_domain_analysis_finding(
+            replace(self.finding, identity=FindingReference("left", "r1"), parent_findings=())
+        )
+        right = to_domain_analysis_finding(
+            replace(self.finding, identity=FindingReference("right", "r1"), parent_findings=())
+        )
+        assessment = assess_pairwise_dependency(
+            left,
+            right,
+            findings=(left, right),
+            closure_complete=True,
+        )
+        with self.assertRaisesRegex(ValueError, "policy_version"):
+            to_contract_pairwise_dependency_outcome(
+                assessment,
+                comparison_id="comparison",
+                comparison_revision="r1",
+                policy_id="policy",
+                policy_version=" ",
+            )
 
     def test_mapping_preserves_all_finding_identity_and_method_lineage(self) -> None:
         result = to_domain_analysis_finding(self.finding)
