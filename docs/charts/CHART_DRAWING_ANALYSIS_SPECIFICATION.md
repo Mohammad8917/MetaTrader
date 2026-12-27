@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.5.16
+- Document version: 1.5.17
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -609,3 +609,23 @@ The same-scope conflict classifier no longer relies on Python dataclass equality
 
 
 The first CI run for the type-sensitive method comparison (run [52060151455](https://github.com/Mohammad8917/MetaTrader/actions/runs/52060151455)) exposed a test-fixture error: the exact-typed control case used two supporting stances while asserting a conflict. The production comparison passed compilation; the test's expected outcome was invalid. The fixture was corrected to use opposing stances while retaining identical typed method parameters. The failed run is retained as historical evidence. The corrected branch passed CI run [52060212218](https://github.com/Mohammad8917/MetaTrader/actions/runs/52060212218) on Python 3.13, 3.14 and 3.15.
+
+
+### Method implementation provenance and declared identity boundary — 2026-12-27
+
+The current Contract `MethodReference` and Domain `MethodIdentity` carry only a caller-declared method ID, version string, family and inspectable parameter values. The Application mapper preserves those fields; it does not resolve them to an approved method definition or prove which executable implementation produced a finding. Exact, type-sensitive equality of these fields therefore proves equality of declarations only. It does **not** prove that the underlying algorithm, source artifact, runtime build, dependency set or execution configuration was identical or reviewed.
+
+This is a distinct unresolved provenance gap, not a reason to add an unverified digest field or a second method registry. A digest by itself is insufficient: it must be bound to an immutable, reviewable method definition and the exact implementation artifact/build that produced the finding. No such authoritative method-definition/artifact binding or executable specialist-method inventory has been established at this checkpoint.
+
+**Required fail-closed interpretation until closure:**
+
+- Treat `method_id`, `method_version`, `method_family` and parameter equality as declared metadata identity only.
+- Do not claim implementation authenticity, algorithm equivalence, scientific validity, cross-method compatibility or method-pair independence from those strings and values.
+- A same-scope comparison that requires proof of method equivalence must remain unresolved when the producing implementation cannot be independently bound to an approved immutable method definition.
+- Do not emit positive `INDEPENDENT` or use a declared method match as `validation_evidence`. The current Domain Confluence path already emits only `dependent` or `unknown`; that restriction remains mandatory.
+- Before adding provenance fields or a registry, establish the canonical method-definition owner, implementation artifact lifecycle, version immutability rules, parameter-schema ownership, producer-to-finding binding and independent verification procedure. Reuse the existing finding/Contract/Application ownership boundaries; do not create a parallel registry or duplicate method catalogue.
+- Acceptance requires a traceable method definition and exact implementation artifact/build reference, deterministic parameter serialization, tamper/change detection, producer binding for each finding, reviewed method-specific reference vectors, and tests proving that missing, mismatched, mutable or unverifiable bindings fail closed.
+
+**Current code-review caveat:** the isolated same-scope conflict classifier's exact method-field comparison is not an authenticity check. Its `conflict`/`consistent` assessments must not be represented as proof that the same executable algorithm produced both findings. This limitation requires explicit handling before the classifier can support an authoritative analytical acceptance claim.
+
+**Status:** implementation provenance is **UNPROVEN**; method compatibility and empirical method-pair independence remain **UNPROVEN**; GAP-ANA-03 remains **OPEN**. No production schema, method registry, new module or new test owner is authorized by this record.
