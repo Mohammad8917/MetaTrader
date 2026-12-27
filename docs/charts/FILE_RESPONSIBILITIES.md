@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.36
+- Document version: 0.4.37
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -423,7 +423,7 @@ The drawing-family modules define platform-neutral geometry/specifications only.
 | domain/charts/lifecycle/object_update.py | Pure eligibility and invariant validation for a proposed update to an identified drawing object | Locating/selecting objects, dispatch, applying updates or post-action verification |
 | domain/charts/lifecycle/object_deletion.py | Pure deletion eligibility decision from ownership, protection, identity certainty and scoped intent | Finding/clicking objects, user-confirmation workflow or claiming deletion occurred |
 | domain/charts/registry/object_registry.py | In-memory domain identity/index semantics and deterministic metadata lookup for chart objects | Durable persistence, visual discovery, matching or mutation |
-| contracts/analysis.py | Typed boundary schemas for analysis requests/findings, provenance, confidence and explicit partial/conflict states | Analysis formulas, regime-classification policy, alignment policy or workflow orchestration |
+| contracts/analysis.py | Typed boundary schemas for findings, provenance, confidence and pairwise outcomes; each dependency reason has its own evidence/input-path record, with validation evidence kept separate and disposition invariants enforced | Analysis formulas, regime-classification policy, alignment policy or workflow orchestration |
 | contracts/drawing_capabilities.py (future) | Platform-neutral per-canonical-tool, target-profile and operation capability records, evidence references, freshness and disposition vocabulary | Vendor UI labels/enums, evidence gathering/aggregation, semantic tool choice, geometry, callable Protocols or I/O |
 | ports/repository_port.py | Declare narrow source-neutral persistence Protocols only; signatures use canonical aggregate/domain types and explicit outcome types owned at the appropriate data boundary | Persistence outcome schema ownership, database/ORM/filesystem implementation, business rules or universal CRUD |
 | storage/observation_repository.py | Persist and retrieve structured observation envelopes and their frame/screenshot references | Raw screenshot binary storage, Vision extraction or observation acceptance |
@@ -617,7 +617,7 @@ This section assigns one test responsibility to every Python file under tests/. 
 | `tests/contract/__init__.py` | مرز بستهٔ تست‌های قرارداد | خالی |
 | `tests/contract/test_adapter_contracts.py` | انطباق Adapterها با Protocolهای Port و رفتارهای unsupported/partial/uncertain | Docstring-only |
 | `tests/contract/test_market_data_contracts.py` | اعتبارسنجی schemaهای contracts/market_data.py، provenance، units، وضعیت‌های نامعلوم و حفظ fold زمانی؛ بدون تأیید منبع داده | ۹ آزمون اجرایی |
-| `tests/contract/test_analysis_contracts.py` | اعتبارسنجی schemaهای یافته، claim، روش، معیار، زنجیرهٔ derivation، confidence و outcome زوجی؛ بدون اجرای سیاست تحلیل | ۹ آزمون اجرایی |
+| `tests/contract/test_analysis_contracts.py` | اعتبارسنجی schemaهای یافته، claim، روش، معیار، زنجیرهٔ derivation، confidence، شواهد مستقل هر reason code و سازگاری outcome زوجی؛ بدون اجرای سیاست تحلیل | ۱۵ آزمون اجرایی |
 | `tests/end_to_end/__init__.py` | مرز بستهٔ آزمون‌های انتها‌به‌انتها | خالی |
 | `tests/end_to_end/test_manual_chart_drawing.py` | جریان کامل ترسیم بصری دستی با مجوز انسانی و اثبات عدم ارسال/تغییر/بستن سفارش | خالی |
 | `tests/end_to_end/test_observe_analyze_draw_verify.py` | جریان کامل مشاهده، تحلیل، برنامه‌ریزی، مجوز، تعامل بصری، مشاهدهٔ مجدد و تطبیق | خالی |
@@ -1321,3 +1321,15 @@ The existing `application/analysis_workflow.py` is the single mapping boundary: 
 - Recursive Git tree read-back at the exact tree above confirms 199 tracked `src/*.py` files (198 product files): 47 zero-byte, 145 Docstring-only and six executable modules. It confirms 52 tracked test Python files: 32 zero-byte, 13 Docstring-only and seven executable modules.
 - CI run [52046369719](https://github.com/Mohammad8917/MetaTrader/actions/runs/52046369719) passed compilation, unit tests, contract tests and architecture guards on CPython 3.13, 3.14 and 3.15.
 - This proves the isolated conversion function and its tested invariants only. No live specialist producer, `analysis_engine` consumer chain, confluence policy, graph validation, labelled independence evidence or runtime MT5 analysis is established. GAP-ANA-03 remains **OPEN**.
+
+
+## Pairwise dependency result-contract hardening checkpoint — 2026-12-27
+
+**Exact code baseline:** branch `feature/chart-architecture-foundation`; commit `0fea00ea7e58aa19bf83ace34949044e11919ace`; tree `b5ad2e8d28f8aca5ae7b9fa33a3b9455bf9c3ad3`.
+
+- `contracts/analysis.py` now defines `DependencyReasonEvidence`: each reason code must have its own record containing supporting evidence references or explicit input-field paths. This prevents a flat reason-code list from losing which source supports which conclusion.
+- `validation_evidence` remains separate from reason-supporting evidence. A positive `independent` outcome structurally requires exactly `INDEPENDENCE_VALIDATED`, non-empty validation evidence and no shared-lineage reason; `dependent` requires a shared-lineage reason; `unknown` cannot carry a known dependent reason. Self-comparison, duplicate reasons and incomplete reason-evidence coverage are rejected.
+- Four explicit reason codes were added for target-claim mismatch, analysis-scope mismatch, duplicate lineage identity and inconsistent provenance. These extend the versioned ANA-03 reason vocabulary; they do not authorize a positive independence claim.
+- `tests/contract/test_analysis_contracts.py` now contains 15 executable schema tests, including per-reason evidence coverage and fail-closed independent-disposition consistency.
+- CI run [52046683202](https://github.com/Mohammad8917/MetaTrader/actions/runs/52046683202) passed compilation, unit tests, contract tests and architecture guards on CPython 3.13, 3.14 and 3.15.
+- This is Contract result-shape and structural-consistency evidence only. No Domain confluence classifier, graph traversal, method-pair validation evidence or positive INDEPENDENT runtime result exists. GAP-ANA-03 remains **OPEN**.
