@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.33
+- Document version: 0.4.34
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -616,7 +616,7 @@ This section assigns one test responsibility to every Python file under tests/. 
 | `tests/component/test_visual_recovery.py` | هماهنگی recovery_workflow با تصمیم‌های Domain برای matching/reconciliation؛ منع retry کور | خالی |
 | `tests/contract/__init__.py` | مرز بستهٔ تست‌های قرارداد | خالی |
 | `tests/contract/test_adapter_contracts.py` | انطباق Adapterها با Protocolهای Port و رفتارهای unsupported/partial/uncertain | Docstring-only |
-| `tests/contract/test_market_data_contracts.py` | اعتبارسنجی schemaهای contracts/market_data.py، provenance، units و وضعیت‌های نامعلوم؛ بدون تأیید منبع داده | ۸ آزمون اجرایی |
+| `tests/contract/test_market_data_contracts.py` | اعتبارسنجی schemaهای contracts/market_data.py، provenance، units، وضعیت‌های نامعلوم و حفظ fold زمانی؛ بدون تأیید منبع داده | ۹ آزمون اجرایی |
 | `tests/contract/test_analysis_contracts.py` | اعتبارسنجی schemaهای یافته، claim، روش، معیار، زنجیرهٔ derivation، confidence و outcome زوجی؛ بدون اجرای سیاست تحلیل | ۹ آزمون اجرایی |
 | `tests/end_to_end/__init__.py` | مرز بستهٔ آزمون‌های انتها‌به‌انتها | خالی |
 | `tests/end_to_end/test_manual_chart_drawing.py` | جریان کامل ترسیم بصری دستی با مجوز انسانی و اثبات عدم ارسال/تغییر/بستن سفارش | خالی |
@@ -1293,3 +1293,13 @@ Before closing `GAP-ANA-01`, each implemented specialist method must have one ve
 - CI run [52008415294](https://github.com/Mohammad8917/MetaTrader/actions/runs/52008415294) succeeded for the exact code commit on CPython 3.13/3.14/3.15.
 - This establishes value-model behavior and scope invariants only. It does not implement `domain/analysis/confluence.py`, graph-cycle/dangling-reference validation, the Contract-to-Domain mapping boundary, producer/consumer integration or any positive INDEPENDENT disposition. ANA-03 remains **OPEN**.
 
+
+
+## Analysis temporal-contract reconciliation checkpoint — 2026-12-27
+
+**Exact code baseline:** branch `feature/chart-architecture-foundation`; commit `8f5f5549bde506d59e4798daec8d5ad59845f7aa`; tree `dba57ceaa5fb50cf807626a880bfc353954188eb`.
+
+- `contracts/analysis.py` now carries the canonical `MarketTemporalProvenance` object instead of a single optional reference interval. Event, observation and ingestion timestamps remain distinct, and the optional reference interval is retained without redefining market-data timestamp/interval schemas.
+- `contracts/market_data.py` now carries `ambiguous_fold: Literal[0, 1] | None` on each neutral timestamp. This preserves the exact DST fold evidence required by `domain/market_data/temporal.py`; the Contract does not decide whether a supplied fold is valid.
+- `tests/contract/test_analysis_contracts.py` verifies preservation of all three clock roles; `tests/contract/test_market_data_contracts.py` verifies explicit fold preservation. The Contract suites contain 10 analysis tests and 9 market-data tests respectively.
+- These are schema and round-trip-field-preservation checks only. They do not implement Contract-to-Domain mapping, timezone validation at the Domain boundary, consumer integration or confluence policy. GAP-ANA-03 and GAP-TEMP-01 remain OPEN.
