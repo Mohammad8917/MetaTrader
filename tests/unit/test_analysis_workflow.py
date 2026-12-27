@@ -32,6 +32,7 @@ from mt5_human.contracts.market_data import (
 )
 from mt5_human.domain.market_data.temporal import (
     AmbiguousLocalTimeError,
+    InconsistentTimezoneProvenanceError,
     NaiveDateTimeError,
 )
 
@@ -279,6 +280,29 @@ class AnalysisWorkflowMappingTests(unittest.TestCase):
         finding = replace(self.finding, provenance=provenance)
 
         with self.assertRaises(NaiveDateTimeError):
+            to_domain_analysis_finding(finding)
+
+    def test_timezone_identity_mismatch_is_rejected(self) -> None:
+        event = replace(self.event_time, source_timezone_id="Europe/Paris")
+        temporal = replace(self.finding.provenance.temporal, event_time=event)
+        provenance = replace(self.finding.provenance, temporal=temporal)
+        finding = replace(self.finding, provenance=provenance)
+
+        with self.assertRaises(InconsistentTimezoneProvenanceError):
+            to_domain_analysis_finding(finding)
+
+    def test_non_finite_specialist_confidence_is_rejected(self) -> None:
+        confidence = replace(self.finding.confidence, value=float("nan"))
+        finding = replace(self.finding, confidence=confidence)
+
+        with self.assertRaisesRegex(ValueError, "finite"):
+            to_domain_analysis_finding(finding)
+
+    def test_missing_temporal_container_is_rejected(self) -> None:
+        provenance = replace(self.finding.provenance, temporal=None)
+        finding = replace(self.finding, provenance=provenance)
+
+        with self.assertRaisesRegex(TypeError, "MarketTemporalProvenance"):
             to_domain_analysis_finding(finding)
 
     def test_invalid_contract_literal_is_rejected_at_application_boundary(self) -> None:
