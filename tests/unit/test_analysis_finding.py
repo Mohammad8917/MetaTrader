@@ -177,6 +177,46 @@ class AnalysisFindingModelTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             FindingIdentity("", "r1")
 
+    def test_domain_rejects_invalid_provenance_literal_values(self) -> None:
+        with self.assertRaisesRegex(ValueError, "observation kind"):
+            SourceObservationIdentity("invented", "obs", "r1", None)  # type: ignore[arg-type]
+        with self.assertRaisesRegex(ValueError, "field state"):
+            ProvenanceFieldStatus("price.high", "invented", None)  # type: ignore[arg-type]
+        with self.assertRaisesRegex(ValueError, "completeness"):
+            FindingProvenance(
+                (), (), (), (), TemporalProvenance(), "invented", (), ()
+            )  # type: ignore[arg-type]
+
+    def test_provenance_rejects_duplicate_field_paths_and_missing_reasons(self) -> None:
+        duplicate_fields = (
+            ProvenanceFieldStatus("price.high", "present", None),
+            ProvenanceFieldStatus("price.high", "unknown", "NOT_OBSERVED"),
+        )
+        with self.assertRaisesRegex(ValueError, "field paths must be unique"):
+            FindingProvenance(
+                (), (), (), (), TemporalProvenance(), "partial",
+                duplicate_fields, (),
+            )
+        with self.assertRaisesRegex(ValueError, "reason codes must be unique"):
+            FindingProvenance(
+                (), (), (), (), TemporalProvenance(), "partial",
+                (), ("SOURCE_MISSING", "SOURCE_MISSING"),
+            )
+
+    def test_method_parameter_rejects_non_finite_or_unsupported_scalars(self) -> None:
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "must be finite"):
+                    MethodParameter("threshold", value, "price")
+        with self.assertRaisesRegex(TypeError, "supported scalar"):
+            MethodParameter("threshold", object(), None)  # type: ignore[arg-type]
+
+    def test_confidence_rejects_boolean_and_non_numeric_values(self) -> None:
+        with self.assertRaisesRegex(TypeError, "numeric scalar"):
+            ConfidenceMetadata(True, "scale", "semantics", "1", None, None)  # type: ignore[arg-type]
+        with self.assertRaisesRegex(TypeError, "numeric scalar"):
+            ConfidenceMetadata("high", "scale", "semantics", "1", None, None)  # type: ignore[arg-type]
+
     def test_finding_identity_is_immutable(self) -> None:
         with self.assertRaises(FrozenInstanceError):
             self.identity.finding_id = "mutated"  # type: ignore[misc]
