@@ -171,6 +171,7 @@ class AnalysisContractTests(unittest.TestCase):
             ),
         )
         self.assertEqual(outcome.disposition, "unknown")
+        self.assertEqual(outcome.comparison_scope, self.scope_ref)
         self.assertEqual(outcome.policy_version, "1")
         self.assertEqual(outcome.validation_evidence, (self.evidence_ref,))
 
