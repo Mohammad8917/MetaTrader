@@ -28,7 +28,9 @@ Does not own:
 
 Inputs:
     An explicit observation request, target chart/session identity,
-    operation deadline/cancellation context, and visual-observation ports.
+    operation deadline/cancellation context, and the shared visual-frame
+    acquisition Port. Vision results are supplied only through a separately
+    approved callable boundary; that boundary is not yet defined.
 
 Outputs:
     An accepted or rejected observation envelope with source-frame identity,
@@ -38,10 +40,10 @@ Outputs:
 
 Dependencies:
     Consumes the shared contracts/visual_frame.py metadata through the
-    visual-frame acquisition Port and typed contracts/vision_observations.py
-    results through an explicitly declared dependency boundary. The exact
-    callable Vision boundary remains unresolved and must be specified before
-    executable orchestration; do not import concrete desktop,
+    visual-frame acquisition Port. The typed contracts/vision_observations.py
+    values define the result schema, but no callable Vision Port is currently
+    approved or implemented; define one shared boundary before executable
+    orchestration. Do not import concrete desktop,
     MetaTrader, broker, OCR, or image-processing adapters.
 
 Ownership boundary:
