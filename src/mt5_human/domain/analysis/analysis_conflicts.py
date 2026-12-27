@@ -30,7 +30,6 @@ ConflictReasonCode = Literal[
     "OPPOSING_ASSERTION_STANCES",
     "ASSERTIONS_ALIGNED",
     "ASSERTION_MISSING",
-    "PROPOSITION_MISMATCH",
     "METHOD_COMPARISON_UNVALIDATED",
     "ASSERTION_INTERVAL_MISSING",
     "ASSERTION_INTERVAL_MISMATCH",
@@ -71,7 +70,6 @@ class ConflictAssessment:
             "OPPOSING_ASSERTION_STANCES",
             "ASSERTIONS_ALIGNED",
             "ASSERTION_MISSING",
-            "PROPOSITION_MISMATCH",
             "METHOD_COMPARISON_UNVALIDATED",
             "ASSERTION_INTERVAL_MISSING",
             "ASSERTION_INTERVAL_MISMATCH",
@@ -186,11 +184,7 @@ def assess_same_scope_conflict(
         left_assertion.proposition_id != right_assertion.proposition_id
         or left_assertion.proposition_revision != right_assertion.proposition_revision
     ):
-        return ConflictAssessment(
-            left.identity, right.identity, left.target_claim,
-            "unresolved", "PROPOSITION_MISMATCH", (),
-            ("left.assertion.proposition_id", "right.assertion.proposition_id"),
-        )
+        return None
 
     if left.method != right.method:
         return ConflictAssessment(
