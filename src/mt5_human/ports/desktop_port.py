@@ -12,8 +12,8 @@ Does not own:
     - Request/result data schemas; methods use existing neutral identifiers
       and approved shared values. Do not create a generic desktop Contract
       merely to mirror each Protocol method.
-    - Shared visual-frame metadata/payload; those belong to the future
-      contracts/visual_frame.py Contract and visual-observation Port.
+    - Shared visual-frame metadata/payload; these belong to the existing
+      contracts/visual_frame.py Contract and the approved visual-observation Port.
     - Windows/Linux/Android APIs, native handles, screenshot libraries,
       window enumeration implementations or process launching.
     - Mouse/keyboard dispatch, OCR, image interpretation or chart geometry.

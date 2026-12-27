@@ -37,10 +37,11 @@ Outputs:
     cannot be consumed as accepted chart facts.
 
 Dependencies:
-    Consumes the shared contracts/visual_frame.py metadata and typed
-    contracts/vision_observations.py results through declared visual-capture
-    and Vision ports. Must not define duplicate frame/detector schemas or
-    import concrete desktop,
+    Consumes the shared contracts/visual_frame.py metadata through the
+    visual-frame acquisition Port and typed contracts/vision_observations.py
+    results through an explicitly declared dependency boundary. The exact
+    callable Vision boundary remains unresolved and must be specified before
+    executable orchestration; do not import concrete desktop,
     MetaTrader, broker, OCR, or image-processing adapters.
 
 Ownership boundary:
