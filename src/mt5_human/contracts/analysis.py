@@ -210,7 +210,7 @@ class AnalysisFinding:
 
 @dataclass(frozen=True, slots=True)
 class DependencyReasonEvidence:
-    """Evidence and provenance-field paths supporting one dependency reason."""
+    """Evidence references and input-field paths supporting one dependency reason."""
 
     reason_code: DependencyReasonCode
     evidence_references: tuple[EvidenceReference, ...]
@@ -220,7 +220,12 @@ class DependencyReasonEvidence:
         _require_tuple("evidence_references", self.evidence_references)
         _require_tuple("input_field_paths", self.input_field_paths)
         if not self.evidence_references and not self.input_field_paths:
-            raise ValueError("reason evidence must identify evidence or an input field")
+            raise ValueError(
+                "reason evidence must identify evidence or an input field"
+            )
+        for path in self.input_field_paths:
+            if not isinstance(path, str) or not path.strip():
+                raise ValueError("reason evidence input paths must be non-empty strings")
 
 
 @dataclass(frozen=True, slots=True)
@@ -245,6 +250,12 @@ class PairwiseDependencyOutcome:
         _require_tuple("reason_codes", self.reason_codes)
         _require_tuple("validation_evidence", self.validation_evidence)
         _require_tuple("reason_evidence", self.reason_evidence)
+        if self.disposition not in ("independent", "dependent", "unknown"):
+            raise ValueError("unsupported pairwise dependency disposition")
+        if self.left_finding == self.right_finding:
+            raise ValueError("a finding cannot be compared with itself")
+        if not self.reason_codes:
+            raise ValueError("pairwise dependency outcomes require at least one reason code")
         if len(self.reason_codes) != len(set(self.reason_codes)):
             raise ValueError("dependency reason codes must be unique")
         evidence_codes = tuple(item.reason_code for item in self.reason_evidence)
@@ -260,11 +271,21 @@ class PairwiseDependencyOutcome:
             "COMMON_CAUSAL_INPUT",
         }
         if self.disposition == "independent":
-            if "INDEPENDENCE_VALIDATED" not in self.reason_codes:
-                raise ValueError("independent disposition requires INDEPENDENCE_VALIDATED")
-            if not self.validation_evidence:
-                raise ValueError("independent disposition requires validation evidence")
             if dependent_codes.intersection(self.reason_codes):
                 raise ValueError("dependent lineage evidence cannot be marked independent")
+            if self.reason_codes != ("INDEPENDENCE_VALIDATED",):
+                raise ValueError(
+                    "independent disposition requires only INDEPENDENCE_VALIDATED"
+                )
+            if not self.validation_evidence:
+                raise ValueError("independent disposition requires validation evidence")
         elif "INDEPENDENCE_VALIDATED" in self.reason_codes:
             raise ValueError("INDEPENDENCE_VALIDATED requires independent disposition")
+        elif self.disposition == "dependent" and not dependent_codes.intersection(
+            self.reason_codes
+        ):
+            raise ValueError("dependent disposition requires shared-lineage evidence")
+        elif self.disposition == "unknown" and dependent_codes.intersection(
+            self.reason_codes
+        ):
+            raise ValueError("known dependent lineage cannot be marked unknown")
