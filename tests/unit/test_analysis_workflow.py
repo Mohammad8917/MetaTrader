@@ -207,6 +207,10 @@ class AnalysisWorkflowMappingTests(unittest.TestCase):
     def test_mapping_preserves_each_temporal_role_interval_and_fold(self) -> None:
         result = to_domain_analysis_finding(self.finding)
         temporal = result.provenance.temporal
+        assert temporal.event_time is not None
+        assert temporal.observation_time is not None
+        assert temporal.ingestion_time is not None
+        assert temporal.reference_interval is not None
 
         self.assertEqual(temporal.event_time.source_clock_id, "exchange-clock-v2")
         self.assertEqual(temporal.event_time.ambiguous_fold, 1)
@@ -231,6 +235,7 @@ class AnalysisWorkflowMappingTests(unittest.TestCase):
     def test_mapping_preserves_specialist_confidence_without_rescaling(self) -> None:
         result = to_domain_analysis_finding(self.finding)
 
+        assert result.confidence is not None
         self.assertEqual(result.confidence.value, 0.73)
         self.assertEqual(result.confidence.scale_id, "structure-confidence-v2")
         self.assertEqual(result.confidence.calibration_version, "3")
@@ -250,8 +255,14 @@ class AnalysisWorkflowMappingTests(unittest.TestCase):
             to_domain_analysis_finding(finding)
 
     def test_unsupported_interval_boundary_is_rejected(self) -> None:
-        interval = replace(self.interval, boundary="end_inclusive")  # type: ignore[arg-type]
-        temporal = replace(self.finding.provenance.temporal, reference_interval=interval)
+        interval = replace(
+            self.interval,
+            boundary="end_inclusive",  # type: ignore[arg-type]
+        )
+        temporal = replace(
+            self.finding.provenance.temporal,
+            reference_interval=interval,
+        )
         provenance = replace(self.finding.provenance, temporal=temporal)
         finding = replace(self.finding, provenance=provenance)
 
@@ -292,6 +303,7 @@ class AnalysisWorkflowMappingTests(unittest.TestCase):
             to_domain_analysis_finding(finding)
 
     def test_non_finite_specialist_confidence_is_rejected(self) -> None:
+        assert self.finding.confidence is not None
         confidence = replace(self.finding.confidence, value=float("nan"))
         finding = replace(self.finding, confidence=confidence)
 
