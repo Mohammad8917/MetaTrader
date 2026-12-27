@@ -12,9 +12,9 @@ from typing import Literal, TypeAlias
 
 from mt5_human.contracts.market_data import (
     InputSeriesReference,
-    SourceRecordReference,
     MarketTemporalProvenance,
     ProvenanceFieldStatus,
+    SourceRecordReference,
 )
 
 
@@ -54,6 +54,10 @@ DependencyReasonCode = Literal[
     "POLICY_UNSUPPORTED",
     "INDEPENDENCE_VALIDATION_INSUFFICIENT",
     "INDEPENDENCE_VALIDATED",
+    "TARGET_CLAIM_MISMATCH",
+    "ANALYSIS_SCOPE_MISMATCH",
+    "LINEAGE_DUPLICATE_IDENTITY",
+    "LINEAGE_PROVENANCE_INCONSISTENT",
 ]
 
 
@@ -205,6 +209,19 @@ class AnalysisFinding:
 
 
 @dataclass(frozen=True, slots=True)
+class DependencyReasonEvidence:
+    """Evidence and provenance-field paths supporting one dependency reason."""
+
+    reason_code: DependencyReasonCode
+    evidence_references: tuple[EvidenceReference, ...]
+    provenance_field_paths: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        _require_tuple("evidence_references", self.evidence_references)
+        _require_tuple("provenance_field_paths", self.provenance_field_paths)
+
+
+@dataclass(frozen=True, slots=True)
 class PairwiseDependencyOutcome:
     """Recorded pairwise disposition; Domain owns how it is determined."""
 
@@ -220,7 +237,14 @@ class PairwiseDependencyOutcome:
     disposition: PairwiseDisposition
     reason_codes: tuple[DependencyReasonCode, ...]
     validation_evidence: tuple[EvidenceReference, ...]
+    reason_evidence: tuple[DependencyReasonEvidence, ...] = ()
 
     def __post_init__(self) -> None:
         _require_tuple("reason_codes", self.reason_codes)
         _require_tuple("validation_evidence", self.validation_evidence)
+        _require_tuple("reason_evidence", self.reason_evidence)
+        evidence_codes = tuple(item.reason_code for item in self.reason_evidence)
+        if len(evidence_codes) != len(set(evidence_codes)):
+            raise ValueError("reason evidence must contain each reason code once")
+        if set(evidence_codes) != set(self.reason_codes):
+            raise ValueError("reason evidence must cover every dependency reason code")
