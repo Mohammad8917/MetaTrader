@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.37
+- Document version: 0.4.38
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1329,7 +1329,8 @@ The existing `application/analysis_workflow.py` is the single mapping boundary: 
 
 - `contracts/analysis.py` now defines `DependencyReasonEvidence`: each reason code must have its own record containing supporting evidence references or explicit input-field paths. This prevents a flat reason-code list from losing which source supports which conclusion.
 - `validation_evidence` remains separate from reason-supporting evidence. A positive `independent` outcome structurally requires exactly `INDEPENDENCE_VALIDATED`, non-empty validation evidence and no shared-lineage reason; `dependent` requires a shared-lineage reason; `unknown` cannot carry a known dependent reason. Self-comparison, duplicate reasons and incomplete reason-evidence coverage are rejected.
-- Four explicit reason codes were added for target-claim mismatch, analysis-scope mismatch, duplicate lineage identity and inconsistent provenance. These extend the versioned ANA-03 reason vocabulary; they do not authorize a positive independence claim.
+- The Contract uses the full canonical `AnalysisScopeReference` as `comparison_scope`; it does not reduce comparison scope to separate ID/revision strings. Pairwise outcomes therefore preserve instrument and timeframe identities and revisions as one typed value.
+- The intermediate design considered four reason codes; the final schema retains only `LINEAGE_DUPLICATE_IDENTITY` and `LINEAGE_PROVENANCE_INCONSISTENT`. `TARGET_CLAIM_MISMATCH` and `ANALYSIS_SCOPE_MISMATCH` are not pairwise reason codes: findings must have exactly equal `TargetClaimIdentity` and `AnalysisScopeIdentity` (including revisions) to be candidates, and mismatched pairs are excluded before comparison.
 - `tests/contract/test_analysis_contracts.py` now contains 15 executable schema tests, including per-reason evidence coverage and fail-closed independent-disposition consistency.
 - CI run [52046683202](https://github.com/Mohammad8917/MetaTrader/actions/runs/52046683202) passed compilation, unit tests, contract tests and architecture guards on CPython 3.13, 3.14 and 3.15.
 - This is Contract result-shape and structural-consistency evidence only. No Domain confluence classifier, graph traversal, method-pair validation evidence or positive INDEPENDENT runtime result exists. GAP-ANA-03 remains **OPEN**.
