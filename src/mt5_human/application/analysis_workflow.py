@@ -52,10 +52,14 @@ def _require_choice(name: str, value: str, allowed: tuple[str, ...]) -> None:
 
 
 def _map_method_parameter(value: ContractMethodParameter) -> DomainMethodParameter:
+    if not isinstance(value, ContractMethodParameter):
+        raise TypeError("method parameters must use the analysis Contract schema")
     return DomainMethodParameter(name=value.name, value=value.value, unit=value.unit)
 
 
 def _map_timestamp(value: ContractTimestampProvenance) -> SourceTimestamp:
+    if not isinstance(value, ContractTimestampProvenance):
+        raise TypeError("timestamps must use the market-data Contract schema")
     return SourceTimestamp(
         value=value.value,
         source_clock_id=value.source_clock_id,
@@ -71,6 +75,8 @@ def _map_interval(
 ) -> TemporalIntervalProvenance | None:
     if value is None:
         return None
+    if not isinstance(value, ContractTemporalIntervalData):
+        raise TypeError("reference intervals must use TemporalIntervalData")
     if value.boundary != "start_inclusive_end_exclusive":
         raise ValueError(
             "only start-inclusive/end-exclusive temporal intervals are supported"
@@ -85,7 +91,11 @@ def _map_temporal(value: ContractMarketTemporalProvenance) -> TemporalProvenance
     if not isinstance(value, ContractMarketTemporalProvenance):
         raise TypeError("finding temporal provenance must use MarketTemporalProvenance")
     return TemporalProvenance(
-        event_time=_map_timestamp(value.event_time) if value.event_time is not None else None,
+        event_time=(
+            _map_timestamp(value.event_time)
+            if value.event_time is not None
+            else None
+        ),
         observation_time=(
             _map_timestamp(value.observation_time)
             if value.observation_time is not None
@@ -116,8 +126,14 @@ def _map_confidence(
 
 
 def _map_provenance(value: ContractFindingProvenance) -> DomainFindingProvenance:
-    _require_choice("provenance completeness", value.completeness, ("complete", "partial", "unknown"))
-    source_observations = []
+    if not isinstance(value, ContractFindingProvenance):
+        raise TypeError("finding provenance must use the analysis Contract schema")
+    _require_choice(
+        "provenance completeness",
+        value.completeness,
+        ("complete", "partial", "unknown"),
+    )
+    source_observations: list[SourceObservationIdentity] = []
     for item in value.source_observations:
         _require_choice(
             "observation kind",
@@ -133,7 +149,7 @@ def _map_provenance(value: ContractFindingProvenance) -> DomainFindingProvenance
             )
         )
 
-    field_states = []
+    field_states: list[DomainProvenanceFieldStatus] = []
     for item in value.field_states:
         _require_choice(
             "provenance field state",
