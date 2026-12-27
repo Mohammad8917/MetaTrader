@@ -214,11 +214,13 @@ class DependencyReasonEvidence:
 
     reason_code: DependencyReasonCode
     evidence_references: tuple[EvidenceReference, ...]
-    provenance_field_paths: tuple[str, ...]
+    input_field_paths: tuple[str, ...]
 
     def __post_init__(self) -> None:
         _require_tuple("evidence_references", self.evidence_references)
-        _require_tuple("provenance_field_paths", self.provenance_field_paths)
+        _require_tuple("input_field_paths", self.input_field_paths)
+        if not self.evidence_references and not self.input_field_paths:
+            raise ValueError("reason evidence must identify evidence or an input field")
 
 
 @dataclass(frozen=True, slots=True)
@@ -243,8 +245,26 @@ class PairwiseDependencyOutcome:
         _require_tuple("reason_codes", self.reason_codes)
         _require_tuple("validation_evidence", self.validation_evidence)
         _require_tuple("reason_evidence", self.reason_evidence)
+        if len(self.reason_codes) != len(set(self.reason_codes)):
+            raise ValueError("dependency reason codes must be unique")
         evidence_codes = tuple(item.reason_code for item in self.reason_evidence)
         if len(evidence_codes) != len(set(evidence_codes)):
             raise ValueError("reason evidence must contain each reason code once")
         if set(evidence_codes) != set(self.reason_codes):
             raise ValueError("reason evidence must cover every dependency reason code")
+        dependent_codes = {
+            "SHARED_PRIMARY_ORIGIN",
+            "SHARED_DERIVATION",
+            "OVERLAPPING_SOURCE_RECORDS",
+            "OVERLAPPING_SERIES_INTERVAL",
+            "COMMON_CAUSAL_INPUT",
+        }
+        if self.disposition == "independent":
+            if "INDEPENDENCE_VALIDATED" not in self.reason_codes:
+                raise ValueError("independent disposition requires INDEPENDENCE_VALIDATED")
+            if not self.validation_evidence:
+                raise ValueError("independent disposition requires validation evidence")
+            if dependent_codes.intersection(self.reason_codes):
+                raise ValueError("dependent lineage evidence cannot be marked independent")
+        elif "INDEPENDENCE_VALIDATED" in self.reason_codes:
+            raise ValueError("INDEPENDENCE_VALIDATED requires independent disposition")
