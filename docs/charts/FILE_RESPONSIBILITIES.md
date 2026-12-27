@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.34
+- Document version: 0.4.35
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -242,7 +242,7 @@ The following records define the temporal and multi-timeframe analysis boundarie
 | domain/analysis/timeframe_reconciliation.py | Agreement, divergence and unresolved-conflict classification for aligned findings | Alignment, aggregate completeness, per-timeframe analysis or trading execution |
 | intelligence/timeframe_analyzer.py | Coordinate independent analysis of eligible timeframe inputs and delegate Domain aggregation/alignment/reconciliation | Data acquisition, chart OCR, temporal semantics, Domain policy or application lifecycle |
 | application/market_observation.py | Acquire and validate one provenance-bearing visual observation envelope for one requested chart/frame | Multi-frame acquisition orchestration, chart timeframe switching, cross-frame state history or analysis |
-| application/analysis_workflow.py | Coordinate analysis scope over already accepted observations, including timeframe/context inputs when explicitly supplied | Acquiring frames, changing terminal timeframe UI, hidden market-data access or Domain analysis policy |
+| application/analysis_workflow.py | Own the Application boundary for loss-preserving conversion of neutral `contracts/analysis.py` finding DTOs into canonical Domain finding values, then coordinate analysis scope over accepted observations and invoke Domain policy | Domain formulas/policy, Contract schema ownership, acquiring frames, timeframe UI switching, hidden market-data access, drawing or trading |
 | intelligence/analysis_engine.py | Top-level coordination of focused analyses for one accepted market snapshot | Duplicating timeframe analysis, alignment/reconciliation, acquisition or persistence |
 | adapters/vision/time_axis_reader.py | Extract visible time/date label candidates, pixel positions, confidence and provenance from a chart frame | Price-axis extraction, timezone interpretation, candle timestamp reconstruction or transforms |
 | contracts/market_data.py | Platform-neutral schemas for normalized market observations, units, timeframe, provenance and explicit result states | Domain invariants, data acquisition, analysis formulas or storage schemas |
@@ -804,7 +804,7 @@ The Application workflow source Docstrings were compared directly. Their respons
 | `application/chart_workflow.py` | Route and compose one chart-level user use case across observation, analysis and explicitly authorized drawing workflows | Does not capture, decide readiness, analyze, draw, verify, recover or dispatch input. |
 | `application/market_observation.py` | Acquire and accept/reject exactly one provenance-bearing visual observation envelope | No multi-frame state history, chart readiness, detector algorithms, direct capture implementation or hidden market-data fallback. |
 | `application/chart_state_workflow.py` | Compare successive accepted observation snapshots, classify state changes/invalidation and determine readiness for a requested workflow | No capture, raw-image revalidation, chart-object matching or operation-specific drawing verification. |
-| `application/analysis_workflow.py` | Coordinate analytical capabilities over already accepted observations and package findings with provenance/quality/conflicts | No image acquisition, analysis formulas, timeframe UI switching, drawing or trading. |
+| `application/analysis_workflow.py` | Convert neutral finding DTOs into canonical Domain findings without loss, then coordinate analytical capabilities over accepted observations and package provenance/quality/conflicts | No Contract schema ownership, image acquisition, analysis formulas, timeframe UI switching, drawing or trading. |
 | `application/drawing_workflow.py` | Orchestrate one authorized drawing lifecycle: preconditions, plan, authorization, interaction, fresh observation, semantic verification and reconciliation | No geometry/matching algorithms, command compilation, low-level input, persistence implementation or order action. |
 | `application/recovery_workflow.py` | Orchestrate safe recovery after interrupted visual operations using fresh observations and Domain resumability/reconciliation decisions | No Domain recovery algorithms, blind retry, terminal restart/process launch or low-level input mechanics. |
 | `application/terminal_lifecycle.py` | Coordinate terminal-session startup/readiness/shutdown for a user-requested workflow using process/terminal/desktop Ports | No OS process creation, window/focus mechanics, terminal internals or chart-operation recovery. |
@@ -816,7 +816,7 @@ The Application workflow source Docstrings were compared directly. Their respons
 
 - `orchestrator.py` dispatches a top-level request; `chart_workflow.py` routes a chart-level request. They must not both run the same specialist workflow or own competing retry/shutdown policies.
 - `market_observation.py` validates one frame/envelope; `chart_state_workflow.py` compares accepted envelopes over time. One-frame validity is not chart readiness.
-- `analysis_workflow.py` coordinates a request over accepted facts; `analysis_engine.py` and `timeframe_analyzer.py` coordinate analysis capabilities; Domain modules own analytical transformations and reconciliation rules.
+- `analysis_workflow.py` is the sole Application boundary for Contract-finding-DTO to Domain-finding conversion and coordinates a request over accepted facts; `analysis_engine.py` and `timeframe_analyzer.py` coordinate analysis capabilities; Domain modules own analytical transformations and reconciliation rules.
 - `drawing_workflow.py` owns the drawing use-case lifecycle; Interaction compiles and executes visual commands; Domain owns geometry, matching, ownership and verification decisions.
 - `recovery_workflow.py` owns chart-operation recovery orchestration; `terminal_lifecycle.py` owns terminal session lifecycle. A chart-operation recovery must not silently restart a terminal, and terminal readiness must not imply chart-operation success.
 - `evidence_workflow.py` coordinates evidence requirements and manifest completeness; `observability/evidence_recorder.py` associates evidence references; Storage repositories persist records/artifacts. These are three separate stages and none owns ANA-03 analytical dependence classification.
@@ -1224,7 +1224,7 @@ The live test tree contains these relevant paths and states:
 | `tests/performance/test_chart_analysis_performance.py` | Empty | No executable analysis performance test |
 | `tests/fixtures/market_data_fixtures.py` | Empty | No reusable market-data fixture corpus is present here |
 
-The existing filenames are candidate locations, not accepted test ownership assignments. No complete one-to-one specialist-method-to-test-owner crosswalk is established. In particular, no dedicated executable test owner is proven for market structure, trend, bias, momentum, volatility, price action, chart patterns, supply/demand, liquidity, analysis conflicts or specialist coverage/eligibility. `tests/unit/test_confluence.py` remains an approved future test-only owner for ANA-03 and is not yet present. `tests/unit/test_temporal.py` was created after this audit checkpoint and is covered by the later temporal implementation checkpoint below. Do not treat AST architecture tests, Docstrings, empty files, mocks or test names as behavioral coverage.
+The existing filenames are candidate locations, not accepted test ownership assignments. `tests/unit/test_analysis_workflow.py` is approved as a future test-only owner for loss-preserving Contract-to-Domain finding mapping; it is not present and no executable mapping is established. No complete one-to-one specialist-method-to-test-owner crosswalk is established. In particular, no dedicated executable test owner is proven for market structure, trend, bias, momentum, volatility, price action, chart patterns, supply/demand, liquidity, analysis conflicts or specialist coverage/eligibility. `tests/unit/test_confluence.py` remains an approved future test-only owner for ANA-03 and is not yet present. `tests/unit/test_temporal.py` was created after this audit checkpoint and is covered by the later temporal implementation checkpoint below. Do not treat AST architecture tests, Docstrings, empty files, mocks or test names as behavioral coverage.
 
 ### Closure rule
 
@@ -1303,3 +1303,8 @@ Before closing `GAP-ANA-01`, each implemented specialist method must have one ve
 - `contracts/market_data.py` now carries `ambiguous_fold: Literal[0, 1] | None` on each neutral timestamp. This preserves the exact DST fold evidence required by `domain/market_data/temporal.py`; the Contract does not decide whether a supplied fold is valid.
 - `tests/contract/test_analysis_contracts.py` verifies preservation of all three clock roles; `tests/contract/test_market_data_contracts.py` verifies explicit fold preservation. The Contract suites contain 10 analysis tests and 9 market-data tests respectively.
 - These are schema and round-trip-field-preservation checks only. They do not implement Contract-to-Domain mapping, timezone validation at the Domain boundary, consumer integration or confluence policy. GAP-ANA-03 and GAP-TEMP-01 remain OPEN.
+
+
+### Contract-to-Domain finding mapping ownership decision — 2026-12-27
+
+The existing `application/analysis_workflow.py` is the single mapping boundary: it accepts neutral finding DTOs, converts them losslessly into canonical Domain value objects, and only then invokes/coordinates Domain analysis policy. This is an Application translation responsibility; Domain must not import Contracts, Contracts must not import Domain, and `intelligence/analysis_engine.py` must not create a competing mapper. No new production mapper module is authorized. The approved test-only owner is `tests/unit/test_analysis_workflow.py` (future; not yet present). Mapping must preserve every identity/revision, method/measure parameter, parent/source/evidence reference, scope, field state, confidence metadata and temporal role/fold; unsupported interval boundaries and invalid Domain invariants must fail closed. This ownership decision does not claim implementation or consumer integration.
