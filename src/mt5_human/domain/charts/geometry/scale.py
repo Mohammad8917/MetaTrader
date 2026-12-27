@@ -69,7 +69,8 @@ class BarSlotAnchor:
     ``bar_index`` is normalized within the identified series/frame so that
     larger values always mean later bars. Source-native indices with reverse
     or otherwise different ordering must be normalized before construction;
-    their raw values belong in separate provenance evidence.
+    their raw values belong in separate provenance evidence. ``timestamp_role``
+    states whether the timestamp represents the bar open or bar close.
     """
 
     bar_index: int
@@ -118,7 +119,10 @@ class TimeAxisScale:
             raise ValueError(f"unsupported time scale mode: {self.mode!r}")
         if not isinstance(self.bar_slot_anchors, tuple):
             raise TypeError("bar_slot_anchors must be a tuple")
-        if any(not isinstance(anchor, BarSlotAnchor) for anchor in self.bar_slot_anchors):
+        if any(
+            not isinstance(anchor, BarSlotAnchor)
+            for anchor in self.bar_slot_anchors
+        ):
             raise TypeError("bar_slot_anchors must contain BarSlotAnchor values")
 
         if self.mode == "elapsed_time":
