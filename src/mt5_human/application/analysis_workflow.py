@@ -10,6 +10,11 @@ from __future__ import annotations
 
 from mt5_human.contracts.analysis import (
     AnalysisFinding as ContractAnalysisFinding,
+    BooleanAssertionValue as ContractBooleanAssertionValue,
+    CategoricalAssertionValue as ContractCategoricalAssertionValue,
+    FindingAssertion as ContractFindingAssertion,
+    NumericAssertionValue as ContractNumericAssertionValue,
+    NumericRangeAssertionValue as ContractNumericRangeAssertionValue,
     AnalysisScopeReference as ContractAnalysisScopeReference,
     ConfidenceMetadata as ContractConfidenceMetadata,
     DependencyReasonEvidence as ContractDependencyReasonEvidence,
@@ -28,6 +33,11 @@ from mt5_human.contracts.market_data import (
 from mt5_human.domain.analysis.confluence import PairwiseDependencyAssessment
 from mt5_human.domain.analysis.finding import (
     AnalysisFinding as DomainAnalysisFinding,
+    BooleanAssertionValue as DomainBooleanAssertionValue,
+    CategoricalAssertionValue as DomainCategoricalAssertionValue,
+    FindingAssertion as DomainFindingAssertion,
+    NumericAssertionValue as DomainNumericAssertionValue,
+    NumericRangeAssertionValue as DomainNumericRangeAssertionValue,
     AnalysisScopeIdentity,
     ConfidenceMetadata as DomainConfidenceMetadata,
     EvidenceIdentity,
@@ -212,6 +222,61 @@ def _map_provenance(value: ContractFindingProvenance) -> DomainFindingProvenance
     )
 
 
+def _map_assertion(
+    value: ContractFindingAssertion | None,
+) -> DomainFindingAssertion | None:
+    if value is None:
+        return None
+    if not isinstance(value, ContractFindingAssertion):
+        raise TypeError("assertion must use the analysis Contract schema")
+
+    contract_value = value.value
+    domain_value = None
+    if isinstance(contract_value, ContractCategoricalAssertionValue):
+        domain_value = DomainCategoricalAssertionValue(
+            value_id=contract_value.value_id,
+            value_revision=contract_value.value_revision,
+        )
+    elif isinstance(contract_value, ContractBooleanAssertionValue):
+        domain_value = DomainBooleanAssertionValue(value=contract_value.value)
+    elif isinstance(contract_value, ContractNumericAssertionValue):
+        domain_value = DomainNumericAssertionValue(
+            value=contract_value.value,
+            unit=contract_value.unit,
+            comparator_id=contract_value.comparator_id,
+            comparator_version=contract_value.comparator_version,
+        )
+    elif isinstance(contract_value, ContractNumericRangeAssertionValue):
+        domain_value = DomainNumericRangeAssertionValue(
+            lower=contract_value.lower,
+            upper=contract_value.upper,
+            unit=contract_value.unit,
+            boundary=contract_value.boundary,
+            comparator_id=contract_value.comparator_id,
+            comparator_version=contract_value.comparator_version,
+        )
+    elif contract_value is not None:
+        raise TypeError("assertion value must use a supported typed Contract value")
+
+    evidence = tuple(
+        EvidenceIdentity(
+            evidence_kind=item.evidence_kind,
+            evidence_id=item.evidence_id,
+            evidence_revision=item.evidence_revision,
+            field_reference=item.field_reference,
+        )
+        for item in value.evidence_references
+    )
+    return DomainFindingAssertion(
+        proposition_id=value.proposition_id,
+        proposition_revision=value.proposition_revision,
+        stance=value.stance,
+        value=domain_value,
+        evidence_references=evidence,
+        reference_interval=_map_interval(value.reference_interval),
+    )
+
+
 def to_domain_analysis_finding(
     value: ContractAnalysisFinding,
 ) -> DomainAnalysisFinding:
@@ -282,6 +347,7 @@ def to_domain_analysis_finding(
         ),
         provenance=_map_provenance(value.provenance),
         confidence=_map_confidence(value.confidence),
+        assertion=_map_assertion(value.assertion),
     )
 
 

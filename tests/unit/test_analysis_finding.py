@@ -276,6 +276,68 @@ class AnalysisFindingModelTests(unittest.TestCase):
                 "complete", (), (),
             )
 
+
+    def test_typed_assertion_preserves_proposition_stance_value_and_evidence(self) -> None:
+        from mt5_human.domain.analysis.finding import (
+            FindingAssertion,
+            NumericRangeAssertionValue,
+        )
+
+        evidence = EvidenceIdentity("chart_frame", "frame-17", "r3", "pane-1")
+        assertion = FindingAssertion(
+            "price.breakout.above_resistance",
+            "r2",
+            "supports",
+            NumericRangeAssertionValue(
+                1.1050, 1.1060, "price", "closed", "breakout-range", "v2"
+            ),
+            (evidence,),
+            None,
+        )
+        self.assertEqual(assertion.proposition_revision, "r2")
+        self.assertEqual(assertion.stance, "supports")
+        self.assertEqual(assertion.value.lower, 1.1050)
+        self.assertEqual(assertion.evidence_references, (evidence,))
+
+    def test_assertion_rejects_non_finite_or_reversed_numeric_range(self) -> None:
+        from mt5_human.domain.analysis.finding import NumericRangeAssertionValue
+
+        with self.assertRaisesRegex(ValueError, "must be finite"):
+            NumericRangeAssertionValue(
+                float("nan"), 2.0, "price", "closed", None, None
+            )
+        with self.assertRaisesRegex(ValueError, "cannot exceed"):
+            NumericRangeAssertionValue(
+                2.0, 1.0, "price", "closed", None, None
+            )
+
+    def test_assertion_rejects_incomplete_comparator_identity(self) -> None:
+        from mt5_human.domain.analysis.finding import NumericAssertionValue
+
+        with self.assertRaisesRegex(ValueError, "identity and version"):
+            NumericAssertionValue(1.0, "price", "comparator", None)
+
+    def test_finding_accepts_only_domain_assertion_value(self) -> None:
+        from mt5_human.domain.analysis.finding import FindingAssertion
+
+        provenance = FindingProvenance(
+            (), (), (), (), TemporalProvenance(), "complete", (), ()
+        )
+        scope = AnalysisScopeIdentity("instrument", "1", "timeframe", "1")
+        assertion = FindingAssertion(
+            "proposition", "r1", "unknown", None, (), None
+        )
+        finding = AnalysisFinding(
+            self.identity, self.claim, scope, "structure", "swing",
+            self.method, (), (), provenance, None, assertion,
+        )
+        self.assertEqual(finding.assertion, assertion)
+        with self.assertRaisesRegex(TypeError, "FindingAssertion or None"):
+            AnalysisFinding(
+                self.identity, self.claim, scope, "structure", "swing",
+                self.method, (), (), provenance, None, object(),
+            )
+
     def test_finding_identity_is_immutable(self) -> None:
         with self.assertRaises(FrozenInstanceError):
             self.identity.finding_id = "mutated"  # type: ignore[misc]

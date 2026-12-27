@@ -373,6 +373,44 @@ class AnalysisWorkflowMappingTests(unittest.TestCase):
             any("policy.policy_version@v1" in path for path in stale_evidence.input_field_paths)
         )
 
+
+    def test_mapping_preserves_typed_assertion_and_exact_interval(self) -> None:
+        from mt5_human.contracts.analysis import (
+            FindingAssertion,
+            NumericRangeAssertionValue,
+        )
+
+        assertion = FindingAssertion(
+            "price.breakout.above_resistance",
+            "r2",
+            "supports",
+            NumericRangeAssertionValue(
+                1.1050, 1.1060, "price", "closed", "breakout-range", "v2"
+            ),
+            (EvidenceReference("chart_frame", "frame-17", "r3", "pane-1"),),
+            self.interval,
+        )
+        result = to_domain_analysis_finding(replace(self.finding, assertion=assertion))
+        self.assertEqual(result.assertion.proposition_id, "price.breakout.above_resistance")
+        self.assertEqual(result.assertion.proposition_revision, "r2")
+        self.assertEqual(result.assertion.stance, "supports")
+        self.assertEqual(result.assertion.value.lower, 1.1050)
+        self.assertEqual(result.assertion.value.comparator_version, "v2")
+        self.assertEqual(result.assertion.evidence_references[0].evidence_id, "frame-17")
+        self.assertEqual(
+            result.assertion.reference_interval.interval.start_utc,
+            self.interval.start.value,
+        )
+
+    def test_mapping_rejects_untyped_assertion_value(self) -> None:
+        from mt5_human.contracts.analysis import FindingAssertion
+
+        assertion = FindingAssertion(
+            "proposition", "r1", "supports", {"value": 1.0}, (), None  # type: ignore[arg-type]
+        )
+        with self.assertRaisesRegex(TypeError, "supported typed Contract value"):
+            to_domain_analysis_finding(replace(self.finding, assertion=assertion))
+
     def test_mapping_preserves_all_finding_identity_and_method_lineage(self) -> None:
         result = to_domain_analysis_finding(self.finding)
 

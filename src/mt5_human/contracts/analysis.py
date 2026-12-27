@@ -200,6 +200,7 @@ class AnalysisFinding:
     parent_findings: tuple[FindingReference, ...]
     provenance: FindingProvenance
     confidence: ConfidenceMetadata | None
+    assertion: FindingAssertion | None = None
 
     def __post_init__(self) -> None:
         _require_tuple("measures", self.measures)
@@ -226,6 +227,76 @@ class DependencyReasonEvidence:
                 raise ValueError(
                     "reason evidence input paths must be non-empty strings"
                 )
+
+
+
+AssertionStance = Literal["supports", "contradicts", "qualifies", "unknown", "ambiguous"]
+NumericRangeBoundary = Literal[
+    "closed",
+    "open",
+    "left_closed_right_open",
+    "left_open_right_closed",
+]
+
+
+@dataclass(frozen=True, slots=True)
+class CategoricalAssertionValue:
+    """Versioned categorical result; category identity is not free-form prose."""
+
+    value_id: str
+    value_revision: str
+
+
+@dataclass(frozen=True, slots=True)
+class BooleanAssertionValue:
+    """Explicit binary result where the specialist's proposition is boolean."""
+
+    value: bool
+
+
+@dataclass(frozen=True, slots=True)
+class NumericAssertionValue:
+    """Numeric result with unit and optional specialist comparator identity."""
+
+    value: float
+    unit: str
+    comparator_id: str | None
+    comparator_version: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class NumericRangeAssertionValue:
+    """Numeric range with explicit boundary semantics and specialist comparator."""
+
+    lower: float
+    upper: float
+    unit: str
+    boundary: NumericRangeBoundary
+    comparator_id: str | None
+    comparator_version: str | None
+
+
+AssertionValue: TypeAlias = (
+    CategoricalAssertionValue
+    | BooleanAssertionValue
+    | NumericAssertionValue
+    | NumericRangeAssertionValue
+)
+
+
+@dataclass(frozen=True, slots=True)
+class FindingAssertion:
+    """Typed conclusion about one versioned proposition, scoped by its finding."""
+
+    proposition_id: str
+    proposition_revision: str
+    stance: AssertionStance
+    value: AssertionValue | None
+    evidence_references: tuple[EvidenceReference, ...]
+    reference_interval: TemporalIntervalData | None
+
+    def __post_init__(self) -> None:
+        _require_tuple("assertion evidence_references", self.evidence_references)
 
 
 @dataclass(frozen=True, slots=True)

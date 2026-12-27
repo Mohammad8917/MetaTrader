@@ -323,6 +323,138 @@ class AnalysisScopeIdentity:
             _require_text(name, value)
 
 
+
+AssertionStance = Literal["supports", "contradicts", "qualifies", "unknown", "ambiguous"]
+NumericRangeBoundary = Literal[
+    "closed",
+    "open",
+    "left_closed_right_open",
+    "left_open_right_closed",
+]
+
+
+@dataclass(frozen=True, slots=True)
+class CategoricalAssertionValue:
+    """Versioned categorical conclusion value."""
+
+    value_id: str
+    value_revision: str
+
+    def __post_init__(self) -> None:
+        _require_text("assertion value_id", self.value_id)
+        _require_text("assertion value_revision", self.value_revision)
+
+
+@dataclass(frozen=True, slots=True)
+class BooleanAssertionValue:
+    """Boolean conclusion value with strict bool semantics."""
+
+    value: bool
+
+    def __post_init__(self) -> None:
+        if type(self.value) is not bool:
+            raise TypeError("boolean assertion value must be bool")
+
+
+@dataclass(frozen=True, slots=True)
+class NumericAssertionValue:
+    """Finite numeric conclusion with unit and optional method comparator."""
+
+    value: float
+    unit: str
+    comparator_id: str | None
+    comparator_version: str | None
+
+    def __post_init__(self) -> None:
+        if isinstance(self.value, bool) or not isinstance(self.value, (int, float)):
+            raise TypeError("numeric assertion value must be numeric")
+        if not isfinite(self.value):
+            raise ValueError("numeric assertion value must be finite")
+        _require_text("assertion value unit", self.unit)
+        if (self.comparator_id is None) != (self.comparator_version is None):
+            raise ValueError("numeric comparator identity and version must be supplied together")
+        if self.comparator_id is not None:
+            _require_text("comparator_id", self.comparator_id)
+            _require_text("comparator_version", self.comparator_version)
+
+
+@dataclass(frozen=True, slots=True)
+class NumericRangeAssertionValue:
+    """Finite numeric range with explicit endpoint semantics."""
+
+    lower: float
+    upper: float
+    unit: str
+    boundary: NumericRangeBoundary
+    comparator_id: str | None
+    comparator_version: str | None
+
+    def __post_init__(self) -> None:
+        for name, value in (("lower", self.lower), ("upper", self.upper)):
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise TypeError(f"numeric range {name} must be numeric")
+            if not isfinite(value):
+                raise ValueError(f"numeric range {name} must be finite")
+        if self.lower > self.upper:
+            raise ValueError("numeric range lower bound cannot exceed upper bound")
+        _require_text("assertion range unit", self.unit)
+        _require_choice(
+            "numeric range boundary",
+            self.boundary,
+            ("closed", "open", "left_closed_right_open", "left_open_right_closed"),
+        )
+        if (self.comparator_id is None) != (self.comparator_version is None):
+            raise ValueError("numeric comparator identity and version must be supplied together")
+        if self.comparator_id is not None:
+            _require_text("comparator_id", self.comparator_id)
+            _require_text("comparator_version", self.comparator_version)
+
+
+AssertionValue: TypeAlias = (
+    CategoricalAssertionValue
+    | BooleanAssertionValue
+    | NumericAssertionValue
+    | NumericRangeAssertionValue
+)
+
+
+@dataclass(frozen=True, slots=True)
+class FindingAssertion:
+    """Typed conclusion for a versioned proposition with local evidence/scope."""
+
+    proposition_id: str
+    proposition_revision: str
+    stance: AssertionStance
+    value: AssertionValue | None
+    evidence_references: tuple[EvidenceIdentity, ...]
+    reference_interval: TemporalIntervalProvenance | None
+
+    def __post_init__(self) -> None:
+        _require_text("proposition_id", self.proposition_id)
+        _require_text("proposition_revision", self.proposition_revision)
+        _require_choice(
+            "assertion stance",
+            self.stance,
+            ("supports", "contradicts", "qualifies", "unknown", "ambiguous"),
+        )
+        if self.value is not None and not isinstance(
+            self.value,
+            (
+                CategoricalAssertionValue,
+                BooleanAssertionValue,
+                NumericAssertionValue,
+                NumericRangeAssertionValue,
+            ),
+        ):
+            raise TypeError("assertion value must use a supported typed value")
+        _require_items("assertion evidence_references", self.evidence_references, EvidenceIdentity)
+        _require_unique("assertion evidence_references", self.evidence_references)
+        if self.reference_interval is not None and not isinstance(
+            self.reference_interval, TemporalIntervalProvenance
+        ):
+            raise TypeError("assertion reference_interval must be TemporalIntervalProvenance or None")
+
+
 @dataclass(frozen=True, slots=True)
 class AnalysisFinding:
     """Canonical internal finding consumed by Domain analysis policies."""
@@ -337,6 +469,7 @@ class AnalysisFinding:
     parent_findings: tuple[FindingIdentity, ...]
     provenance: FindingProvenance
     confidence: ConfidenceMetadata | None
+    assertion: FindingAssertion | None = None
 
     def __post_init__(self) -> None:
         for name, value, expected_type in (
@@ -352,6 +485,10 @@ class AnalysisFinding:
             self.confidence, ConfidenceMetadata
         ):
             raise TypeError("confidence must be ConfidenceMetadata or None")
+        if self.assertion is not None and not isinstance(
+            self.assertion, FindingAssertion
+        ):
+            raise TypeError("assertion must be FindingAssertion or None")
         _require_text("finding_family", self.finding_family)
         _require_text("finding_type", self.finding_type)
         _require_items("measures", self.measures, MeasureReference)
