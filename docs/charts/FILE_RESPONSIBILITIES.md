@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.39
+- Document version: 0.4.40
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1343,3 +1343,15 @@ The existing `application/analysis_workflow.py` is the single mapping boundary: 
 - Four additional executable tests were added to the existing `tests/unit/test_analysis_finding.py`; that file now contains 12 tests. No production module or test-owner file was added.
 - Source commit: `e1fd5b6072b47aa12423f46e9c1f34273ccea91f`; test commit: `5acdd1fa862bcf45486876674f313224f05882f4`. CI run [52047682678](https://github.com/Mohammad8917/MetaTrader/actions/runs/52047682678) passed all three Python 3.13/3.14/3.15 jobs, including compilation, unit tests, contract tests and static architecture guards.
 - This does not establish lineage graph integrity, Confluence classification, method-pair independence, freshness/conflict producers or real MT5 chart analysis. GAP-ANA-03 remains **OPEN**.
+
+
+## Confluence lineage-graph validation implementation checkpoint — 2026-12-27
+
+**Exact source/test baseline:** branch `feature/chart-architecture-foundation`; test commit `97b695bc7ed7450f125e06465c68ea31dcecec29` was subsequently advanced by the closure-safety and formatting commits; current checkpoint must be read from the branch HEAD before citing CI or acceptance.
+
+- The existing `domain/analysis/confluence.py` now owns a pure, deterministic structural validator for caller-supplied finding/measure lineage snapshots. It detects duplicate Finding identities, dangling parent references, exact-revision mismatches, Finding cycles, conflicting Measure definitions under one identity, dangling/mismatched upstream Measure references and Measure cycles.
+- Graph traversal uses iterative DFS rather than recursive traversal. Identical shared Measure definitions are allowed; conflicting definitions with the same Measure identity are reported.
+- The API requires an explicit `closure_complete` Boolean attestation. When false, it emits `INCOMPLETE_GRAPH_SNAPSHOT` and classifies absent parent/Measure references as unresolved, never as dangling. This flag is a caller assertion, not independent proof that the supplied snapshot is complete.
+- The existing approved test owner `tests/unit/test_confluence.py` now contains 15 executable test methods covering clean acyclic graphs, duplicate identities, missing and revision-mismatched references, Finding/Measure cycles, conflicting versus shared Measure definitions, incomplete snapshots and strict input types.
+- No new production module, Contract, Port, adapter, mapper or alternate test owner was created. No pairwise dependency classification, source/evidence overlap assessment, freshness/conflict integration or positive independence decision is implemented by this checkpoint.
+- CI for the final branch HEAD has not yet been independently confirmed. Do not treat source read-back or test-file presence as passing execution evidence. GAP-ANA-03 remains **OPEN**.
