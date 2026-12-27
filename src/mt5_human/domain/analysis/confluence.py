@@ -19,7 +19,6 @@ from mt5_human.domain.analysis.finding import (
     EvidenceIdentity,
     FindingIdentity,
     MeasureReference,
-    SourceObservationIdentity,
     TargetClaimIdentity,
 )
 from mt5_human.domain.market_data.temporal import intervals_overlap
@@ -32,6 +31,7 @@ DependencyReasonCode = Literal[
     "SHARED_DERIVATION",
     "OVERLAPPING_SOURCE_RECORDS",
     "OVERLAPPING_SERIES_INTERVAL",
+    "COMMON_CAUSAL_INPUT",
     "LINEAGE_MISSING_SOURCE",
     "LINEAGE_MISSING_SERIES_IDENTITY",
     "LINEAGE_MISSING_SERIES_VERSION",
@@ -103,6 +103,20 @@ class PairwiseDependencyAssessment:
     reason_evidence: tuple[DependencyReasonEvidence, ...]
 
     def __post_init__(self) -> None:
+        if not isinstance(self.left_finding, FindingIdentity):
+            raise TypeError("left_finding must be a FindingIdentity")
+        if not isinstance(self.right_finding, FindingIdentity):
+            raise TypeError("right_finding must be a FindingIdentity")
+        if not isinstance(self.comparison_scope, AnalysisScopeIdentity):
+            raise TypeError("comparison_scope must be an AnalysisScopeIdentity")
+        if not isinstance(self.target_claim, TargetClaimIdentity):
+            raise TypeError("target_claim must be a TargetClaimIdentity")
+        if not isinstance(self.reason_codes, tuple):
+            raise TypeError("reason_codes must be a tuple")
+        if not isinstance(self.reason_evidence, tuple):
+            raise TypeError("reason_evidence must be a tuple")
+        if any(not isinstance(item, DependencyReasonEvidence) for item in self.reason_evidence):
+            raise TypeError("every reason evidence item must be DependencyReasonEvidence")
         if self.left_finding == self.right_finding:
             raise ValueError("a finding cannot be compared with itself")
         if self.disposition not in ("dependent", "unknown"):
@@ -351,10 +365,12 @@ def assess_pairwise_dependency(
     ordered = tuple(sorted((left, right), key=lambda item: _finding_key(item)))
     left, right = ordered
     nodes: dict[FindingKey, AnalysisFinding] = {}
+    original_nodes: dict[FindingKey, list[AnalysisFinding]] = {}
     for item in findings:
         if not isinstance(item, AnalysisFinding):
             raise TypeError("every graph node must be an AnalysisFinding")
         key = _finding_key(item)
+        original_nodes.setdefault(key, []).append(item)
         if key not in nodes:
             nodes[key] = item
     for item in (left, right):
@@ -428,7 +444,20 @@ def assess_pairwise_dependency(
 
     left_ancestors = _ancestor_closure(left_key, nodes)
     right_ancestors = _ancestor_closure(right_key, nodes)
-    shared_ancestors = left_ancestors.intersection(right_ancestors)
+    duplicate_finding_keys = {
+        key for key, items in original_nodes.items() if len(items) > 1
+    }
+    shared_ancestors = (
+        left_ancestors.intersection(right_ancestors)
+        .intersection(nodes)
+        .difference(duplicate_finding_keys)
+    )
+    relevant_keys = left_ancestors.union(right_ancestors)
+    relevant_findings = tuple(
+        item
+        for key in sorted(relevant_keys)
+        for item in original_nodes.get(key, ())
+    )
     if shared_ancestors:
         add_reason(
             "SHARED_DERIVATION",
@@ -439,11 +468,20 @@ def assess_pairwise_dependency(
         )
 
     measure_nodes: dict[MeasureKey, MeasureReference] = {}
-    for item in nodes.values():
+    conflicting_measure_keys: set[MeasureKey] = set()
+    for item in relevant_findings:
         for measure in item.measures:
-            measure_nodes.setdefault(_measure_key(measure), measure)
-    shared_measures = _measure_closure(left, measure_nodes).intersection(
-        _measure_closure(right, measure_nodes)
+            key = _measure_key(measure)
+            existing = measure_nodes.get(key)
+            if existing is not None and existing != measure:
+                conflicting_measure_keys.add(key)
+            else:
+                measure_nodes[key] = measure
+    shared_measures = (
+        _measure_closure(left, measure_nodes)
+        .intersection(_measure_closure(right, measure_nodes))
+        .intersection(measure_nodes)
+        .difference(conflicting_measure_keys)
     )
     if shared_measures:
         add_reason(
@@ -470,7 +508,10 @@ def assess_pairwise_dependency(
                 ),
             )
 
-    issues = validate_lineage_graph(findings, closure_complete=closure_complete)
+    issues = validate_lineage_graph(
+        relevant_findings,
+        closure_complete=closure_complete,
+    )
     for issue in issues:
         code = _reason_from_issue(issue.code)
         add_reason(

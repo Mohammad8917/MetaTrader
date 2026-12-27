@@ -18,11 +18,12 @@ from mt5_human.domain.analysis.finding import (
     MeasureIdentity,
     MeasureReference,
     MethodIdentity,
-    PriceSeriesIdentity,
-    ProvenanceFieldStatus,
     SourceObservationIdentity,
-    SourceRecordIdentity,
     TargetClaimIdentity,
+)
+from mt5_human.domain.market_data.price_series import (
+    PriceSeriesIdentity,
+    SourceRecordIdentity,
 )
 from mt5_human.domain.market_data.temporal import (
     SourceTimestamp,
@@ -169,7 +170,7 @@ class ConfluenceAssessmentTests(unittest.TestCase):
         left_measure = self.measure("left-derived", upstream=(MeasureIdentity("base", "1"),))
         right_measure = self.measure("right-derived", upstream=(MeasureIdentity("base", "1"),))
         left = self.finding("left", measures=(left_measure, base))
-        right = self.finding("right", measures=(right_measure, base))
+        right = self.finding("right", measures=(right_measure,))
         result = self.assess(left, right)
         self.assertEqual(result.disposition, "dependent")
         self.assertIn("SHARED_DERIVATION", result.reason_codes)
@@ -261,6 +262,37 @@ class ConfluenceAssessmentTests(unittest.TestCase):
         ac = self.assess(a, c, graph)
         self.assertEqual(ac.disposition, "unknown")
         self.assertNotIn("SHARED_DERIVATION", ac.reason_codes)
+
+
+    def test_same_unresolved_parent_reference_is_not_positive_dependency(self) -> None:
+        unresolved = FindingIdentity("missing-parent", "r1")
+        left = self.finding("left", parents=(unresolved,))
+        right = self.finding("right", parents=(unresolved,))
+        result = self.assess(left, right, (left, right))
+        self.assertEqual(result.disposition, "unknown")
+        self.assertNotIn("SHARED_DERIVATION", result.reason_codes)
+        self.assertIn("LINEAGE_CYCLE_OR_DANGLING_REFERENCE", result.reason_codes)
+
+    def test_conflicting_shared_measure_definition_is_not_positive_dependency(self) -> None:
+        first = MeasureReference("shared", "1", "owner-a", "1", (), "price", ())
+        second = MeasureReference("shared", "1", "owner-b", "1", (), "price", ())
+        left = self.finding("left", measures=(first,))
+        right = self.finding("right", measures=(second,))
+        result = self.assess(left, right)
+        self.assertEqual(result.disposition, "unknown")
+        self.assertNotIn("SHARED_DERIVATION", result.reason_codes)
+        self.assertIn("LINEAGE_PROVENANCE_INCONSISTENT", result.reason_codes)
+
+    def test_unrelated_broken_graph_node_does_not_poison_pair_assessment(self) -> None:
+        left = self.finding("left")
+        right = self.finding("right")
+        unrelated = self.finding(
+            "unrelated",
+            parents=(FindingIdentity("missing", "r1"),),
+        )
+        result = self.assess(left, right, (left, right, unrelated))
+        self.assertEqual(result.disposition, "unknown")
+        self.assertNotIn("LINEAGE_CYCLE_OR_DANGLING_REFERENCE", result.reason_codes)
 
     def test_lineage_graph_validation_still_reports_dangling_parent(self) -> None:
         child = self.finding("child", parents=(FindingIdentity("missing", "r1"),))
