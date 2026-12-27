@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.5.12
+- Document version: 1.5.13
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -591,3 +591,10 @@ The first integration CI run [52059071010](https://github.com/Mohammad8917/MetaT
 The Domain result object now enforces a closed reason-code set and coherent status/reason combinations: `conflict` is reserved for opposing assertion stances, `consistent` for aligned assertions, and all other reasons require `unresolved`. It also requires canonical finding identity order, non-empty input-field provenance, and explicit evidence references for decisive conflict/consistent outcomes. Reversed input order is tested for deterministic symmetry. This hardening does not expand method compatibility or numeric comparison semantics.
 
 Parent baseline: `e9a51698f386d3e6dbe030cc9896bfe6025085b7`. Validation is pending; GAP-ANA-03 remains **OPEN**.
+
+
+### Proposition identity boundary correction — 2026-12-27
+
+A pair with the same target-claim and instrument/timeframe scope but a different proposition identity or revision is outside the same-proposition comparison domain. The classifier returns `None` for this case; it does not manufacture an unresolved conflict assessment or add a Confluence conflict blocker. The existing reconciliation test now verifies this exclusion. This aligns runtime behavior with the classifier's documented boundary and the responsibility register. It does not imply that different propositions are consistent or independent.
+
+The prior value-object hardening commit `fa6e4520fd4f91ef7134c9b8df2509047e90e1c2` was independently validated by CI run [52059333848](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059333848), with all CPython 3.13, 3.14 and 3.15 jobs successful. This correction requires its own CI validation. GAP-ANA-03 remains **OPEN**.
