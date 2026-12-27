@@ -95,8 +95,8 @@ def validate_lineage_graph(
     references are unresolved, not dangling. Parent and upstream-measure
     references resolve by exact identity and revision. A same-ID/different-
     revision node is a revision mismatch, not a successful resolution.
-    Repeated identical measure definitions are allowed
-    because multiple findings may legitimately consume one canonical measure;
+    Repeated identical measure definitions are allowed because multiple
+    findings may legitimately consume one canonical measure;
     conflicting definitions under the same measure identity are not.
     """
     if not isinstance(findings, tuple):
@@ -108,14 +108,18 @@ def validate_lineage_graph(
 
     issues: list[LineageIssue] = []
     if not closure_complete:
-        issues.append(LineageIssue("INCOMPLETE_GRAPH_SNAPSHOT", "finding-closure"))
+        issues.append(
+            LineageIssue("INCOMPLETE_GRAPH_SNAPSHOT", "finding-and-measure-closure")
+        )
     finding_nodes: dict[FindingKey, AnalysisFinding] = {}
     finding_ids: dict[str, set[str]] = {}
     for finding in findings:
         key = _finding_key(finding)
         finding_ids.setdefault(key[0], set()).add(key[1])
         if key in finding_nodes:
-            issues.append(LineageIssue("DUPLICATE_FINDING_IDENTITY", _format_key(key)))
+            issues.append(
+                LineageIssue("DUPLICATE_FINDING_IDENTITY", _format_key(key))
+            )
         else:
             finding_nodes[key] = finding
 
@@ -134,16 +138,30 @@ def validate_lineage_graph(
                         _format_key(parent_key),
                     )
                 )
+            elif closure_complete:
+                issues.append(
+                    LineageIssue(
+                        "DANGLING_PARENT_FINDING",
+                        _format_key(key),
+                        _format_key(parent_key),
+                    )
+                )
             else:
-                issues.append(LineageIssue(
-                    "DANGLING_PARENT_FINDING", _format_key(key), _format_key(parent_key)
-                ))
+                issues.append(
+                    LineageIssue(
+                        "UNRESOLVED_PARENT_FINDING",
+                        _format_key(key),
+                        _format_key(parent_key),
+                    )
+                )
         finding_graph[key] = tuple(resolved)
 
     for source, target in _cycle_edges(finding_graph):
-        issues.append(LineageIssue(
-            "FINDING_LINEAGE_CYCLE", _format_key(source), _format_key(target)
-        ))
+        issues.append(
+            LineageIssue(
+                "FINDING_LINEAGE_CYCLE", _format_key(source), _format_key(target)
+            )
+        )
 
     measure_nodes: dict[MeasureKey, MeasureReference] = {}
     measure_ids: dict[str, set[str]] = {}
@@ -153,9 +171,9 @@ def validate_lineage_graph(
             measure_ids.setdefault(key[0], set()).add(key[1])
             existing = measure_nodes.get(key)
             if existing is not None and existing != measure:
-                issues.append(LineageIssue(
-                    "CONFLICTING_MEASURE_DEFINITION", _format_key(key)
-                ))
+                issues.append(
+                    LineageIssue("CONFLICTING_MEASURE_DEFINITION", _format_key(key))
+                )
             else:
                 measure_nodes[key] = measure
 
@@ -193,9 +211,11 @@ def validate_lineage_graph(
         measure_graph[key] = tuple(resolved_refs)
 
     for source, target in _cycle_edges(measure_graph):
-        issues.append(LineageIssue(
-            "MEASURE_LINEAGE_CYCLE", _format_key(source), _format_key(target)
-        ))
+        issues.append(
+            LineageIssue(
+                "MEASURE_LINEAGE_CYCLE", _format_key(source), _format_key(target)
+            )
+        )
 
     return tuple(sorted(
         set(issues),
