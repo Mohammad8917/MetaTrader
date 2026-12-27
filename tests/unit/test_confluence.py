@@ -52,8 +52,15 @@ class LineageGraphValidationTests(unittest.TestCase):
             measure_id, version, owner, "1", (), "price", upstream
         )
 
-    def codes(self, findings: tuple[AnalysisFinding, ...]) -> set[str]:
-        return {issue.code for issue in validate_lineage_graph(findings)}
+    def codes(
+        self, findings: tuple[AnalysisFinding, ...], *, closure_complete: bool = True
+    ) -> set[str]:
+        return {
+            issue.code
+            for issue in validate_lineage_graph(
+                findings, closure_complete=closure_complete
+            )
+        }
 
     def test_closed_acyclic_finding_and_measure_graph_is_clean(self) -> None:
         base_measure = self.measure("base")
@@ -66,7 +73,7 @@ class LineageGraphValidationTests(unittest.TestCase):
             parents=(parent.identity,),
             measures=(derived_measure,),
         )
-        self.assertEqual(validate_lineage_graph((parent, child)), ())
+        self.assertEqual(validate_lineage_graph((parent, child), closure_complete=True), ())
 
     def test_missing_parent_is_reported_as_dangling(self) -> None:
         child = self.finding(
@@ -132,7 +139,7 @@ class LineageGraphValidationTests(unittest.TestCase):
             self.finding("first", measures=(shared,)),
             self.finding("second", measures=(shared,)),
         )
-        self.assertEqual(validate_lineage_graph(findings), ())
+        self.assertEqual(validate_lineage_graph(findings, closure_complete=True), ())
 
     def test_measure_cycle_is_reported(self) -> None:
         first = self.measure(
@@ -144,13 +151,22 @@ class LineageGraphValidationTests(unittest.TestCase):
         finding = self.finding("finding", measures=(first, second))
         self.assertIn("MEASURE_LINEAGE_CYCLE", self.codes((finding,)))
 
+    def test_incomplete_snapshot_never_claims_missing_parent_is_dangling(self) -> None:
+        child = self.finding(
+            "child", parents=(FindingIdentity("not-loaded", "r1"),)
+        )
+        codes = self.codes((child,), closure_complete=False)
+        self.assertIn("INCOMPLETE_GRAPH_SNAPSHOT", codes)
+        self.assertIn("UNRESOLVED_PARENT_FINDING", codes)
+        self.assertNotIn("DANGLING_PARENT_FINDING", codes)
+
     def test_graph_requires_an_immutable_tuple(self) -> None:
         with self.assertRaisesRegex(TypeError, "must be a tuple"):
-            validate_lineage_graph([])  # type: ignore[arg-type]
+            validate_lineage_graph([], closure_complete=True)  # type: ignore[arg-type]
 
     def test_graph_rejects_non_finding_nodes(self) -> None:
         with self.assertRaisesRegex(TypeError, "AnalysisFinding"):
-            validate_lineage_graph((object(),))  # type: ignore[arg-type]
+            validate_lineage_graph((object(),), closure_complete=True)  # type: ignore[arg-type]
 
 
 if __name__ == "__main__":
