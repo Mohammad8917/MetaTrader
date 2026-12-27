@@ -1313,11 +1313,11 @@ The existing `application/analysis_workflow.py` is the single mapping boundary: 
 
 ## Contract-to-Domain finding mapping implementation checkpoint — 2026-12-27
 
-**Exact code baseline:** branch `feature/chart-architecture-foundation`; commit `e5b79b09d7e486f504ab7ebbf9508aaa271be243`; tree `587dc4fb76ea8be17b6fbc5b9e05681e8982108f`.
+**Exact code baseline:** branch `feature/chart-architecture-foundation`; commit `c19eeb3069592e5567d6fbfb624ed6ba69b1815e`; tree `6178b6bfc0102caf47efea327fbb52b603021cd7`.
 
 - The existing `application/analysis_workflow.py` now implements `to_domain_analysis_finding`, the sole loss-preserving mapping boundary from neutral Contract DTOs to canonical Domain finding values. It maps finding/claim/scope identities and revisions; method and measure versions, parameters and upstream references; parent findings; source observations, evidence, source records and input-series identities; completeness/field states; specialist confidence metadata; event/observation/ingestion timestamps; reference interval endpoints; and explicit DST fold provenance.
 - The mapper rejects unsupported interval closure and invalid Literal values. Domain constructors enforce timezone, fold, UTC-offset, interval-order, confidence-finiteness and finding-scope invariants. Domain remains free of Contract imports; no second mapper or new production module was introduced.
 - `tests/unit/test_analysis_workflow.py` contains 12 executable tests covering full-field preservation and negative cases for scope mismatch, unsupported interval closure, missing DST fold, naive timestamps, timezone identity mismatch, non-finite confidence, missing temporal container and invalid Literal values.
 - Recursive Git tree read-back at the exact tree above confirms 199 tracked `src/*.py` files (198 product files): 47 zero-byte, 145 Docstring-only and six executable modules. It confirms 52 tracked test Python files: 32 zero-byte, 13 Docstring-only and seven executable modules.
-- CI run [52046171357](https://github.com/Mohammad8917/MetaTrader/actions/runs/52046171357) passed compilation, unit tests, contract tests and architecture guards on CPython 3.13, 3.14 and 3.15.
+- CI run [52046369719](https://github.com/Mohammad8917/MetaTrader/actions/runs/52046369719) passed compilation, unit tests, contract tests and architecture guards on CPython 3.13, 3.14 and 3.15.
 - This proves the isolated conversion function and its tested invariants only. No live specialist producer, `analysis_engine` consumer chain, confluence policy, graph validation, labelled independence evidence or runtime MT5 analysis is established. GAP-ANA-03 remains **OPEN**.
