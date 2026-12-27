@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.56
+- Document version: 0.4.57
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1481,3 +1481,8 @@ GAP-ANA-03 remains **OPEN**.
 
 - The existing `tests/unit/test_confluence.py` now additionally verifies that different proposition identities do not produce a same-scope conflict blocker. This is consumer-path regression evidence only; it does not establish pairwise independence.
 - CI run [52059766328](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059766328) passed all Python 3.13, 3.14 and 3.15 jobs after the classifier and consumer-boundary correction.
+
+
+- analysis_conflicts.py owns type-sensitive exact method-parameter comparison for same-scope assertion classification. The classifier checks method ID/version/family, parameter order/name/unit, exact scalar type and value; mismatches remain unresolved under METHOD_COMPARISON_UNVALIDATED.
+- Existing test owner tests/unit/test_analysis_reconciliation.py covers Python cross-type equality hazards (bool vs int, int vs float) and an exact typed-match control. No new module or test owner was created.
+- This is a conservative identity comparison only; it does not prove implementation provenance or cross-method compatibility. GAP-ANA-03 remains OPEN.
