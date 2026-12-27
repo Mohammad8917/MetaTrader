@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import unittest
 from dataclasses import FrozenInstanceError
+from datetime import datetime, timezone
 
 from mt5_human.contracts.analysis import (
     AnalysisFinding,
@@ -20,7 +21,12 @@ from mt5_human.contracts.analysis import (
     SourceObservationReference,
     TargetClaimReference,
 )
-from mt5_human.contracts.market_data import InputSeriesReference, SourceRecordReference
+from mt5_human.contracts.market_data import (
+    InputSeriesReference,
+    MarketTemporalProvenance,
+    SourceRecordReference,
+    TimestampProvenance,
+)
 
 
 class AnalysisContractTests(unittest.TestCase):
@@ -46,6 +52,21 @@ class AnalysisContractTests(unittest.TestCase):
             "r1",
             "price",
         )
+        self.temporal = MarketTemporalProvenance(
+            TimestampProvenance(
+                datetime(2026, 6, 1, 10, 0, tzinfo=timezone.utc),
+                "exchange-clock-v2", "Etc/UTC", "2026a", 0,
+            ),
+            TimestampProvenance(
+                datetime(2026, 6, 1, 10, 0, 1, tzinfo=timezone.utc),
+                "capture-clock-v1", "Etc/UTC", "2026a", 0,
+            ),
+            TimestampProvenance(
+                datetime(2026, 6, 1, 10, 0, 2, tzinfo=timezone.utc),
+                "application-clock-v1", "Etc/UTC", "2026a", 0,
+            ),
+            None,
+        )
         self.method = MethodReference(
             "swing-pivot", "2.1", "structure",
             (MethodParameter("left_bars", 3, "bars"), MethodParameter("right_bars", 2, "bars")),
@@ -62,7 +83,7 @@ class AnalysisContractTests(unittest.TestCase):
             (self.evidence_ref,),
             (self.record_ref,),
             (self.series_ref,),
-            None,
+            self.temporal,
             "complete",
             (),
             (),
@@ -88,6 +109,18 @@ class AnalysisContractTests(unittest.TestCase):
         self.assertEqual(finding.method.parameters[0].value, 3)
         self.assertEqual(finding.measures[0].owner_version, "2.1")
         self.assertEqual(finding.parent_findings, (self.parent_ref,))
+        self.assertEqual(
+            finding.provenance.temporal.event_time.source_clock_id,
+            "exchange-clock-v2",
+        )
+        self.assertEqual(
+            finding.provenance.temporal.observation_time.source_clock_id,
+            "capture-clock-v1",
+        )
+        self.assertEqual(
+            finding.provenance.temporal.ingestion_time.source_clock_id,
+            "application-clock-v1",
+        )
 
     def test_visual_evidence_retains_exact_field_reference(self) -> None:
         self.assertEqual(self.evidence_ref.evidence_revision, "r1")
@@ -96,7 +129,7 @@ class AnalysisContractTests(unittest.TestCase):
 
     def test_incomplete_provenance_is_explicit_and_not_filled(self) -> None:
         provenance = FindingProvenance(
-            (), (), (), (), None, "unknown", (),
+            (), (), (), (), MarketTemporalProvenance(None, None, None, None), "unknown", (),
             ("LINEAGE_MISSING_SOURCE",)
         )
         self.assertEqual(provenance.completeness, "unknown")
