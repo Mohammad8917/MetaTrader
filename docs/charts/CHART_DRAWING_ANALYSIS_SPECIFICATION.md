@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.5.9
+- Document version: 1.5.10
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -558,7 +558,7 @@ The existing pure Domain owner `analysis_conflicts.py` now implements `assess_sa
 - Numeric values use exact typed equality only. No tolerance, rounding, unit conversion, overlapping-range interpretation or cross-method compatibility is inferred.
 - This is an isolated classifier only. It is not yet invoked by Confluence, does not emit the Contract reason `SAME_SCOPE_CONFLICT_UNRESOLVED`, and does not resolve multi-timeframe conflicts.
 
-The existing test owners now contain 20 Domain Finding tests, 18 Application mapping tests and 13 executable same-scope conflict tests. CI run [52058759845](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058759845) passed CPython 3.13, 3.14 and 3.15, including compilation, unit tests, contract tests and architecture guards for the classifier/test commit. Assertion-schema CI run [52058501805](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058501805) passed the same three Python versions.
+The existing test owners now contain 20 Domain Finding tests, 18 Application mapping tests and 14 executable same-scope conflict tests. CI run [52058759845](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058759845) passed CPython 3.13, 3.14 and 3.15, including compilation, unit tests, contract tests and architecture guards for the classifier/test commit. Assertion-schema CI run [52058501805](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058501805) passed the same three Python versions.
 
 **Still open:** no authoritative source timestamp trust/acquisition; freshness is caller-supplied; no method-compatibility registry; no numeric comparator semantics; no Confluence conflict integration; no pairwise Contract emission of unresolved conflicts; no analysis-engine consumer chain or end-to-end visual-only MT5 analysis. GAP-ANA-03 remains **OPEN**.
 
