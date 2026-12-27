@@ -239,12 +239,14 @@ class AnalysisWorkflowMappingTests(unittest.TestCase):
             identity=FindingReference("finding-left", "r1"),
             parent_findings=(),
             provenance=sparse_provenance,
+            measures=(),
         )
         right_contract = replace(
             self.finding,
             identity=FindingReference("finding-right", "r1"),
             parent_findings=(),
             provenance=sparse_provenance,
+            measures=(),
         )
         left = to_domain_analysis_finding(left_contract)
         right = to_domain_analysis_finding(right_contract)
