@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.59
+- Document version: 0.4.60
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1483,9 +1483,9 @@ GAP-ANA-03 remains **OPEN**.
 - CI run [52059766328](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059766328) passed all Python 3.13, 3.14 and 3.15 jobs after the classifier and consumer-boundary correction.
 
 
-- analysis_conflicts.py owns type-sensitive exact method-parameter comparison for same-scope assertion classification. The classifier checks method ID/version/family, parameter order/name/unit, exact scalar type and value; mismatches remain unresolved under METHOD_COMPARISON_UNVALIDATED.
-- Existing test owner tests/unit/test_analysis_reconciliation.py covers Python cross-type equality hazards (bool vs int, int vs float) and an exact typed-match control. No new module or test owner was created.
-- This is a conservative identity comparison only; it does not prove implementation provenance or cross-method compatibility. GAP-ANA-03 remains OPEN.
+- analysis_conflicts.py now fails closed for every in-scope same-proposition assertion pair after checking assertion, interval, evidence, freshness, stance and typed-value prerequisites: caller-declared method ID/version/family/parameters do not bind the producer to an approved immutable implementation, so the result remains unresolved under METHOD_COMPARISON_UNVALIDATED even when all declared fields match.
+- Existing test owners tests/unit/test_analysis_reconciliation.py and tests/unit/test_confluence.py prove that opposing and aligned assertions, exact-typed parameters and cross-type parameter values cannot produce a decisive conflict/consistency result or remove the Confluence blocker without method implementation provenance. No new module or test owner was created.
+- This conservative runtime gate intentionally suspends decisive same-scope conflict/consistency classification until producer-to-implementation provenance is implemented and independently verified. GAP-ANA-03 remains OPEN.
 
 
 - CI run [52060151455](https://github.com/Mohammad8917/MetaTrader/actions/runs/52060151455) initially failed in the exact-typed control test because both fixture findings had the same supporting stance while the test expected a conflict. The fixture was corrected to use opposing stances. The failed run is retained as historical evidence; corrected CI run [52060212218](https://github.com/Mohammad8917/MetaTrader/actions/runs/52060212218) passed Python 3.13, 3.14 and 3.15.
@@ -1494,3 +1494,8 @@ GAP-ANA-03 remains **OPEN**.
 ## Method implementation provenance checkpoint — 2026-12-27
 
 The current Contract/Domain method identity is declaration metadata; the Application mapping owner preserves it but does not authenticate the producing implementation. The exact unresolved provenance boundary and its acceptance requirements are recorded exclusively in [the Chart, Drawing and Analysis Specification](CHART_DRAWING_ANALYSIS_SPECIFICATION.md#method-implementation-provenance-and-declared-identity-boundary-2026-12-27). No new file owner, registry, Contract, Port or test owner is introduced by this checkpoint. The existing `finding.py`, `contracts/analysis.py`, `application/analysis_workflow.py`, and `analysis_conflicts.py` retain their current responsibilities; their declared-identity fields must not be described as implementation-authenticity evidence. GAP-ANA-03 remains **OPEN**.
+
+
+## Runtime fail-closed method provenance gate — 2026-12-27
+
+The existing classifier and Confluence consumer now enforce the unresolved method-provenance boundary at runtime, not documentation alone. See [the canonical specification checkpoint](CHART_DRAWING_ANALYSIS_SPECIFICATION.md#runtime-fail-closed-enforcement-for-missing-method-provenance-2026-12-27). Ownership remains unchanged: `domain/analysis/analysis_conflicts.py` owns the pure conservative policy; `domain/analysis/confluence.py` consumes it; the existing reconciliation and Confluence tests remain the test owners. No new schema, registry, module, Port or test owner was added. GAP-ANA-03 remains **OPEN**.
