@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.5.13
+- Document version: 1.5.14
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -598,3 +598,6 @@ Parent baseline: `e9a51698f386d3e6dbe030cc9896bfe6025085b7`. Validation is pendi
 A pair with the same target-claim and instrument/timeframe scope but a different proposition identity or revision is outside the same-proposition comparison domain. The classifier returns `None` for this case; it does not manufacture an unresolved conflict assessment or add a Confluence conflict blocker. The existing reconciliation test now verifies this exclusion. This aligns runtime behavior with the classifier's documented boundary and the responsibility register. It does not imply that different propositions are consistent or independent.
 
 The prior value-object hardening commit `fa6e4520fd4f91ef7134c9b8df2509047e90e1c2` was independently validated by CI run [52059333848](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059333848), with all CPython 3.13, 3.14 and 3.15 jobs successful. This correction requires its own CI validation. GAP-ANA-03 remains **OPEN**.
+
+
+The existing Confluence test owner now also proves the consumer-level boundary: two findings with the same target claim/scope but different proposition identities do not emit `SAME_SCOPE_CONFLICT_UNRESOLVED`. Their pairwise disposition remains `unknown`; the test does not infer consistency or independence. CI run [52059766328](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059766328) passed all three Python 3.13/3.14/3.15 jobs, including compilation, unit tests, contract tests and architecture guards for the classifier-boundary correction.
