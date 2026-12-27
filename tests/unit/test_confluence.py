@@ -442,6 +442,49 @@ class ConfluenceAssessmentTests(unittest.TestCase):
             timedelta(seconds=30),
         )
 
+
+    def test_unknown_freshness_is_preserved_even_when_pair_is_dependent(self) -> None:
+        observation = SourceObservationIdentity(
+            "vision_observation",
+            "shared-frame",
+            "r1",
+            "price.high",
+        )
+        left = self.finding(
+            "left",
+            provenance=self.provenance(observations=(observation,)),
+        )
+        right = self.finding(
+            "right",
+            provenance=self.provenance(observations=(observation,)),
+        )
+        reference = SourceTimestamp(
+            datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc),
+            source_clock_id="reference",
+            source_timezone_id="Etc/UTC",
+            source_utc_offset_seconds=0,
+        )
+        freshness = assess_freshness(
+            None,
+            reference_at=reference,
+            policy=self.policy_for_freshness(),
+        )
+        result = self.assess(
+            left,
+            right,
+            freshness_assessments=((left.identity, freshness),),
+        )
+        self.assertEqual(result.disposition, "dependent")
+        self.assertIn("SHARED_PRIMARY_ORIGIN", result.reason_codes)
+        self.assertIn("INDEPENDENCE_VALIDATION_INSUFFICIENT", result.reason_codes)
+        insufficient = next(
+            item for item in result.reason_evidence
+            if item.reason_code == "INDEPENDENCE_VALIDATION_INSUFFICIENT"
+        )
+        self.assertTrue(
+            any("UNKNOWN_TIMESTAMP_MISSING" in path for path in insufficient.input_field_paths)
+        )
+
     def test_lineage_graph_validation_still_reports_dangling_parent(self) -> None:
         child = self.finding("child", parents=(FindingIdentity("missing", "r1"),))
         issues = validate_lineage_graph((child,), closure_complete=True)

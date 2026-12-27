@@ -570,7 +570,7 @@ def assess_pairwise_dependency(
         )
 
     dependent = bool(_DEPENDENT_CODES.intersection(reasons))
-    if not dependent:
+    if not dependent or freshness_uncertainty_paths:
         add_reason(
             "INDEPENDENCE_VALIDATION_INSUFFICIENT",
             paths=tuple(
