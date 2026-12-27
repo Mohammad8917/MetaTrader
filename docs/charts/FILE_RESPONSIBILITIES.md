@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.35
+- Document version: 0.4.36
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1172,7 +1172,7 @@ Baseline: 83371b7ab67dd60bc83287ac1fd71eabce11188d.
 Baseline commit: `9b72ef384616f906cfcdf82d8042002e9dd24b75`  
 Git tree: `e8cae144f6f54705fb22f461f024b21b33bbea4f`
 
-- The source tree contains 199 tracked `src/*.py` files: the separate root `src/__init__.py` is zero-byte; the 198 product files comprise 47 zero-byte files, 146 Docstring-only files and five executable modules: `domain/market_data/temporal.py`, `domain/market_data/price_series.py`, `domain/analysis/finding.py`, `contracts/market_data.py` and `contracts/analysis.py`.
+- The source tree contains 199 tracked `src/*.py` files: the separate root `src/__init__.py` is zero-byte; the 198 product files comprise 47 zero-byte files, 145 Docstring-only files and six executable modules: `domain/market_data/temporal.py`, `domain/market_data/price_series.py`, `domain/analysis/finding.py`, `contracts/market_data.py`, `contracts/analysis.py` and `application/analysis_workflow.py`.
 - The test tree contains 51 tracked Python files: 32 zero-byte, 13 Docstring-only and six executable test modules. They contain 21 temporal tests, 4 market-data identity/invariant tests, 8 Domain finding-model tests, 18 Contract-shape tests and 6 static architecture tests.
 - CI run [52008415294](https://github.com/Mohammad8917/MetaTrader/actions/runs/52008415294) completed successfully for this exact commit. All CPython 3.13, 3.14 and 3.15 jobs passed compilation, unit-test discovery, contract-test discovery and static architecture guards.
 - This is Domain value-model, Contract-shape, temporal-unit-test and static-guard evidence only. It does not prove Contract-to-Domain mapping, specialist producer/consumer integration, confluence policy, statistical independence, analytical validity, visual accuracy, drawing accuracy or real MT5 integration.
@@ -1215,6 +1215,7 @@ The live test tree contains these relevant paths and states:
 | Existing test path | Read-back state | Permitted conclusion |
 |---|---|---|
 | `tests/unit/test_analysis_finding.py` | 8 executable Domain finding-model tests | Shared finding-model invariants are executable; confluence policy is not covered here |
+| `tests/unit/test_analysis_workflow.py` | 12 executable Application mapping tests | DTO-to-Domain field preservation and fail-closed boundary cases are executable; no producer/consumer workflow integration is implied |
 | `tests/unit/test_analysis_reconciliation.py` | Docstring-only | No executable conflict/reconciliation test |
 | `tests/unit/test_entry_exit_validation.py` | Empty | No executable candidate-level validation test |
 | `tests/unit/test_support_resistance.py` | Empty | No executable support/resistance test |
@@ -1224,7 +1225,7 @@ The live test tree contains these relevant paths and states:
 | `tests/performance/test_chart_analysis_performance.py` | Empty | No executable analysis performance test |
 | `tests/fixtures/market_data_fixtures.py` | Empty | No reusable market-data fixture corpus is present here |
 
-The existing filenames are candidate locations, not accepted test ownership assignments. `tests/unit/test_analysis_workflow.py` is approved as a future test-only owner for loss-preserving Contract-to-Domain finding mapping; it is not present and no executable mapping is established. No complete one-to-one specialist-method-to-test-owner crosswalk is established. In particular, no dedicated executable test owner is proven for market structure, trend, bias, momentum, volatility, price action, chart patterns, supply/demand, liquidity, analysis conflicts or specialist coverage/eligibility. `tests/unit/test_confluence.py` remains an approved future test-only owner for ANA-03 and is not yet present. `tests/unit/test_temporal.py` was created after this audit checkpoint and is covered by the later temporal implementation checkpoint below. Do not treat AST architecture tests, Docstrings, empty files, mocks or test names as behavioral coverage.
+The existing filenames are candidate locations, not accepted test ownership assignments. `tests/unit/test_analysis_workflow.py` now exists with 12 executable tests for loss-preserving Contract-to-Domain finding mapping; this proves the isolated mapper behavior only, not producer/consumer workflow integration. No complete one-to-one specialist-method-to-test-owner crosswalk is established. In particular, no dedicated executable test owner is proven for market structure, trend, bias, momentum, volatility, price action, chart patterns, supply/demand, liquidity, analysis conflicts or specialist coverage/eligibility. `tests/unit/test_confluence.py` remains an approved future test-only owner for ANA-03 and is not yet present. `tests/unit/test_temporal.py` was created after this audit checkpoint and is covered by the later temporal implementation checkpoint below. Do not treat AST architecture tests, Docstrings, empty files, mocks or test names as behavioral coverage.
 
 ### Closure rule
 
@@ -1307,4 +1308,16 @@ Before closing `GAP-ANA-01`, each implemented specialist method must have one ve
 
 ### Contract-to-Domain finding mapping ownership decision — 2026-12-27
 
-The existing `application/analysis_workflow.py` is the single mapping boundary: it accepts neutral finding DTOs, converts them losslessly into canonical Domain value objects, and only then invokes/coordinates Domain analysis policy. This is an Application translation responsibility; Domain must not import Contracts, Contracts must not import Domain, and `intelligence/analysis_engine.py` must not create a competing mapper. No new production mapper module is authorized. The approved test-only owner is `tests/unit/test_analysis_workflow.py` (future; not yet present). Mapping must preserve every identity/revision, method/measure parameter, parent/source/evidence reference, scope, field state, confidence metadata and temporal role/fold; unsupported interval boundaries and invalid Domain invariants must fail closed. This ownership decision does not claim implementation or consumer integration.
+The existing `application/analysis_workflow.py` is the single mapping boundary: it accepts neutral finding DTOs, converts them losslessly into canonical Domain value objects, and only then invokes/coordinates Domain analysis policy. This is an Application translation responsibility; Domain must not import Contracts, Contracts must not import Domain, and `intelligence/analysis_engine.py` must not create a competing mapper. No new production mapper module is authorized. The approved test-only owner `tests/unit/test_analysis_workflow.py` now exists with 12 executable tests. Mapping must preserve every identity/revision, method/measure parameter, parent/source/evidence reference, scope, field state, confidence metadata and temporal role/fold; unsupported interval boundaries and invalid Domain invariants must fail closed. This ownership decision does not claim implementation or consumer integration.
+
+
+## Contract-to-Domain finding mapping implementation checkpoint — 2026-12-27
+
+**Exact code baseline:** branch `feature/chart-architecture-foundation`; commit `e5b79b09d7e486f504ab7ebbf9508aaa271be243`; tree `587dc4fb76ea8be17b6fbc5b9e05681e8982108f`.
+
+- The existing `application/analysis_workflow.py` now implements `to_domain_analysis_finding`, the sole loss-preserving mapping boundary from neutral Contract DTOs to canonical Domain finding values. It maps finding/claim/scope identities and revisions; method and measure versions, parameters and upstream references; parent findings; source observations, evidence, source records and input-series identities; completeness/field states; specialist confidence metadata; event/observation/ingestion timestamps; reference interval endpoints; and explicit DST fold provenance.
+- The mapper rejects unsupported interval closure and invalid Literal values. Domain constructors enforce timezone, fold, UTC-offset, interval-order, confidence-finiteness and finding-scope invariants. Domain remains free of Contract imports; no second mapper or new production module was introduced.
+- `tests/unit/test_analysis_workflow.py` contains 12 executable tests covering full-field preservation and negative cases for scope mismatch, unsupported interval closure, missing DST fold, naive timestamps, timezone identity mismatch, non-finite confidence, missing temporal container and invalid Literal values.
+- Recursive Git tree read-back at the exact tree above confirms 199 tracked `src/*.py` files (198 product files): 47 zero-byte, 145 Docstring-only and six executable modules. It confirms 52 tracked test Python files: 32 zero-byte, 13 Docstring-only and seven executable modules.
+- CI run [52046171357](https://github.com/Mohammad8917/MetaTrader/actions/runs/52046171357) passed compilation, unit tests, contract tests and architecture guards on CPython 3.13, 3.14 and 3.15.
+- This proves the isolated conversion function and its tested invariants only. No live specialist producer, `analysis_engine` consumer chain, confluence policy, graph validation, labelled independence evidence or runtime MT5 analysis is established. GAP-ANA-03 remains **OPEN**.
