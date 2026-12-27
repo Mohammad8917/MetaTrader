@@ -10,6 +10,7 @@ from mt5_human.contracts.analysis import (
     AnalysisFinding,
     AnalysisScopeReference,
     ConfidenceMetadata,
+    DependencyReasonEvidence,
     EvidenceReference,
     FindingProvenance,
     FindingReference,
@@ -159,6 +160,13 @@ class AnalysisContractTests(unittest.TestCase):
             "unknown",
             ("INDEPENDENCE_VALIDATION_INSUFFICIENT",),
             (self.evidence_ref,),
+            (
+                DependencyReasonEvidence(
+                    "INDEPENDENCE_VALIDATION_INSUFFICIENT",
+                    (),
+                    ("method_pair_validation",),
+                ),
+            ),
         )
         self.assertEqual(outcome.disposition, "unknown")
         self.assertEqual(outcome.policy_version, "1")
@@ -168,10 +176,38 @@ class AnalysisContractTests(unittest.TestCase):
         outcome = PairwiseDependencyOutcome(
             "comparison-2", "r1", self.finding_ref, self.parent_ref,
             "scope-1", "scope-r1", self.claim_ref, "policy-1", "1", "dependent",
-            ("SHARED_PRIMARY_ORIGIN",), ()
+            ("SHARED_PRIMARY_ORIGIN",),
+            (),
+            (
+                DependencyReasonEvidence(
+                    "SHARED_PRIMARY_ORIGIN",
+                    (self.evidence_ref,),
+                    (),
+                ),
+            ),
         )
         self.assertEqual(outcome.left_finding.finding_revision, "r2")
         self.assertEqual(outcome.right_finding.finding_revision, "r4")
+
+    def test_pairwise_reason_evidence_preserves_supporting_references(self) -> None:
+        evidence = DependencyReasonEvidence(
+            "SHARED_PRIMARY_ORIGIN", (self.evidence_ref,), ()
+        )
+        self.assertEqual(evidence.evidence_references, (self.evidence_ref,))
+
+    def test_pairwise_reason_evidence_must_cover_all_reason_codes(self) -> None:
+        with self.assertRaisesRegex(ValueError, "cover every"):
+            PairwiseDependencyOutcome(
+                "comparison-4", "r1", self.finding_ref, self.parent_ref,
+                "scope-1", "scope-r1", self.claim_ref, "policy-1", "1", "unknown",
+                ("SHARED_PRIMARY_ORIGIN", "INDEPENDENCE_VALIDATION_INSUFFICIENT"),
+                (),
+                (
+                    DependencyReasonEvidence(
+                        "SHARED_PRIMARY_ORIGIN", (self.evidence_ref,), ()
+                    ),
+                ),
+            )
 
     def test_measure_retains_versioned_upstream_measure_references(self) -> None:
         self.assertEqual(
@@ -183,7 +219,15 @@ class AnalysisContractTests(unittest.TestCase):
         outcome = PairwiseDependencyOutcome(
             "comparison-3", "r1", self.finding_ref, self.parent_ref,
             "scope-1", "scope-r1", self.claim_ref, "policy-1", "1", "unknown",
-            ("INDEPENDENCE_VALIDATION_INSUFFICIENT",), ()
+            ("INDEPENDENCE_VALIDATION_INSUFFICIENT",),
+            (),
+            (
+                DependencyReasonEvidence(
+                    "INDEPENDENCE_VALIDATION_INSUFFICIENT",
+                    (),
+                    ("method_pair_validation",),
+                ),
+            ),
         )
         self.assertEqual(outcome.target_claim, self.claim_ref)
 
