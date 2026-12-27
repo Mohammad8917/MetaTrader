@@ -116,9 +116,13 @@ def validate_lineage_graph(
             if parent_key in finding_nodes:
                 resolved.append(parent_key)
             elif parent.finding_id in finding_ids:
-                issues.append(LineageIssue(
-                    "FINDING_REVISION_MISMATCH", _format_key(key), _format_key(parent_key)
-                ))
+                issues.append(
+                    LineageIssue(
+                        "FINDING_REVISION_MISMATCH",
+                        _format_key(key),
+                        _format_key(parent_key),
+                    )
+                )
             else:
                 issues.append(LineageIssue(
                     "DANGLING_PARENT_FINDING", _format_key(key), _format_key(parent_key)
@@ -152,13 +156,21 @@ def validate_lineage_graph(
             if upstream_key in measure_nodes:
                 resolved_refs.append(upstream_key)
             elif upstream.measure_id in measure_ids:
-                issues.append(LineageIssue(
-                    "MEASURE_REVISION_MISMATCH", _format_key(key), _format_key(upstream_key)
-                ))
+                issues.append(
+                    LineageIssue(
+                        "MEASURE_REVISION_MISMATCH",
+                        _format_key(key),
+                        _format_key(upstream_key),
+                    )
+                )
             else:
-                issues.append(LineageIssue(
-                    "DANGLING_UPSTREAM_MEASURE", _format_key(key), _format_key(upstream_key)
-                ))
+                issues.append(
+                    LineageIssue(
+                        "DANGLING_UPSTREAM_MEASURE",
+                        _format_key(key),
+                        _format_key(upstream_key),
+                    )
+                )
         measure_graph[key] = tuple(resolved_refs)
 
     for source, target in _cycle_edges(measure_graph):
