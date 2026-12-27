@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.55
+- Document version: 0.4.56
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1477,3 +1477,7 @@ GAP-ANA-03 remains **OPEN**.
 - Reconciled the documented exact-proposition comparison boundary with runtime behavior: a different proposition ID or revision now returns `None` (not an unresolved conflict assessment), so unrelated propositions do not create a false Confluence conflict blocker.
 - The existing `tests/unit/test_analysis_reconciliation.py` test was updated to assert domain exclusion. No new module or test-owner path was introduced.
 - The preceding hardening baseline `fa6e4520fd4f91ef7134c9b8df2509047e90e1c2` passed CI run [52059333848](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059333848) on Python 3.13/3.14/3.15. Validation of this correction is pending; GAP-ANA-03 remains **OPEN**.
+
+
+- The existing `tests/unit/test_confluence.py` now additionally verifies that different proposition identities do not produce a same-scope conflict blocker. This is consumer-path regression evidence only; it does not establish pairwise independence.
+- CI run [52059766328](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059766328) passed all Python 3.13, 3.14 and 3.15 jobs after the classifier and consumer-boundary correction.
