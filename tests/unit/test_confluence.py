@@ -21,6 +21,10 @@ from mt5_human.domain.analysis.finding import (
     SourceObservationIdentity,
     TargetClaimIdentity,
 )
+from mt5_human.domain.market_data.data_freshness import (
+    FreshnessPolicy,
+    assess_freshness,
+)
 from mt5_human.domain.market_data.price_series import (
     PriceSeriesIdentity,
     SourceRecordIdentity,
@@ -99,12 +103,14 @@ class ConfluenceAssessmentTests(unittest.TestCase):
         findings: tuple[AnalysisFinding, ...] | None = None,
         *,
         closure_complete: bool = True,
+        freshness_assessments: tuple = (),
     ):
         return assess_pairwise_dependency(
             left,
             right,
             findings=findings or (left, right),
             closure_complete=closure_complete,
+            freshness_assessments=freshness_assessments,
         )
 
     def test_shared_observation_is_dependent_even_when_field_references_differ(self) -> None:
@@ -293,6 +299,148 @@ class ConfluenceAssessmentTests(unittest.TestCase):
         result = self.assess(left, right, (left, right, unrelated))
         self.assertEqual(result.disposition, "unknown")
         self.assertNotIn("LINEAGE_CYCLE_OR_DANGLING_REFERENCE", result.reason_codes)
+
+
+    def test_stale_and_expired_freshness_add_input_stale_reason(self) -> None:
+        reference = SourceTimestamp(
+            datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc),
+            source_clock_id="reference",
+            source_timezone_id="Etc/UTC",
+            source_utc_offset_seconds=0,
+        )
+        policy = FreshnessPolicy(
+            "quote-freshness",
+            "v1",
+            timedelta(seconds=5),
+            timedelta(seconds=30),
+        )
+        left = self.finding("left")
+        right = self.finding("right")
+        for age in (timedelta(seconds=10), timedelta(seconds=40)):
+            observed = SourceTimestamp(
+                reference.value - age,
+                source_clock_id="source",
+                source_timezone_id="Etc/UTC",
+                source_utc_offset_seconds=0,
+            )
+            freshness = assess_freshness(
+                observed,
+                reference_at=reference,
+                policy=policy,
+            )
+            result = self.assess(
+                left,
+                right,
+                freshness_assessments=((left.identity, freshness),),
+            )
+            self.assertEqual(result.disposition, "unknown")
+            self.assertIn("INPUT_STALE", result.reason_codes)
+            evidence = next(
+                item for item in result.reason_evidence
+                if item.reason_code == "INPUT_STALE"
+            )
+            self.assertTrue(any("policy.policy_version@v1" in path for path in evidence.input_field_paths))
+
+    def test_current_freshness_does_not_emit_input_stale(self) -> None:
+        reference = SourceTimestamp(
+            datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc),
+            source_clock_id="reference",
+            source_timezone_id="Etc/UTC",
+            source_utc_offset_seconds=0,
+        )
+        observed = SourceTimestamp(
+            reference.value - timedelta(seconds=2),
+            source_clock_id="source",
+            source_timezone_id="Etc/UTC",
+            source_utc_offset_seconds=0,
+        )
+        policy = FreshnessPolicy(
+            "quote-freshness",
+            "v1",
+            timedelta(seconds=5),
+            timedelta(seconds=30),
+        )
+        freshness = assess_freshness(observed, reference_at=reference, policy=policy)
+        left = self.finding("left")
+        right = self.finding("right")
+        result = self.assess(
+            left,
+            right,
+            freshness_assessments=((left.identity, freshness),),
+        )
+        self.assertNotIn("INPUT_STALE", result.reason_codes)
+        self.assertEqual(result.disposition, "unknown")
+
+    def test_unknown_freshness_is_preserved_in_insufficient_validation_evidence(self) -> None:
+        reference = SourceTimestamp(
+            datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc),
+            source_clock_id="reference",
+            source_timezone_id="Etc/UTC",
+            source_utc_offset_seconds=0,
+        )
+        policy = FreshnessPolicy(
+            "quote-freshness",
+            "v1",
+            timedelta(seconds=5),
+            timedelta(seconds=30),
+        )
+        freshness = assess_freshness(
+            None,
+            reference_at=reference,
+            policy=policy,
+        )
+        left = self.finding("left")
+        right = self.finding("right")
+        result = self.assess(
+            left,
+            right,
+            freshness_assessments=((left.identity, freshness),),
+        )
+        self.assertEqual(result.disposition, "unknown")
+        self.assertNotIn("INPUT_STALE", result.reason_codes)
+        insufficient = next(
+            item for item in result.reason_evidence
+            if item.reason_code == "INDEPENDENCE_VALIDATION_INSUFFICIENT"
+        )
+        self.assertTrue(any("UNKNOWN_TIMESTAMP_MISSING" in path for path in insufficient.input_field_paths))
+
+    def test_freshness_assessments_reject_duplicate_and_unrelated_findings(self) -> None:
+        reference = SourceTimestamp(
+            datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc),
+            source_clock_id="reference",
+            source_timezone_id="Etc/UTC",
+            source_utc_offset_seconds=0,
+        )
+        freshness = assess_freshness(
+            None,
+            reference_at=reference,
+            policy=self.policy_for_freshness(),
+        )
+        left = self.finding("left")
+        right = self.finding("right")
+        with self.assertRaisesRegex(ValueError, "only have one"):
+            self.assess(
+                left,
+                right,
+                freshness_assessments=(
+                    (left.identity, freshness),
+                    (left.identity, freshness),
+                ),
+            )
+        with self.assertRaisesRegex(ValueError, "only reference"):
+            self.assess(
+                left,
+                right,
+                freshness_assessments=((self.finding("other").identity, freshness),),
+            )
+
+    def policy_for_freshness(self) -> FreshnessPolicy:
+        return FreshnessPolicy(
+            "quote-freshness",
+            "v1",
+            timedelta(seconds=5),
+            timedelta(seconds=30),
+        )
 
     def test_lineage_graph_validation_still_reports_dangling_parent(self) -> None:
         child = self.finding("child", parents=(FindingIdentity("missing", "r1"),))

@@ -21,6 +21,7 @@ from mt5_human.domain.analysis.finding import (
     MeasureReference,
     TargetClaimIdentity,
 )
+from mt5_human.domain.market_data.data_freshness import FreshnessAssessment
 from mt5_human.domain.market_data.temporal import intervals_overlap
 
 FindingKey: TypeAlias = tuple[str, str]
@@ -32,6 +33,7 @@ DependencyReasonCode = Literal[
     "OVERLAPPING_SOURCE_RECORDS",
     "OVERLAPPING_SERIES_INTERVAL",
     "COMMON_CAUSAL_INPUT",
+    "INPUT_STALE",
     "LINEAGE_MISSING_SOURCE",
     "LINEAGE_MISSING_SERIES_IDENTITY",
     "LINEAGE_MISSING_SERIES_VERSION",
@@ -338,6 +340,7 @@ def assess_pairwise_dependency(
     *,
     findings: tuple[AnalysisFinding, ...],
     closure_complete: bool,
+    freshness_assessments: tuple[tuple[FindingIdentity, FreshnessAssessment], ...] = (),
 ) -> PairwiseDependencyAssessment | None:
     """Assess one exact-scope pair; return None when target/scope differ.
 
@@ -357,6 +360,8 @@ def assess_pairwise_dependency(
         raise TypeError("findings must be a tuple")
     if type(closure_complete) is not bool:
         raise TypeError("closure_complete must be a bool")
+    if not isinstance(freshness_assessments, tuple):
+        raise TypeError("freshness_assessments must be a tuple")
     if left.identity == right.identity:
         raise ValueError("a finding cannot be compared with itself")
     if left.target_claim != right.target_claim or left.scope != right.scope:
@@ -392,6 +397,48 @@ def assess_pairwise_dependency(
         bucket["evidence"].update(evidence)
 
     left_key, right_key = _finding_key(left), _finding_key(right)
+    compared_keys = {left_key, right_key}
+    freshness_by_key: dict[FindingKey, FreshnessAssessment] = {}
+    for item in freshness_assessments:
+        if not isinstance(item, tuple) or len(item) != 2:
+            raise TypeError("each freshness assessment entry must be a two-item tuple")
+        finding_identity, assessment = item
+        if not isinstance(finding_identity, FindingIdentity):
+            raise TypeError("freshness assessment keys must be FindingIdentity values")
+        if not isinstance(assessment, FreshnessAssessment):
+            raise TypeError("freshness assessment values must be FreshnessAssessment values")
+        key = (finding_identity.finding_id, finding_identity.finding_revision)
+        if key not in compared_keys:
+            raise ValueError("freshness assessments may only reference the compared findings")
+        if key in freshness_by_key:
+            raise ValueError("each compared finding may have only one freshness assessment")
+        freshness_by_key[key] = assessment
+
+    freshness_uncertainty_paths: set[str] = set()
+    for key, assessment in freshness_by_key.items():
+        freshness_path = f"freshness[{_format_key(key)}]"
+        if assessment.status in ("stale", "expired"):
+            add_reason(
+                "INPUT_STALE",
+                paths=(
+                    f"{freshness_path}.status",
+                    f"{freshness_path}.reason_code",
+                    f"{freshness_path}.observed_at",
+                    f"{freshness_path}.reference_at",
+                    f"{freshness_path}.policy.policy_id@{assessment.policy.policy_id}",
+                    f"{freshness_path}.policy.policy_version@{assessment.policy.policy_version}",
+                ),
+            )
+        elif assessment.status == "unknown":
+            freshness_uncertainty_paths.update(
+                (
+                    f"{freshness_path}.status",
+                    f"{freshness_path}.reason_code",
+                    f"{freshness_path}.observed_at",
+                    f"{freshness_path}.reference_at",
+                )
+            )
+
     left_prefix = f"findings[{_format_key(left_key)}].provenance"
     right_prefix = f"findings[{_format_key(right_key)}].provenance"
 
@@ -526,9 +573,13 @@ def assess_pairwise_dependency(
     if not dependent:
         add_reason(
             "INDEPENDENCE_VALIDATION_INSUFFICIENT",
-            paths=(
-                f"findings[{_format_key(left_key)}].method",
-                f"findings[{_format_key(right_key)}].method",
+            paths=tuple(
+                sorted(
+                    {
+                        f"findings[{_format_key(left_key)}].method",
+                        f"findings[{_format_key(right_key)}].method",
+                    }.union(freshness_uncertainty_paths)
+                )
             ),
         )
 
