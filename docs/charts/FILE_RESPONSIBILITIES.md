@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.41
+- Document version: 0.4.42
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1355,3 +1355,14 @@ The existing `application/analysis_workflow.py` is the single mapping boundary: 
 - The existing approved test owner `tests/unit/test_confluence.py` now contains 15 executable test methods at test commit `97b695bc7ed7450f125e06465c68ea31dcecec29`, covering clean acyclic graphs, duplicate identities, missing and revision-mismatched references, Finding/Measure cycles, conflicting versus shared Measure definitions, incomplete snapshots and strict input types.
 - No new production module, Contract, Port, adapter, mapper or alternate test owner was created. No pairwise dependency classification, source/evidence overlap assessment, freshness/conflict integration or positive independence decision is implemented by this checkpoint.
 - CI for the final branch HEAD has not yet been independently confirmed. Do not treat source read-back or test-file presence as passing execution evidence. GAP-ANA-03 remains **OPEN**.
+
+
+## Canonical Finding nested-input and duplicate-reference hardening — 2026-12-27
+
+**Exact code/test baseline:** branch `feature/chart-architecture-foundation`; commit `68fd1b555e545b5faca0d2a5ef61a84b8f6f5403`.
+
+- The existing `domain/analysis/finding.py` now validates the runtime type of every member in typed tuple collections for method parameters, upstream measure identities, source observations, evidence references, source records, input-series identities, provenance field states, missing-reason codes, Finding measures and parent identities. It also validates the required nested value-object types before dereferencing them.
+- Exact duplicate source-observation, evidence, source-record and input-series references are rejected. Duplicate parent Finding identities and duplicate Measure identities within one Finding are rejected. Distinct field-level references remain distinct because full immutable reference values are compared.
+- The existing test owner `tests/unit/test_analysis_finding.py` now contains 16 executable test methods, including malformed nested-member, malformed Finding reference, duplicate parent/Measure and duplicate exact provenance-reference cases. No new production module or test-owner file was created.
+- CI run [52049279894](https://github.com/Mohammad8917/MetaTrader/actions/runs/52049279894) completed with `success`; all CPython 3.13, 3.14 and 3.15 jobs passed compilation, unit tests, contract tests and architecture guards on the exact code/test commit.
+- This hardens the canonical Domain value boundary and prevents malformed nested collections from leaking accidental attribute errors into lineage validation. It does not implement Pairwise dependency classification, source/evidence overlap assessment, series-interval dependency rules, stale/conflict producers, method-pair independence validation, Contract mapping or analysis-engine consumption. GAP-ANA-03 remains **OPEN**.

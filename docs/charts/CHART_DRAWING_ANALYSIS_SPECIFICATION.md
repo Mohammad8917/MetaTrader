@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.5.1
+- Document version: 1.5.2
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -483,3 +483,12 @@ The validator requires an explicit `closure_complete` Boolean. A false value emi
 The existing test owner `tests/unit/test_confluence.py` contains 15 executable test methods at commit `97b695bc7ed7450f125e06465c68ea31dcecec29` for clean graphs, duplicate identities, missing and revision-mismatched references, Finding and Measure cycles, shared versus conflicting Measure definitions, incomplete closure and strict input types. The source implementation is at commit `b36a231a0ba1a460fa6c3907880327576e749267`; the test file is at commit `97b695bc7ed7450f125e06465c68ea31dcecec29`; the current documentation checkpoint is `4169cc89280c8d225472978dc7f4d56acb63065f`. No workflow run or status check is currently returned for the documentation checkpoint, so test execution on the final branch HEAD is not confirmed.
 
 This checkpoint implements graph-integrity validation only. It does not yet implement pairwise dependency classification, source/evidence/series-overlap rules, non-transitive pair assessment, stale/conflict handling, method-pair independence validation, Contract result mapping or analysis-engine consumption. It does not close GAP-ANA-03. No positive INDEPENDENT outcome is justified.
+
+
+### Canonical Finding nested-input and duplicate-reference hardening — 2026-12-27
+
+The canonical Domain model in `domain/analysis/finding.py` now checks every member of its typed tuple collections before field access and validates required nested value-object types. It rejects exact duplicate source-observation, evidence, source-record and input-series references; duplicate parent Finding identities; and duplicate Measure identities within one Finding. Duplicate checks compare complete immutable reference values, so distinct field-level references are not collapsed.
+
+The existing test owner `tests/unit/test_analysis_finding.py` contains 16 executable test methods, including malformed nested members, malformed Finding members, duplicate parent/Measure references and duplicate exact provenance references. Exact source/test commit: `68fd1b555e545b5faca0d2a5ef61a84b8f6f5403`. CI run [52049279894](https://github.com/Mohammad8917/MetaTrader/actions/runs/52049279894) completed successfully across CPython 3.13, 3.14 and 3.15; all three jobs passed compilation, unit tests, contract tests and architecture guards.
+
+This hardens Domain value construction only. It does not classify pairwise dependency, establish shared-source or series-overlap outcomes, integrate freshness/conflict status, validate method-pair independence, map Confluence results into Contracts or provide a live analysis-engine consumer. GAP-ANA-03 remains OPEN.
