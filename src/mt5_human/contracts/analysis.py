@@ -223,7 +223,9 @@ class DependencyReasonEvidence:
             )
         for path in self.input_field_paths:
             if not isinstance(path, str) or not path.strip():
-                raise ValueError("reason evidence input paths must be non-empty strings")
+                raise ValueError(
+                    "reason evidence input paths must be non-empty strings"
+                )
 
 
 @dataclass(frozen=True, slots=True)
@@ -254,7 +256,9 @@ class PairwiseDependencyOutcome:
         if self.left_finding == self.right_finding:
             raise ValueError("a finding cannot be compared with itself")
         if not self.reason_codes:
-            raise ValueError("pairwise dependency outcomes require at least one reason code")
+            raise ValueError(
+                "pairwise dependency outcomes require at least one reason code"
+            )
         if len(self.reason_codes) != len(set(self.reason_codes)):
             raise ValueError("dependency reason codes must be unique")
         evidence_codes = tuple(item.reason_code for item in self.reason_evidence)
@@ -271,7 +275,9 @@ class PairwiseDependencyOutcome:
         }
         if self.disposition == "independent":
             if dependent_codes.intersection(self.reason_codes):
-                raise ValueError("dependent lineage evidence cannot be marked independent")
+                raise ValueError(
+                    "dependent lineage evidence cannot be marked independent"
+                )
             if self.reason_codes != ("INDEPENDENCE_VALIDATED",):
                 raise ValueError(
                     "independent disposition requires only INDEPENDENCE_VALIDATED"
