@@ -249,6 +249,8 @@ class PairwiseDependencyOutcome:
         _require_tuple("reason_evidence", self.reason_evidence)
         if self.disposition not in ("independent", "dependent", "unknown"):
             raise ValueError("unsupported pairwise dependency disposition")
+        if not isinstance(self.comparison_scope, AnalysisScopeReference):
+            raise TypeError("comparison scope must use AnalysisScopeReference")
         if self.left_finding == self.right_finding:
             raise ValueError("a finding cannot be compared with itself")
         if not self.reason_codes:
