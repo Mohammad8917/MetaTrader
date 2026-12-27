@@ -73,7 +73,10 @@ class AnalysisContractTests(unittest.TestCase):
         )
         self.method = MethodReference(
             "swing-pivot", "2.1", "structure",
-            (MethodParameter("left_bars", 3, "bars"), MethodParameter("right_bars", 2, "bars")),
+            (
+                MethodParameter("left_bars", 3, "bars"),
+                MethodParameter("right_bars", 2, "bars"),
+            ),
         )
         self.measure = MeasureReference(
             "swing-prominence", "1.2", "domain.analysis.market_structure",
@@ -133,7 +136,13 @@ class AnalysisContractTests(unittest.TestCase):
 
     def test_incomplete_provenance_is_explicit_and_not_filled(self) -> None:
         provenance = FindingProvenance(
-            (), (), (), (), MarketTemporalProvenance(None, None, None, None), "unknown", (),
+            (),
+            (),
+            (),
+            (),
+            MarketTemporalProvenance(None, None, None, None),
+            "unknown",
+            (),
             ("LINEAGE_MISSING_SOURCE",)
         )
         self.assertEqual(provenance.completeness, "unknown")
@@ -149,7 +158,9 @@ class AnalysisContractTests(unittest.TestCase):
         self.assertEqual(confidence.semantics_id, "swing-quality")
         self.assertEqual(confidence.calibration_version, "3")
 
-    def test_pairwise_unknown_outcome_and_policy_provenance_are_representable(self) -> None:
+    def test_pairwise_unknown_outcome_and_policy_provenance_are_representable(
+        self,
+    ) -> None:
         outcome = PairwiseDependencyOutcome(
             "comparison-1",
             "r1",
@@ -212,7 +223,9 @@ class AnalysisContractTests(unittest.TestCase):
                 ),
             )
 
-    def test_reason_evidence_requires_a_supporting_reference_or_input_path(self) -> None:
+    def test_reason_evidence_requires_supporting_reference_or_input_path(
+        self,
+    ) -> None:
         with self.assertRaisesRegex(ValueError, "identify evidence or an input field"):
             DependencyReasonEvidence("SHARED_PRIMARY_ORIGIN", (), ())
 
