@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.58
+- Document version: 0.4.59
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1489,3 +1489,8 @@ GAP-ANA-03 remains **OPEN**.
 
 
 - CI run [52060151455](https://github.com/Mohammad8917/MetaTrader/actions/runs/52060151455) initially failed in the exact-typed control test because both fixture findings had the same supporting stance while the test expected a conflict. The fixture was corrected to use opposing stances. The failed run is retained as historical evidence; corrected CI run [52060212218](https://github.com/Mohammad8917/MetaTrader/actions/runs/52060212218) passed Python 3.13, 3.14 and 3.15.
+
+
+## Method implementation provenance checkpoint — 2026-12-27
+
+The current Contract/Domain method identity is declaration metadata; the Application mapping owner preserves it but does not authenticate the producing implementation. The exact unresolved provenance boundary and its acceptance requirements are recorded exclusively in [the Chart, Drawing and Analysis Specification](CHART_DRAWING_ANALYSIS_SPECIFICATION.md#method-implementation-provenance-and-declared-identity-boundary-2026-12-27). No new file owner, registry, Contract, Port or test owner is introduced by this checkpoint. The existing `finding.py`, `contracts/analysis.py`, `application/analysis_workflow.py`, and `analysis_conflicts.py` retain their current responsibilities; their declared-identity fields must not be described as implementation-authenticity evidence. GAP-ANA-03 remains **OPEN**.
