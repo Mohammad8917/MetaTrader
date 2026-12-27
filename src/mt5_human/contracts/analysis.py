@@ -13,7 +13,7 @@ from typing import Literal, TypeAlias
 from mt5_human.contracts.market_data import (
     InputSeriesReference,
     SourceRecordReference,
-    TemporalIntervalData,
+    MarketTemporalProvenance,
     ProvenanceFieldStatus,
 )
 
@@ -160,7 +160,7 @@ class FindingProvenance:
     evidence_references: tuple[EvidenceReference, ...]
     source_records: tuple[SourceRecordReference, ...]
     input_series: tuple[InputSeriesReference, ...]
-    temporal_scope: TemporalIntervalData | None
+    temporal: MarketTemporalProvenance
     completeness: FindingCompleteness
     field_states: tuple[ProvenanceFieldStatus, ...]
     missing_reason_codes: tuple[str, ...]
