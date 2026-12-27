@@ -182,7 +182,6 @@ def assess_same_scope_conflict(
     ):
         return None
 
-
     left_interval = left_assertion.reference_interval
     right_interval = right_assertion.reference_interval
     if left_interval is None or right_interval is None:
