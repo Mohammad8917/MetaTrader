@@ -204,11 +204,15 @@ class ObservationSource:
 
     detector_id: str
     detector_version: str
+    candidate_id: str
+    candidate_revision: str
     source_region_id: str | None = None
 
     def __post_init__(self) -> None:
         _non_empty(self.detector_id, "detector_id")
         _non_empty(self.detector_version, "detector_version")
+        _non_empty(self.candidate_id, "candidate_id")
+        _non_empty(self.candidate_revision, "candidate_revision")
         if self.source_region_id is not None:
             _non_empty(self.source_region_id, "source_region_id")
 
@@ -494,6 +498,14 @@ class VisionObservationEnvelope:
             _tuple(name, getattr(self, name))
         if self.emitted_at < self.frame.captured_at:
             raise ValueError("observation emission cannot precede its source frame capture")
+        records: tuple[VisionObservation, ...] = (
+            self.chart_presence + self.regions + self.layouts + self.viewports
+            + self.text + self.axis_labels + self.candles + self.drawing_objects
+            + self.toolbars + self.image_quality
+        )
+        candidate_ids = tuple(item.source.candidate_id for item in records)
+        if len(candidate_ids) != len(set(candidate_ids)):
+            raise ValueError("candidate IDs must be unique within one observation envelope")
         for item in self.chart_presence:
             if item.candidate_bounds is not None:
                 item.candidate_bounds.validate_for(self.frame)

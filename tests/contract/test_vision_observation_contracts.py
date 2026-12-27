@@ -39,7 +39,7 @@ class VisionObservationContractTests(unittest.TestCase):
             "frame-1", "target-1", self.captured, 1234, "clock-session-1",
             640, 480, 0, "top_left",
         )
-        self.source = ObservationSource("detector.chart-region", "2.1", "pane-1")
+        self.source = ObservationSource("detector.chart-region", "2.1", "candidate-1", "r1", "pane-1")
         self.confidence = ConfidenceEvidence(
             0.8, "detector-score", "1", "raw-detector-score", "2",
             0.0, 1.0,
@@ -221,6 +221,23 @@ class VisionObservationContractTests(unittest.TestCase):
     def test_envelope_requires_immutable_tuple_collections(self) -> None:
         with self.assertRaises(TypeError):
             self.envelope(text=[])  # type: ignore[arg-type]
+
+    def test_candidate_identity_is_revisioned_and_unique_within_envelope(self) -> None:
+        first = RegionObservation(
+            self.source, ObservationStatus("complete"), "pane-a",
+            "chart_pane", PixelRect(0, 0, 100, 100), self.confidence,
+            self.uncertainty,
+        )
+        duplicate_source = ObservationSource(
+            "detector.chart-region", "2.1", "candidate-1", "r1", "pane-b"
+        )
+        second = RegionObservation(
+            duplicate_source, ObservationStatus("complete"), "pane-b",
+            "chart_pane", PixelRect(100, 0, 100, 100), self.confidence,
+            self.uncertainty,
+        )
+        with self.assertRaises(ValueError):
+            self.envelope(regions=(first, second))
 
     def test_envelope_is_immutable(self) -> None:
         envelope = self.envelope()
