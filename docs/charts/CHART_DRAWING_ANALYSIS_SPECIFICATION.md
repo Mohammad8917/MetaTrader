@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.5.0
+- Document version: 1.5.1
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -480,6 +480,6 @@ The existing Domain owner `domain/analysis/confluence.py` now contains a pure st
 
 The validator requires an explicit `closure_complete` Boolean. A false value emits `INCOMPLETE_GRAPH_SNAPSHOT`; absent references are then reported as unresolved, not dangling. This is a fail-closed classification of the supplied snapshot, but the Boolean is only a caller attestation and is not independent proof of completeness. A trusted snapshot-construction/closure proof remains an integration requirement.
 
-The existing test owner `tests/unit/test_confluence.py` now contains 15 executable test methods for clean graphs, duplicate identities, missing and revision-mismatched references, Finding and Measure cycles, shared versus conflicting Measure definitions, incomplete closure and strict input types. These tests are authored but their execution on the final branch HEAD has not yet been confirmed by CI.
+The existing test owner `tests/unit/test_confluence.py` contains 15 executable test methods at commit `97b695bc7ed7450f125e06465c68ea31dcecec29` for clean graphs, duplicate identities, missing and revision-mismatched references, Finding and Measure cycles, shared versus conflicting Measure definitions, incomplete closure and strict input types. The source implementation is at commit `b36a231a0ba1a460fa6c3907880327576e749267`; the test file is at commit `97b695bc7ed7450f125e06465c68ea31dcecec29`; the current documentation checkpoint is `4169cc89280c8d225472978dc7f4d56acb63065f`. No workflow run or status check is currently returned for the documentation checkpoint, so test execution on the final branch HEAD is not confirmed.
 
 This checkpoint implements graph-integrity validation only. It does not yet implement pairwise dependency classification, source/evidence/series-overlap rules, non-transitive pair assessment, stale/conflict handling, method-pair independence validation, Contract result mapping or analysis-engine consumption. It does not close GAP-ANA-03. No positive INDEPENDENT outcome is justified.
