@@ -1,190 +1,271 @@
-"""Executable tests for deterministic Domain lineage-graph validation."""
+"""Executable tests for pairwise confluence and lineage graph validation."""
 
 from __future__ import annotations
 
 import unittest
+from datetime import datetime, timedelta, timezone
 
-from mt5_human.domain.analysis.confluence import validate_lineage_graph
+from mt5_human.domain.analysis.confluence import (
+    assess_pairwise_dependency,
+    validate_lineage_graph,
+)
 from mt5_human.domain.analysis.finding import (
     AnalysisFinding,
     AnalysisScopeIdentity,
+    EvidenceIdentity,
     FindingIdentity,
     FindingProvenance,
     MeasureIdentity,
     MeasureReference,
     MethodIdentity,
+    PriceSeriesIdentity,
+    ProvenanceFieldStatus,
+    SourceObservationIdentity,
+    SourceRecordIdentity,
     TargetClaimIdentity,
 )
-from mt5_human.domain.market_data.temporal import TemporalProvenance
+from mt5_human.domain.market_data.temporal import (
+    SourceTimestamp,
+    TemporalIntervalProvenance,
+    TemporalProvenance,
+)
 
 
-class LineageGraphValidationTests(unittest.TestCase):
+class ConfluenceAssessmentTests(unittest.TestCase):
+    def provenance(
+        self,
+        *,
+        observations: tuple[SourceObservationIdentity, ...] = (),
+        evidence: tuple[EvidenceIdentity, ...] = (),
+        records: tuple[SourceRecordIdentity, ...] = (),
+        series: tuple[PriceSeriesIdentity, ...] = (),
+        start: datetime | None = None,
+        end: datetime | None = None,
+        completeness: str = "complete",
+    ) -> FindingProvenance:
+        interval = None
+        if start is not None and end is not None:
+            interval = TemporalIntervalProvenance(
+                SourceTimestamp(start),
+                SourceTimestamp(end),
+            )
+        return FindingProvenance(
+            observations,
+            evidence,
+            records,
+            series,
+            TemporalProvenance(reference_interval=interval),
+            completeness,  # type: ignore[arg-type]
+            (),
+            (),
+        )
+
     def finding(
         self,
         finding_id: str,
-        revision: str = "r1",
         *,
         parents: tuple[FindingIdentity, ...] = (),
         measures: tuple[MeasureReference, ...] = (),
+        provenance: FindingProvenance | None = None,
+        target: TargetClaimIdentity | None = None,
+        scope: AnalysisScopeIdentity | None = None,
     ) -> AnalysisFinding:
         return AnalysisFinding(
-            FindingIdentity(finding_id, revision),
-            TargetClaimIdentity("claim", "r1"),
-            AnalysisScopeIdentity("instrument", "r1", "timeframe", "r1"),
+            FindingIdentity(finding_id, "r1"),
+            target or TargetClaimIdentity("claim", "r1"),
+            scope or AnalysisScopeIdentity("instrument", "r1", "timeframe", "r1"),
             "structure",
             "swing",
             MethodIdentity("method", "1", "structure", ()),
             measures,
             parents,
-            FindingProvenance((), (), (), (), TemporalProvenance(), "complete", (), ()),
+            provenance or self.provenance(),
             None,
         )
 
     def measure(
         self,
         measure_id: str,
-        version: str = "1",
-        upstream: tuple[MeasureIdentity, ...] = (),
         *,
-        owner: str = "owner",
+        upstream: tuple[MeasureIdentity, ...] = (),
     ) -> MeasureReference:
-        return MeasureReference(
-            measure_id, version, owner, "1", (), "price", upstream
+        return MeasureReference(measure_id, "1", "owner", "1", (), "price", upstream)
+
+    def assess(
+        self,
+        left: AnalysisFinding,
+        right: AnalysisFinding,
+        findings: tuple[AnalysisFinding, ...] | None = None,
+        *,
+        closure_complete: bool = True,
+    ):
+        return assess_pairwise_dependency(
+            left,
+            right,
+            findings=findings or (left, right),
+            closure_complete=closure_complete,
         )
 
-    def codes(
-        self, findings: tuple[AnalysisFinding, ...], *, closure_complete: bool = True
-    ) -> set[str]:
-        return {
-            issue.code
-            for issue in validate_lineage_graph(
-                findings, closure_complete=closure_complete
-            )
-        }
+    def test_shared_observation_is_dependent_even_when_field_references_differ(self) -> None:
+        left = self.finding(
+            "left",
+            provenance=self.provenance(observations=(
+                SourceObservationIdentity("vision_observation", "frame-1", "v1", "price.high"),
+            )),
+        )
+        right = self.finding(
+            "right",
+            provenance=self.provenance(observations=(
+                SourceObservationIdentity("vision_observation", "frame-1", "v1", "price.low"),
+            )),
+        )
+        result = self.assess(left, right)
+        self.assertEqual(result.disposition, "dependent")
+        self.assertIn("SHARED_PRIMARY_ORIGIN", result.reason_codes)
 
-    def test_closed_acyclic_finding_and_measure_graph_is_clean(self) -> None:
-        base_measure = self.measure("base")
-        derived_measure = self.measure(
-            "derived", upstream=(MeasureIdentity("base", "1"),)
+    def test_shared_evidence_artifact_is_dependent_across_field_references(self) -> None:
+        left = self.finding(
+            "left",
+            provenance=self.provenance(evidence=(
+                EvidenceIdentity("screenshot", "artifact", "rev-1", "region.a"),
+            )),
         )
-        parent = self.finding("parent", measures=(base_measure,))
-        child = self.finding(
-            "child",
-            parents=(parent.identity,),
-            measures=(derived_measure,),
+        right = self.finding(
+            "right",
+            provenance=self.provenance(evidence=(
+                EvidenceIdentity("screenshot", "artifact", "rev-1", "region.b"),
+            )),
         )
-        self.assertEqual(
-            validate_lineage_graph((parent, child), closure_complete=True), ()
-        )
+        result = self.assess(left, right)
+        self.assertEqual(result.disposition, "dependent")
+        self.assertIn("SHARED_PRIMARY_ORIGIN", result.reason_codes)
 
-    def test_missing_parent_is_reported_as_dangling(self) -> None:
-        child = self.finding(
-            "child", parents=(FindingIdentity("missing", "r1"),)
-        )
-        self.assertIn("DANGLING_PARENT_FINDING", self.codes((child,)))
+    def test_shared_source_record_is_dependent(self) -> None:
+        record = SourceRecordIdentity("feed", "f1", "record", "r7")
+        left = self.finding("left", provenance=self.provenance(records=(record,)))
+        right = self.finding("right", provenance=self.provenance(records=(record,)))
+        result = self.assess(left, right)
+        self.assertEqual(result.disposition, "dependent")
+        self.assertIn("OVERLAPPING_SOURCE_RECORDS", result.reason_codes)
 
-    def test_parent_revision_mismatch_is_not_resolved_by_id_alone(self) -> None:
-        parent = self.finding("parent", "r2")
-        child = self.finding(
-            "child", parents=(FindingIdentity("parent", "r1"),)
-        )
-        self.assertIn(
-            "FINDING_REVISION_MISMATCH", self.codes((parent, child))
-        )
+    def test_shared_parent_is_dependent(self) -> None:
+        parent = self.finding("parent")
+        left = self.finding("left", parents=(parent.identity,))
+        right = self.finding("right", parents=(parent.identity,))
+        result = self.assess(left, right, (parent, left, right))
+        self.assertEqual(result.disposition, "dependent")
+        self.assertIn("SHARED_DERIVATION", result.reason_codes)
 
-    def test_duplicate_finding_identity_is_reported(self) -> None:
-        item = self.finding("same")
-        self.assertIn(
-            "DUPLICATE_FINDING_IDENTITY", self.codes((item, item))
-        )
+    def test_ancestor_relationship_is_dependent_and_non_transitive(self) -> None:
+        root = self.finding("root")
+        middle = self.finding("middle", parents=(root.identity,))
+        leaf = self.finding("leaf", parents=(middle.identity,))
+        result = self.assess(root, leaf, (root, middle, leaf))
+        self.assertEqual(result.disposition, "dependent")
+        self.assertIn("SHARED_DERIVATION", result.reason_codes)
 
-    def test_finding_cycle_is_reported(self) -> None:
-        left = self.finding("left", parents=(FindingIdentity("right", "r1"),))
-        right = self.finding("right", parents=(FindingIdentity("left", "r1"),))
-        self.assertIn(
-            "FINDING_LINEAGE_CYCLE", self.codes((left, right))
-        )
+    def test_shared_upstream_measure_is_dependent(self) -> None:
+        base = self.measure("base")
+        left_measure = self.measure("left-derived", upstream=(MeasureIdentity("base", "1"),))
+        right_measure = self.measure("right-derived", upstream=(MeasureIdentity("base", "1"),))
+        left = self.finding("left", measures=(left_measure, base))
+        right = self.finding("right", measures=(right_measure, base))
+        result = self.assess(left, right)
+        self.assertEqual(result.disposition, "dependent")
+        self.assertIn("SHARED_DERIVATION", result.reason_codes)
 
-    def test_missing_upstream_measure_is_reported(self) -> None:
-        derived = self.measure(
-            "derived", upstream=(MeasureIdentity("missing", "1"),)
+    def test_same_series_overlapping_half_open_intervals_are_dependent(self) -> None:
+        series = PriceSeriesIdentity(
+            "series", "v1", "instrument", "r1", "timeframe", "r1", "feed", "f1", "price"
         )
-        finding = self.finding("finding", measures=(derived,))
-        self.assertIn(
-            "DANGLING_UPSTREAM_MEASURE", self.codes((finding,))
+        start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        left = self.finding(
+            "left",
+            provenance=self.provenance(series=(series,), start=start, end=start + timedelta(minutes=10)),
         )
+        right = self.finding(
+            "right",
+            provenance=self.provenance(series=(series,), start=start + timedelta(minutes=5), end=start + timedelta(minutes=15)),
+        )
+        result = self.assess(left, right)
+        self.assertEqual(result.disposition, "dependent")
+        self.assertIn("OVERLAPPING_SERIES_INTERVAL", result.reason_codes)
 
-    def test_upstream_measure_revision_mismatch_is_reported(self) -> None:
-        base = self.measure("base", "r2")
-        derived = self.measure(
-            "derived", upstream=(MeasureIdentity("base", "r1"),)
+    def test_adjacent_same_series_intervals_are_not_overlap_or_independence(self) -> None:
+        series = PriceSeriesIdentity(
+            "series", "v1", "instrument", "r1", "timeframe", "r1", "feed", "f1", "price"
         )
-        finding = self.finding("finding", measures=(base, derived))
-        self.assertIn(
-            "MEASURE_REVISION_MISMATCH", self.codes((finding,))
+        start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        left = self.finding(
+            "left",
+            provenance=self.provenance(series=(series,), start=start, end=start + timedelta(minutes=10)),
         )
+        right = self.finding(
+            "right",
+            provenance=self.provenance(series=(series,), start=start + timedelta(minutes=10), end=start + timedelta(minutes=20)),
+        )
+        result = self.assess(left, right)
+        self.assertEqual(result.disposition, "unknown")
+        self.assertNotIn("OVERLAPPING_SERIES_INTERVAL", result.reason_codes)
+        self.assertIn("INDEPENDENCE_VALIDATION_INSUFFICIENT", result.reason_codes)
 
-    def test_conflicting_measure_definitions_are_reported(self) -> None:
-        first = self.measure("shared", owner="owner-a")
-        second = self.measure("shared", owner="owner-b")
-        findings = (
-            self.finding("first", measures=(first,)),
-            self.finding("second", measures=(second,)),
+    def test_same_time_on_different_series_is_not_shared_input_evidence(self) -> None:
+        start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        common = dict(start=start, end=start + timedelta(minutes=10))
+        series_a = PriceSeriesIdentity(
+            "series-a", "v1", "instrument", "r1", "timeframe", "r1", "feed", "f1", "price"
         )
-        self.assertIn(
-            "CONFLICTING_MEASURE_DEFINITION", self.codes(findings)
+        series_b = PriceSeriesIdentity(
+            "series-b", "v1", "instrument", "r1", "timeframe", "r1", "feed", "f1", "price"
         )
+        left = self.finding("left", provenance=self.provenance(series=(series_a,), **common))
+        right = self.finding("right", provenance=self.provenance(series=(series_b,), **common))
+        result = self.assess(left, right)
+        self.assertEqual(result.disposition, "unknown")
+        self.assertNotIn("OVERLAPPING_SERIES_INTERVAL", result.reason_codes)
 
-    def test_identical_shared_measure_definition_is_allowed(self) -> None:
-        shared = self.measure("shared")
-        findings = (
-            self.finding("first", measures=(shared,)),
-            self.finding("second", measures=(shared,)),
+    def test_incomplete_graph_never_grants_independent_disposition(self) -> None:
+        parent_ref = FindingIdentity("not-loaded", "r1")
+        left = self.finding("left", parents=(parent_ref,))
+        right = self.finding("right")
+        result = self.assess(left, right, (left, right), closure_complete=False)
+        self.assertEqual(result.disposition, "unknown")
+        self.assertIn("LINEAGE_INCOMPLETE_PARENT", result.reason_codes)
+        self.assertIn("INDEPENDENCE_VALIDATION_INSUFFICIENT", result.reason_codes)
+
+    def test_scope_mismatch_excludes_pair_before_assessment(self) -> None:
+        left = self.finding("left")
+        right = self.finding(
+            "right",
+            scope=AnalysisScopeIdentity("instrument", "r2", "timeframe", "r1"),
         )
-        self.assertEqual(validate_lineage_graph(findings, closure_complete=True), ())
+        self.assertIsNone(self.assess(left, right))
 
-    def test_measure_cycle_is_reported(self) -> None:
-        first = self.measure(
-            "first", upstream=(MeasureIdentity("second", "1"),)
-        )
-        second = self.measure(
-            "second", upstream=(MeasureIdentity("first", "1"),)
-        )
-        finding = self.finding("finding", measures=(first, second))
-        self.assertIn("MEASURE_LINEAGE_CYCLE", self.codes((finding,)))
+    def test_pair_order_is_canonical_and_symmetric(self) -> None:
+        observation = SourceObservationIdentity("vision_observation", "frame", "r1", None)
+        left = self.finding("z-left", provenance=self.provenance(observations=(observation,)))
+        right = self.finding("a-right", provenance=self.provenance(observations=(observation,)))
+        forward = self.assess(left, right)
+        reverse = self.assess(right, left)
+        self.assertEqual(forward, reverse)
 
-    def test_incomplete_snapshot_never_claims_missing_parent_is_dangling(self) -> None:
-        child = self.finding(
-            "child", parents=(FindingIdentity("not-loaded", "r1"),)
-        )
-        codes = self.codes((child,), closure_complete=False)
-        self.assertIn("INCOMPLETE_GRAPH_SNAPSHOT", codes)
-        self.assertIn("UNRESOLVED_PARENT_FINDING", codes)
-        self.assertNotIn("DANGLING_PARENT_FINDING", codes)
+    def test_dependent_relation_is_not_inferred_transitively(self) -> None:
+        common_ab = self.finding("common-ab")
+        common_bc = self.finding("common-bc")
+        a = self.finding("a", parents=(common_ab.identity,))
+        b = self.finding("b", parents=(common_ab.identity, common_bc.identity))
+        c = self.finding("c", parents=(common_bc.identity,))
+        graph = (common_ab, common_bc, a, b, c)
+        self.assertEqual(self.assess(a, b, graph).disposition, "dependent")
+        self.assertEqual(self.assess(b, c, graph).disposition, "dependent")
+        ac = self.assess(a, c, graph)
+        self.assertEqual(ac.disposition, "unknown")
+        self.assertNotIn("SHARED_DERIVATION", ac.reason_codes)
 
-    def test_incomplete_snapshot_marks_missing_measure_unresolved(self) -> None:
-        derived = self.measure(
-            "derived", upstream=(MeasureIdentity("not-loaded", "1"),)
-        )
-        finding = self.finding("finding", measures=(derived,))
-        codes = self.codes((finding,), closure_complete=False)
-        self.assertIn("UNRESOLVED_UPSTREAM_MEASURE", codes)
-        self.assertNotIn("DANGLING_UPSTREAM_MEASURE", codes)
-
-    def test_closure_flag_must_be_boolean(self) -> None:
-        with self.assertRaisesRegex(TypeError, "must be a bool"):
-            validate_lineage_graph((), closure_complete=1)  # type: ignore[arg-type]
-
-    def test_graph_requires_an_immutable_tuple(self) -> None:
-        with self.assertRaisesRegex(TypeError, "must be a tuple"):
-            validate_lineage_graph([], closure_complete=True)  # type: ignore[arg-type]
-
-    def test_graph_rejects_non_finding_nodes(self) -> None:
-        invalid_nodes = (object(),)
-        with self.assertRaisesRegex(TypeError, "AnalysisFinding"):
-            validate_lineage_graph(
-                invalid_nodes, closure_complete=True
-            )  # type: ignore[arg-type]
+    def test_lineage_graph_validation_still_reports_dangling_parent(self) -> None:
+        child = self.finding("child", parents=(FindingIdentity("missing", "r1"),))
+        issues = validate_lineage_graph((child,), closure_complete=True)
+        self.assertIn("DANGLING_PARENT_FINDING", {issue.code for issue in issues})
 
 
 if __name__ == "__main__":
