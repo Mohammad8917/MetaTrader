@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.45
+- Document version: 0.4.46
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -641,7 +641,7 @@ This section assigns one test responsibility to every Python file under tests/. 
 | `tests/security/test_no_automated_order_execution.py` | کنترل معماری/وابستگی و runtime برای نبود قابلیت ارسال، اصلاح یا بستن خودکار سفارش | خالی |
 | `tests/security/test_no_mt5_api_bridge.py` | کنترل وابستگی و کد برای منع MetaTrader Python API، MQL5 bridge، terminal memory و IPC مخفی | خالی |
 | `tests/unit/__init__.py` | مرز بستهٔ تست‌های واحد | خالی |
-| `tests/unit/test_analysis_finding.py` | invariantهای مدل Domain یافتهٔ تحلیلی، هویت claim/method/measure، provenance، temporal scope و immutability؛ بدون سیاست confluence | ۸ آزمون اجرایی |
+| `tests/unit/test_analysis_finding.py` | invariantهای مدل Domain یافتهٔ تحلیلی، هویت claim/method/measure، provenance، temporal scope و immutability؛ بدون سیاست confluence | ۱۶ آزمون اجرایی |
 | `tests/unit/test_analysis_reconciliation.py` | قواعد قطعی توافق، واگرایی و تعارض تحلیل/تایم‌فریم با حفظ شواهد متناقض | Docstring-only |
 | `tests/unit/test_broker_symbol_specification.py` | نگاشت دادهٔ ابزار مالی با واحد/دقت دقیق، provenance و وضعیت unknown/stale | Docstring-only |
 | `tests/unit/test_chart_geometry.py` | قواعد هندسه، مختصات، viewport، calibration، freshness و تبدیل‌های ریاضی خالص | Docstring-only |
@@ -1215,7 +1215,7 @@ The live test tree contains these relevant paths and states:
 | Existing test path | Read-back state | Permitted conclusion |
 |---|---|---|
 | `tests/unit/test_analysis_finding.py` | 16 executable Domain finding-model tests | Shared finding-model invariants are executable; confluence policy is tested separately |
-| `tests/unit/test_analysis_workflow.py` | 15 executable Application finding/pairwise mapping tests | DTO-to-Domain field preservation and fail-closed boundary cases are executable; no producer/consumer workflow integration is implied |\n| `tests/unit/test_confluence.py` | 17 executable Domain pairwise-policy and lineage tests | Covers the current conservative pairwise assessment only; not method independence or runtime integration |
+| `tests/unit/test_analysis_workflow.py` | 16 executable Application finding/pairwise/freshness mapping tests | DTO-to-Domain field preservation and fail-closed boundary cases are executable; no producer/consumer workflow integration is implied |\n| `tests/unit/test_confluence.py` | 21 executable Domain pairwise-policy, freshness-evidence and lineage tests | Covers the current conservative pairwise assessment only; not method independence or runtime integration |
 | `tests/unit/test_analysis_reconciliation.py` | Docstring-only | No executable conflict/reconciliation test |
 | `tests/unit/test_entry_exit_validation.py` | Empty | No executable candidate-level validation test |
 | `tests/unit/test_support_resistance.py` | Empty | No executable support/resistance test |
@@ -1407,3 +1407,16 @@ The existing `application/analysis_workflow.py` is the single mapping boundary: 
 - CI run [52057734849](https://github.com/Mohammad8917/MetaTrader/actions/runs/52057734849) completed successfully on CPython 3.13, 3.14 and 3.15; compilation, unit tests, contract tests and static architecture guards passed.
 
 **Still open:** freshness assessment is not yet passed into Confluence and does not yet produce the ANA-03 `INPUT_STALE` pairwise reason. Freshness policy is not a same-timeframe stream-state machine and does not prove any real source timestamp is trustworthy. GAP-ANA-03 and GAP-TEMP-01 remain **OPEN**.
+
+
+## Pairwise freshness-evidence integration checkpoint — 2026-12-27
+
+**Exact source/test baseline:** branch `feature/chart-architecture-foundation`; Confluence integration commit `6479293ca6c3a9f7317a46d54b5f851e1abf6dce`; evidence/test hardening commit `627646d8d04376736dc9281efb841cb914ca894d`; Application Contract mapping test commit `fdcb71391d5d4cfb1d11711d0cc9dfbf2f6dcc69`.
+
+- The existing Confluence owner accepts optional freshness assessments keyed by exact compared Finding identities. It rejects duplicate or unrelated assessments.
+- Stale/expired inputs yield `INPUT_STALE` with evidence paths preserving status/reason, source/reference timestamp and freshness policy identity/version. Unknown freshness remains unknown and is preserved as insufficient-validation evidence. Current freshness is not independence evidence.
+- The existing Application mapper preserves the stale reason and per-reason evidence in the existing Contract result. No new module, Contract, Port or adapter was added.
+- `tests/unit/test_confluence.py` now contains 21 executable tests; `tests/unit/test_analysis_workflow.py` now contains 16 executable tests. The latter includes a stale-freshness-to-Contract mapping case.
+- CI run [52058013773](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058013773) passed all CPython 3.13, 3.14 and 3.15 jobs, including compilation, unit tests, contract tests and static architecture guards.
+
+**Still open:** no authoritative acquisition/trust proof for source timestamps; freshness is caller-supplied and not mandatory for each finding. `analysis_conflicts.py` remains empty because the canonical Finding model has no typed assertion/conclusion value with which to distinguish contradiction from mere difference. The existing `tests/unit/test_analysis_reconciliation.py` is Docstring-only and does not prove same-scope conflict behavior. A typed assertion Contract/Domain model and dedicated conflict tests are prerequisites; no conflict classifier or `SAME_SCOPE_CONFLICT_UNRESOLVED` reason is claimed. GAP-ANA-03 remains **OPEN**.
