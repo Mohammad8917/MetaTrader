@@ -20,7 +20,6 @@ from mt5_human.domain.analysis.finding import (
     CategoricalAssertionValue,
     EvidenceIdentity,
     FindingIdentity,
-    MethodIdentity,
     NumericAssertionValue,
     NumericRangeAssertionValue,
     TargetClaimIdentity,
@@ -128,15 +127,6 @@ def _interval_key(
     value: TemporalIntervalProvenance,
 ) -> tuple[object, object]:
     return (value.interval.start_utc, value.interval.end_utc)
-
-
-def _evidence_key(value: EvidenceIdentity) -> tuple[str, str, str, str]:
-    return (
-        value.evidence_kind,
-        value.evidence_id,
-        value.evidence_revision,
-        value.field_reference or "",
-    )
 
 
 def _typed_value_supported(value: object) -> bool:
@@ -278,28 +268,6 @@ def assess_same_scope_conflict(
             ("left.assertion.value", "right.assertion.value"),
         )
 
-    evidence = tuple(
-        sorted(
-            set(left_assertion.evidence_references + right_assertion.evidence_references),
-            key=_evidence_key,
-        )
-    )
-    paths = (
-        "left.assertion.proposition_id",
-        "left.assertion.proposition_revision",
-        "left.assertion.stance",
-        "left.assertion.value",
-        "left.assertion.reference_interval",
-        "left.assertion.evidence_references",
-        "right.assertion.stance",
-        "right.assertion.value",
-        "right.assertion.reference_interval",
-        "right.assertion.evidence_references",
-        "left.method",
-        "right.method",
-        "left.freshness_assessment.status",
-        "right.freshness_assessment.status",
-    )
     # All declared fields and prerequisites may be internally consistent,
     # but no producer-to-approved-implementation binding exists. Do not let
     # matching metadata turn that into a decisive conflict/consistency result.
