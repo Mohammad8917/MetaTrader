@@ -256,7 +256,7 @@ class AnalysisContractTests(unittest.TestCase):
     def test_pairwise_comparison_keeps_exact_target_claim_revision(self) -> None:
         outcome = PairwiseDependencyOutcome(
             "comparison-3", "r1", self.finding_ref, self.parent_ref,
-            "scope-1", "scope-r1", self.claim_ref, "policy-1", "1", "unknown",
+            self.scope_ref, self.claim_ref, "policy-1", "1", "unknown",
             ("INDEPENDENCE_VALIDATION_INSUFFICIENT",),
             (),
             (
