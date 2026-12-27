@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.42
+- Document version: 0.4.43
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -663,7 +663,7 @@ This section assigns one test responsibility to every Python file under tests/. 
 - `test_visual_recovery.py` targets `application/recovery_workflow.py` and existing Domain recovery/reconciliation decisions; do not create `visual_recovery.py`.
 - The integration tests that refer to Market Watch, terminal and visual capture remain blocked by their documented contract/adapter prerequisites. Do not write mocks that falsely claim real platform integration.
 - Security tests must fail closed if the project adds an order-execution surface or a hidden MT5 data/control channel. They must not be limited to checking current imports if runtime/plugin loading could bypass the boundary.
-- The current specialist-to-test mapping is incomplete. No dedicated named test files are listed for `chart_patterns.py`, `confluence.py`, `entry_exit_levels.py`, `liquidity.py`, `market_bias.py`, `market_structure.py`, `momentum.py`, `price_action.py`, `supply_demand.py`, `trend_analysis.py` or `volatility.py`; there is also no `market_regime` test. Existing shared tests may be assigned only when their scope is explicit and comprehensive. A filename or Docstring does not establish coverage.
+- The current specialist-to-test mapping is incomplete. No dedicated named test files are listed for `chart_patterns.py`, `entry_exit_levels.py`, `liquidity.py`, `market_bias.py`, `market_structure.py`, `momentum.py`, `price_action.py`, `supply_demand.py`, `trend_analysis.py` or `volatility.py`; there is also no `market_regime` test. Existing shared tests may be assigned only when their scope is explicit and comprehensive. A filename or Docstring does not establish coverage.
 - Drawing tests are not executable: `test_chart_tool_catalog.py`, `test_tool_selection.py` and `test_drawing_verification.py` are zero-byte; `test_tool_registry.py` is zero-byte; `test_chart_geometry.py` is Docstring-only. Each canonical tool ID must map to an explicit existing test owner or a justified shared per-tool test matrix before implementation is accepted.
 - No visual-frame dataset is present in the reviewed tree. `tests/fixtures/` contains only zero-byte `__init__.py` and zero-byte `market_data_fixtures.py`; the repository tree contains no image/frame fixture assets. No labelled real-client visual corpus, train/validation/held-out split or visual detector metric is established.
 - The runtime safety test owners are also unimplemented: `test_no_automated_order_execution.py` and `test_no_mt5_api_bridge.py` are zero-byte, while `test_manual_trading_boundary.py` is Docstring-only. The six AST architecture checks do not prove runtime/plugin-loading safety.
@@ -1214,8 +1214,8 @@ The live test tree contains these relevant paths and states:
 
 | Existing test path | Read-back state | Permitted conclusion |
 |---|---|---|
-| `tests/unit/test_analysis_finding.py` | 8 executable Domain finding-model tests | Shared finding-model invariants are executable; confluence policy is not covered here |
-| `tests/unit/test_analysis_workflow.py` | 12 executable Application mapping tests | DTO-to-Domain field preservation and fail-closed boundary cases are executable; no producer/consumer workflow integration is implied |
+| `tests/unit/test_analysis_finding.py` | 16 executable Domain finding-model tests | Shared finding-model invariants are executable; confluence policy is tested separately |
+| `tests/unit/test_analysis_workflow.py` | 12 executable Application mapping tests | DTO-to-Domain field preservation and fail-closed boundary cases are executable; no producer/consumer workflow integration is implied |\n| `tests/unit/test_confluence.py` | 17 executable Domain pairwise-policy and lineage tests | Covers the current conservative pairwise assessment only; not method independence or runtime integration |
 | `tests/unit/test_analysis_reconciliation.py` | Docstring-only | No executable conflict/reconciliation test |
 | `tests/unit/test_entry_exit_validation.py` | Empty | No executable candidate-level validation test |
 | `tests/unit/test_support_resistance.py` | Empty | No executable support/resistance test |
@@ -1225,7 +1225,7 @@ The live test tree contains these relevant paths and states:
 | `tests/performance/test_chart_analysis_performance.py` | Empty | No executable analysis performance test |
 | `tests/fixtures/market_data_fixtures.py` | Empty | No reusable market-data fixture corpus is present here |
 
-The existing filenames are candidate locations, not accepted test ownership assignments. `tests/unit/test_analysis_workflow.py` now exists with 12 executable tests for loss-preserving Contract-to-Domain finding mapping; this proves the isolated mapper behavior only, not producer/consumer workflow integration. No complete one-to-one specialist-method-to-test-owner crosswalk is established. In particular, no dedicated executable test owner is proven for market structure, trend, bias, momentum, volatility, price action, chart patterns, supply/demand, liquidity, analysis conflicts or specialist coverage/eligibility. `tests/unit/test_confluence.py` remains an approved future test-only owner for ANA-03 and is not yet present. `tests/unit/test_temporal.py` was created after this audit checkpoint and is covered by the later temporal implementation checkpoint below. Do not treat AST architecture tests, Docstrings, empty files, mocks or test names as behavioral coverage.
+The existing filenames are candidate locations, not accepted test ownership assignments. `tests/unit/test_analysis_workflow.py` now exists with 12 executable tests for loss-preserving Contract-to-Domain finding mapping; this proves the isolated mapper behavior only, not producer/consumer workflow integration. No complete one-to-one specialist-method-to-test-owner crosswalk is established. In particular, no dedicated executable test owner is proven for market structure, trend, bias, momentum, volatility, price action, chart patterns, supply/demand, liquidity, analysis conflicts or specialist coverage/eligibility. `tests/unit/test_confluence.py` is now present as the dedicated ANA-03 Domain policy test owner with 17 executable methods at the pairwise-assessment checkpoint; it does not establish specialist-method coverage or runtime integration. `tests/unit/test_temporal.py` was created after this audit checkpoint and is covered by the later temporal implementation checkpoint below. Do not treat AST architecture tests, Docstrings, empty files, mocks or test names as behavioral coverage.
 
 ### Closure rule
 
@@ -1366,3 +1366,18 @@ The existing `application/analysis_workflow.py` is the single mapping boundary: 
 - The existing test owner `tests/unit/test_analysis_finding.py` now contains 16 executable test methods, including malformed nested-member, malformed Finding reference, duplicate parent/Measure and duplicate exact provenance-reference cases. No new production module or test-owner file was created.
 - CI run [52049279894](https://github.com/Mohammad8917/MetaTrader/actions/runs/52049279894) completed with `success`; all CPython 3.13, 3.14 and 3.15 jobs passed compilation, unit tests, contract tests and architecture guards on the exact code/test commit.
 - This hardens the canonical Domain value boundary and prevents malformed nested collections from leaking accidental attribute errors into lineage validation. It does not implement Pairwise dependency classification, source/evidence overlap assessment, series-interval dependency rules, stale/conflict producers, method-pair independence validation, Contract mapping or analysis-engine consumption. GAP-ANA-03 remains **OPEN**.
+
+
+## Pairwise Confluence assessment implementation checkpoint — 2026-12-27
+
+**Exact source/test baseline:** branch `feature/chart-architecture-foundation`; implementation commit `711ae474ca6dd8a28f5646f7fafcaf9b43fd9bec`; hardening commit `8f3d6391c5626004048c5a9613c6ba24c7ec40cf`.
+
+- The existing `domain/analysis/confluence.py` now owns a pure pairwise Domain assessment alongside the existing graph validator. No new production module, Contract, Port, adapter, mapper or alternate test owner was created.
+- The assessment is restricted to exactly equal target-claim and instrument/timeframe scope identities, including revisions. Scope/claim mismatches are excluded. Inputs are canonically ordered to preserve pair symmetry; comparisons are evaluated independently and are not transitively collapsed.
+- Verified positive dependence currently covers shared source observations/evidence artifacts by immutable origin identity, exact shared source records, resolved common Finding ancestry, resolved shared Measure/upstream-Measure lineage and half-open interval overlap on an exactly equal full PriceSeriesIdentity.
+- Hardening prevents unresolved shared parent references, conflicting Measure definitions, unresolved Measure references and duplicate Finding identities from being counted as positive shared derivation. Graph validation is scoped to the compared pair's reachable ancestor closure; unrelated malformed graph nodes do not poison that pair.
+- The assessment emits only `dependent` or `unknown`. It never emits `independent`; without positive lineage evidence it records `INDEPENDENCE_VALIDATION_INSUFFICIENT`. It does not read the clock, acquire data, combine confidence, resolve conflicts or classify freshness.
+- The existing `tests/unit/test_confluence.py` now contains 17 executable test methods. In addition to the prior graph-integrity cases, it covers pair symmetry and non-transitivity, primary-origin and source-record overlap, shared parent/ancestor and upstream Measure lineage, exact-series interval overlap, adjacency, unrelated series, incomplete closure, scope exclusion, unresolved common references and conflicting Measure definitions.
+- CI run [52057157980](https://github.com/Mohammad8917/MetaTrader/actions/runs/52057157980) completed with `success` for the exact hardening commit on CPython 3.13, 3.14 and 3.15; compilation, unit tests, contract tests and static architecture guards passed.
+
+**Still open:** common-causal-input detection; freshness and same-scope conflict producer integration; Application mapping to `PairwiseDependencyOutcome`; authoritative graph-closure construction/proof; method-pair validation and any positive `INDEPENDENT` outcome; analysis-engine consumer integration; labelled empirical validation; confidence calibration; and end-to-end visual-only MT5 analysis. Historical test-owner statements above are retained only where explicitly tied to their dated audit checkpoint. GAP-ANA-03 remains **OPEN**.
