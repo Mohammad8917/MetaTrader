@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import unittest
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from decimal import Decimal
 
 from mt5_human.domain.charts.geometry.scale import (
@@ -87,6 +88,51 @@ class TimeAxisScaleTests(unittest.TestCase):
             )
         with self.assertRaisesRegex(ValueError, "strictly increasing"):
             TimeAxisScale("t", self.end, self.start, "elapsed_time")
+
+    def test_elapsed_time_compares_ambiguous_dst_times_by_utc_instant(self) -> None:
+        berlin = ZoneInfo("Europe/Berlin")
+        first = datetime(2026, 10, 25, 2, 30, tzinfo=berlin, fold=0)
+        second = datetime(2026, 10, 25, 2, 30, tzinfo=berlin, fold=1)
+
+        scale = TimeAxisScale("dst", first, second, "elapsed_time")
+
+        self.assertEqual(scale.visible_start, first)
+        self.assertEqual(scale.visible_end, second)
+        self.assertEqual(
+            second.astimezone(timezone.utc) - first.astimezone(timezone.utc),
+            timedelta(hours=1),
+        )
+
+    def test_bar_slot_anchor_order_uses_utc_instants_across_dst_fold(self) -> None:
+        berlin = ZoneInfo("Europe/Berlin")
+        first_time = datetime(2026, 10, 25, 2, 30, tzinfo=berlin, fold=0)
+        second_time = datetime(2026, 10, 25, 2, 30, tzinfo=berlin, fold=1)
+        anchors = (
+            BarSlotAnchor(10, first_time, Decimal("0")),
+            BarSlotAnchor(11, second_time, Decimal("1")),
+        )
+
+        scale = TimeAxisScale(
+            "dst-slots", first_time, second_time, "bar_slots",
+            series_id="series", frame_id="frame", bar_slot_anchors=anchors,
+        )
+
+        self.assertEqual(len(scale.bar_slot_anchors), 2)
+
+    def test_bar_slots_reject_reverse_utc_instant_order_even_if_wall_time_increases(self) -> None:
+        berlin = ZoneInfo("Europe/Berlin")
+        later_instant = datetime(2026, 10, 25, 2, 45, tzinfo=berlin, fold=1)
+        earlier_instant = datetime(2026, 10, 25, 2, 50, tzinfo=berlin, fold=0)
+        anchors = (
+            BarSlotAnchor(10, later_instant, Decimal("0")),
+            BarSlotAnchor(11, earlier_instant, Decimal("1")),
+        )
+
+        with self.assertRaisesRegex(ValueError, "timestamps"):
+            TimeAxisScale(
+                "dst-invalid", earlier_instant, later_instant, "bar_slots",
+                series_id="series", frame_id="frame", bar_slot_anchors=anchors,
+            )
 
     def test_bar_slots_preserve_session_gap_without_elapsed_time_assumption(self) -> None:
         first = BarSlotAnchor(10, self.start, Decimal("0"))

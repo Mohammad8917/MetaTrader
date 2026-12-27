@@ -7,7 +7,7 @@ fit calibrations, transform coordinates, read pixels, or quantize prices.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Literal, TypeAlias
 
@@ -21,6 +21,11 @@ def _require_aware(value: datetime, field_name: str) -> None:
         raise TypeError(f"{field_name} must be a datetime")
     if value.tzinfo is None or value.utcoffset() is None:
         raise ValueError(f"{field_name} must be timezone-aware")
+
+
+def _utc_instant(value: datetime) -> datetime:
+    """Return the represented instant in UTC without changing source data."""
+    return value.astimezone(timezone.utc)
 
 
 def _require_identifier(value: str, field_name: str) -> None:
@@ -59,7 +64,13 @@ class PriceAxisScale:
 
 @dataclass(frozen=True, slots=True)
 class BarSlotAnchor:
-    """Observed correspondence between a bar identity/time and chart slot."""
+    """Observed correspondence using a canonical chronological bar ordinal.
+
+    ``bar_index`` is normalized within the identified series/frame so that
+    larger values always mean later bars. Source-native indices with reverse
+    or otherwise different ordering must be normalized before construction;
+    their raw values belong in separate provenance evidence.
+    """
 
     bar_index: int
     timestamp: datetime
@@ -81,10 +92,12 @@ class BarSlotAnchor:
 class TimeAxisScale:
     """Visible time-axis domain with explicit elapsed-time or bar-slot semantics.
 
-    elapsed_time represents equal elapsed-time distances. bar_slots instead
-    retains observed bar/time/slot correspondences, so market-session
+    ``elapsed_time`` represents equal elapsed-time distances. ``bar_slots``
+    retains observed chronological-bar/time/slot correspondences, so market
     closures and irregular gaps are not silently treated as uniform elapsed
-    time. This value object does not interpolate or extrapolate between them.
+    time. Datetimes are compared by their represented UTC instants; their
+    original timezone representations are preserved. This value object does
+    not interpolate or extrapolate between anchors.
     """
 
     scale_id: str
@@ -99,7 +112,7 @@ class TimeAxisScale:
         _require_identifier(self.scale_id, "scale_id")
         _require_aware(self.visible_start, "visible_start")
         _require_aware(self.visible_end, "visible_end")
-        if self.visible_start >= self.visible_end:
+        if _utc_instant(self.visible_start) >= _utc_instant(self.visible_end):
             raise ValueError("visible time bounds must be strictly increasing")
         if self.mode not in ("elapsed_time", "bar_slots"):
             raise ValueError(f"unsupported time scale mode: {self.mode!r}")
@@ -122,12 +135,17 @@ class TimeAxisScale:
 
         previous: BarSlotAnchor | None = None
         for anchor in self.bar_slot_anchors:
-            if not self.visible_start <= anchor.timestamp <= self.visible_end:
+            anchor_instant = _utc_instant(anchor.timestamp)
+            if not (
+                _utc_instant(self.visible_start)
+                <= anchor_instant
+                <= _utc_instant(self.visible_end)
+            ):
                 raise ValueError("bar-slot anchor timestamp is outside visible bounds")
             if previous is not None:
                 if anchor.bar_index <= previous.bar_index:
                     raise ValueError("bar indices must be strictly increasing")
-                if anchor.timestamp <= previous.timestamp:
+                if _utc_instant(anchor.timestamp) <= _utc_instant(previous.timestamp):
                     raise ValueError("bar timestamps must be strictly increasing")
                 if anchor.slot_position <= previous.slot_position:
                     raise ValueError("bar slot positions must be strictly increasing")

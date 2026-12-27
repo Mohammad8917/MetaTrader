@@ -42,6 +42,7 @@ If a proposed requirement has no unambiguous owner, record it as an unresolved s
 | domain/charts/model/chart_layout.py | Logical chart regions | Image recognition |
 | domain/charts/model/subwindow.py | Subwindow domain model | Indicator calculations |
 | domain/charts/geometry/scale.py | Axis scale/range/unit semantics; optional validated instrument precision/tick context without making Tick a prerequisite for continuous price calibration | OCR/pixel extraction, calibration fitting or implicit tick alignment |
+| domain/charts/geometry/calibration.py | Pure axis-specific calibration solution models and deterministic fitting from already-admissible anchor correspondences; bind solutions to chart/frame/viewport state | Anchor discovery/adjudication, screenshot processing, quality thresholds, coordinate application or UI actions |
 | domain/charts/geometry/transform.py | Pure forward/inverse coordinate transforms that preserve unrounded values | Calibration observation, rounding-mode selection, price tick quantization, screen-pixel rounding or clicking |
 | domain/charts/geometry/calibration_quality.py | Calibration quality policy | Screenshot processing |
 | domain/charts/drawing/constraints.py | Drawing-intent validation | Market decisions and UI actions |
