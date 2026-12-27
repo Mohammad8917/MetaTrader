@@ -100,7 +100,7 @@ class SameScopeConflictTests(unittest.TestCase):
         )
         return assess_same_scope_conflict(left, right, freshness_assessments=values)
 
-    def test_opposing_assertions_remain_unresolved_without_method_provenance(self) -> None:
+    def test_opposing_assertions_require_method_provenance(self) -> None:
         left = self.finding("left", "supports")
         right = self.finding("right", "contradicts")
         result = self.assess(left, right)
@@ -109,7 +109,7 @@ class SameScopeConflictTests(unittest.TestCase):
         self.assertEqual(result.evidence_references, ())
         self.assertEqual(result.input_field_paths, ("left.method", "right.method"))
 
-    def test_aligned_assertions_remain_unresolved_without_method_provenance(self) -> None:
+    def test_aligned_assertions_require_method_provenance(self) -> None:
         left = self.finding("left", "supports")
         right = self.finding("right", "supports")
         result = self.assess(left, right)
@@ -150,7 +150,7 @@ class SameScopeConflictTests(unittest.TestCase):
         self.assertEqual(result.reason_code, "METHOD_COMPARISON_UNVALIDATED")
         self.assertEqual(result.status, "unresolved")
 
-    def test_declared_parameter_type_differences_do_not_authorize_comparison(self) -> None:
+    def test_parameter_type_differences_stay_unresolved(self) -> None:
         for left_value, right_value in ((True, 1), (1, 1.0)):
             with self.subTest(left_type=type(left_value), right_type=type(right_value)):
                 left_method = MethodIdentity(
@@ -175,7 +175,7 @@ class SameScopeConflictTests(unittest.TestCase):
                     "METHOD_COMPARISON_UNVALIDATED",
                 )
 
-    def test_exact_typed_method_parameters_do_not_prove_implementation_identity(self) -> None:
+    def test_exact_typed_parameters_do_not_prove_implementation_identity(self) -> None:
         method = MethodIdentity(
             self.method.method_id,
             self.method.method_version,
