@@ -180,8 +180,11 @@ class LineageGraphValidationTests(unittest.TestCase):
             validate_lineage_graph([], closure_complete=True)  # type: ignore[arg-type]
 
     def test_graph_rejects_non_finding_nodes(self) -> None:
+        invalid_nodes = (object(),)
         with self.assertRaisesRegex(TypeError, "AnalysisFinding"):
-            validate_lineage_graph((object(),), closure_complete=True)  # type: ignore[arg-type]
+            validate_lineage_graph(
+                invalid_nodes, closure_complete=True
+            )  # type: ignore[arg-type]
 
 
 if __name__ == "__main__":
