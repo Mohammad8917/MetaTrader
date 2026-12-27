@@ -252,6 +252,35 @@ class SameScopeConflictTests(unittest.TestCase):
         self.assertEqual(result.status, "unresolved")
         self.assertEqual(result.reason_code, "ASSERTION_STANCE_NOT_DECISIVE")
 
+    def test_value_object_enforces_status_reason_consistency(self) -> None:
+        result = self.assess(
+            self.finding("left", "supports"),
+            self.finding("right", "contradicts"),
+        )
+        with self.assertRaisesRegex(ValueError, "consistent status"):
+            replace(result, status="consistent")
+        with self.assertRaisesRegex(ValueError, "unsupported conflict reason"):
+            replace(result, reason_code="UNRECOGNIZED_REASON")
+
+    def test_value_object_requires_canonical_pair_and_input_paths(self) -> None:
+        result = self.assess(
+            self.finding("left", "supports"),
+            self.finding("right", "contradicts"),
+        )
+        with self.assertRaisesRegex(ValueError, "canonical identity order"):
+            replace(
+                result,
+                left_finding=result.right_finding,
+                right_finding=result.left_finding,
+            )
+        with self.assertRaisesRegex(ValueError, "identify its input fields"):
+            replace(result, input_field_paths=())
+
+    def test_assessment_is_symmetric_under_reversed_pair_order(self) -> None:
+        left = self.finding("left", "supports")
+        right = self.finding("right", "contradicts")
+        self.assertEqual(self.assess(left, right), self.assess(right, left))
+
     def test_unrelated_or_duplicate_freshness_entries_are_rejected(self) -> None:
         left = self.finding("left")
         right = self.finding("right")

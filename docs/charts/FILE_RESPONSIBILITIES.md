@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.53
+- Document version: 0.4.54
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1459,3 +1459,14 @@ The existing `application/analysis_workflow.py` is the single mapping boundary: 
 - CI run [52059071010](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059071010) exposed one stale Application expectation: the test omitted the newly required unresolved-conflict reason. That run failed in unit tests on CPython 3.13, 3.14 and 3.15; this is recorded as a failed validation, not a pass.
 
 **Still open:** authoritative freshness acquisition/trust, mandatory freshness coverage, method-pair compatibility validation, numeric comparison semantics, timeframe reconciliation, and end-to-end analysis consumer chain. GAP-ANA-03 remains **OPEN**.
+
+
+## Same-scope conflict assessment invariant hardening — 2026-12-27
+
+**Exact source/test baseline:** branch `feature/chart-architecture-foundation`; parent `e9a51698f386d3e6dbe030cc9896bfe6025085b7`.
+
+- `ConflictAssessment` now rejects unknown reason codes, incoherent status/reason combinations, non-canonical finding-pair ordering, empty input-path evidence, and decisive conflict/consistent results without source evidence.
+- Existing reconciliation tests now exercise invalid value-object construction and pair-order symmetry. No new module or test-owner path was introduced.
+- Validation is pending for the resulting commit; no CI success is claimed here.
+
+GAP-ANA-03 remains **OPEN**.

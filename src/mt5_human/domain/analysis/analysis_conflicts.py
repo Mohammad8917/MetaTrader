@@ -67,6 +67,40 @@ class ConflictAssessment:
             raise ValueError("a finding cannot be compared with itself")
         if self.status not in ("conflict", "consistent", "unresolved"):
             raise ValueError("unsupported conflict status")
+        if self.reason_code not in (
+            "OPPOSING_ASSERTION_STANCES",
+            "ASSERTIONS_ALIGNED",
+            "ASSERTION_MISSING",
+            "PROPOSITION_MISMATCH",
+            "METHOD_COMPARISON_UNVALIDATED",
+            "ASSERTION_INTERVAL_MISSING",
+            "ASSERTION_INTERVAL_MISMATCH",
+            "ASSERTION_EVIDENCE_MISSING",
+            "ASSERTION_STANCE_NOT_DECISIVE",
+            "ASSERTION_VALUE_MISSING",
+            "ASSERTION_VALUE_INCOMPATIBLE",
+            "FRESHNESS_MISSING",
+            "INPUT_STALE",
+            "FRESHNESS_UNKNOWN",
+        ):
+            raise ValueError("unsupported conflict reason code")
+        if self.status == "conflict" and self.reason_code != "OPPOSING_ASSERTION_STANCES":
+            raise ValueError("conflict status requires opposing assertion stances")
+        if self.status == "consistent" and self.reason_code != "ASSERTIONS_ALIGNED":
+            raise ValueError("consistent status requires aligned assertions")
+        if self.status == "unresolved" and self.reason_code in (
+            "OPPOSING_ASSERTION_STANCES",
+            "ASSERTIONS_ALIGNED",
+        ):
+            raise ValueError("unresolved status requires an unresolved reason code")
+        if (
+            self.left_finding.finding_id,
+            self.left_finding.finding_revision,
+        ) > (
+            self.right_finding.finding_id,
+            self.right_finding.finding_revision,
+        ):
+            raise ValueError("finding pair must use canonical identity order")
         if not isinstance(self.evidence_references, tuple):
             raise TypeError("evidence_references must be a tuple")
         if not isinstance(self.input_field_paths, tuple):
@@ -75,6 +109,10 @@ class ConflictAssessment:
             raise TypeError("every conflict evidence reference must be EvidenceIdentity")
         if any(not isinstance(path, str) or not path.strip() for path in self.input_field_paths):
             raise ValueError("conflict input paths must be non-empty strings")
+        if not self.input_field_paths:
+            raise ValueError("conflict assessment must identify its input fields")
+        if self.status in ("conflict", "consistent") and not self.evidence_references:
+            raise ValueError("decisive assertion assessments require evidence references")
         if len(self.evidence_references) != len(set(self.evidence_references)):
             raise ValueError("conflict evidence references must be unique")
         if len(self.input_field_paths) != len(set(self.input_field_paths)):

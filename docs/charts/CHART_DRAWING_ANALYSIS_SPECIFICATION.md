@@ -1,7 +1,7 @@
 # Chart, Drawing and Analysis — Detailed Specification Gap Register
 
 - Project: MetaTrader
-- Document version: 1.5.11
+- Document version: 1.5.12
 - Status: Controlled register of unresolved capability-level specifications; not an implementation or acceptance claim
 - Repository: https://github.com/Mohammad8917/MetaTrader
 
@@ -584,3 +584,10 @@ A consistent assertion comparison removes only the conflict blocker; it does not
 The first integration CI run [52059071010](https://github.com/Mohammad8917/MetaTrader/actions/runs/52059071010) failed because an Application test still asserted the pre-integration reason-code tuple. The test expectation is being corrected; this run is not accepted as passing evidence.
 
 **Still open:** authoritative freshness acquisition/trust; mandatory freshness coverage; method-pair compatibility validation; numeric comparator semantics; timeframe reconciliation; analysis-engine consumer chain; end-to-end visual-only MT5 analysis. GAP-ANA-03 remains **OPEN**.
+
+
+### Same-scope conflict assessment value invariants — 2026-12-27
+
+The Domain result object now enforces a closed reason-code set and coherent status/reason combinations: `conflict` is reserved for opposing assertion stances, `consistent` for aligned assertions, and all other reasons require `unresolved`. It also requires canonical finding identity order, non-empty input-field provenance, and explicit evidence references for decisive conflict/consistent outcomes. Reversed input order is tested for deterministic symmetry. This hardening does not expand method compatibility or numeric comparison semantics.
+
+Parent baseline: `e9a51698f386d3e6dbe030cc9896bfe6025085b7`. Validation is pending; GAP-ANA-03 remains **OPEN**.
