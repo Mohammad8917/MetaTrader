@@ -18,6 +18,7 @@ from mt5_human.domain.analysis.finding import (
     CategoricalAssertionValue,
     EvidenceIdentity,
     FindingIdentity,
+    MethodIdentity,
     NumericAssertionValue,
     NumericRangeAssertionValue,
     TargetClaimIdentity,
@@ -121,6 +122,33 @@ def _finding_key(value: AnalysisFinding) -> tuple[str, str]:
     return (value.identity.finding_id, value.identity.finding_revision)
 
 
+def _method_identity_matches(left: MethodIdentity, right: MethodIdentity) -> bool:
+    """Require exact, type-sensitive method and parameter identity.
+
+    Python considers True equal to 1 and 1 equal to 1.0. Those values are
+    not interchangeable method parameters. Preserve declared parameter
+    order and compare scalar types explicitly.
+    """
+    if (
+        left.method_id != right.method_id
+        or left.method_version != right.method_version
+        or left.method_family != right.method_family
+        or len(left.parameters) != len(right.parameters)
+    ):
+        return False
+    return all(
+        left_parameter.name == right_parameter.name
+        and left_parameter.unit == right_parameter.unit
+        and type(left_parameter.value) is type(right_parameter.value)
+        and left_parameter.value == right_parameter.value
+        for left_parameter, right_parameter in zip(
+            left.parameters,
+            right.parameters,
+            strict=True,
+        )
+    )
+
+
 def _interval_key(
     value: TemporalIntervalProvenance,
 ) -> tuple[object, object]:
@@ -186,7 +214,7 @@ def assess_same_scope_conflict(
     ):
         return None
 
-    if left.method != right.method:
+    if not _method_identity_matches(left.method, right.method):
         return ConflictAssessment(
             left.identity, right.identity, left.target_claim,
             "unresolved", "METHOD_COMPARISON_UNVALIDATED", (),
