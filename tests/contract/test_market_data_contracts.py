@@ -5,6 +5,7 @@ from __future__ import annotations
 import unittest
 from dataclasses import FrozenInstanceError
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 from mt5_human.contracts.market_data import (
     InputSeriesReference,
@@ -54,6 +55,17 @@ class MarketDataContractTests(unittest.TestCase):
         self.record = SourceRecordReference(
             "visual-source", "r1", "frame-record-42", "r7"
         )
+
+    def test_timestamp_contract_preserves_explicit_ambiguous_fold(self) -> None:
+        repeated_local_time = datetime(
+            2026, 10, 25, 2, 30, tzinfo=ZoneInfo("Europe/Berlin"), fold=1
+        )
+        timestamp = TimestampProvenance(
+            repeated_local_time, "exchange-clock-v2", "Europe/Berlin", "2026a",
+            3600, 1,
+        )
+        self.assertEqual(timestamp.ambiguous_fold, 1)
+        self.assertEqual(timestamp.value.fold, 1)
 
     def test_source_record_and_series_revisions_are_explicit(self) -> None:
         self.assertEqual(self.record.record_revision, "r7")
