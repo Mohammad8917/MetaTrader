@@ -18,10 +18,13 @@ MeasureKey: TypeAlias = tuple[str, str]
 LineageIssueCode = Literal[
     "DUPLICATE_FINDING_IDENTITY",
     "DANGLING_PARENT_FINDING",
+    "UNRESOLVED_PARENT_FINDING",
     "FINDING_REVISION_MISMATCH",
+    "INCOMPLETE_GRAPH_SNAPSHOT",
     "FINDING_LINEAGE_CYCLE",
     "CONFLICTING_MEASURE_DEFINITION",
     "DANGLING_UPSTREAM_MEASURE",
+    "UNRESOLVED_UPSTREAM_MEASURE",
     "MEASURE_REVISION_MISMATCH",
     "MEASURE_LINEAGE_CYCLE",
 ]
@@ -82,22 +85,30 @@ def _cycle_edges(
 
 def validate_lineage_graph(
     findings: tuple[AnalysisFinding, ...],
+    *,
+    closure_complete: bool,
 ) -> tuple[LineageIssue, ...]:
     """Return all detectable structural issues in a closed finding snapshot.
 
-    The tuple must contain every finding reachable through parent references.
-    Parent and upstream-measure references resolve by exact identity and
-    revision. A same-ID/different-revision node is a revision mismatch, not a
-    successful resolution. Repeated identical measure definitions are allowed
+    Callers must explicitly attest whether the tuple contains every finding
+    reachable through parent references. With an incomplete snapshot, absent
+    references are unresolved, not dangling. Parent and upstream-measure
+    references resolve by exact identity and revision. A same-ID/different-
+    revision node is a revision mismatch, not a successful resolution.
+    Repeated identical measure definitions are allowed
     because multiple findings may legitimately consume one canonical measure;
     conflicting definitions under the same measure identity are not.
     """
     if not isinstance(findings, tuple):
         raise TypeError("findings must be a tuple")
+    if type(closure_complete) is not bool:
+        raise TypeError("closure_complete must be a bool")
     if any(not isinstance(item, AnalysisFinding) for item in findings):
         raise TypeError("every graph node must be an AnalysisFinding")
 
     issues: list[LineageIssue] = []
+    if not closure_complete:
+        issues.append(LineageIssue("INCOMPLETE_GRAPH_SNAPSHOT", "finding-closure"))
     finding_nodes: dict[FindingKey, AnalysisFinding] = {}
     finding_ids: dict[str, set[str]] = {}
     for finding in findings:
@@ -163,10 +174,18 @@ def validate_lineage_graph(
                         _format_key(upstream_key),
                     )
                 )
-            else:
+            elif closure_complete:
                 issues.append(
                     LineageIssue(
                         "DANGLING_UPSTREAM_MEASURE",
+                        _format_key(key),
+                        _format_key(upstream_key),
+                    )
+                )
+            else:
+                issues.append(
+                    LineageIssue(
+                        "UNRESOLVED_UPSTREAM_MEASURE",
                         _format_key(key),
                         _format_key(upstream_key),
                     )
