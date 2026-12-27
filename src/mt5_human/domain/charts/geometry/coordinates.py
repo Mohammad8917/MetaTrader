@@ -40,7 +40,7 @@ class Coordinate:
 
     Numeric policy is deliberately space-specific:
     - Pixel and chart-slot coordinates accept finite int/float values.
-    - Bar indices are non-negative integers scoped to a series and frame.
+    - Bar indices are non-negative canonical chronological ordinals scoped to a series and frame; lower values identify older bars.
     - Time coordinates are timezone-aware datetimes.
     - Price coordinates are finite Decimals tied to a price unit and scale.
 
