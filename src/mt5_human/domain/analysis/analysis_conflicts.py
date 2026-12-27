@@ -1,10 +1,12 @@
 """Pure domain classification of explicit same-scope analytical assertions.
 
-The classifier requires the same versioned target claim, proposition, exact
-instrument/timeframe scope, exact reference interval, exact method identity
-and parameters, matching typed values, evidence for both assertions, and
-explicit current freshness for both findings. It never invents numeric
-tolerances or treats missing evidence as agreement.
+The classifier requires the same versioned target claim, proposition and
+exact instrument/timeframe scope. Because findings do not yet bind their
+declared method identity to an approved immutable implementation artifact,
+matching method IDs/versions/parameters are insufficient for a decisive
+comparison. Every in-scope assertion pair therefore remains unresolved until
+that provenance is available. It never invents numeric tolerances or treats
+missing evidence as agreement.
 """
 
 from __future__ import annotations
@@ -122,33 +124,6 @@ def _finding_key(value: AnalysisFinding) -> tuple[str, str]:
     return (value.identity.finding_id, value.identity.finding_revision)
 
 
-def _method_identity_matches(left: MethodIdentity, right: MethodIdentity) -> bool:
-    """Require exact, type-sensitive method and parameter identity.
-
-    Python considers True equal to 1 and 1 equal to 1.0. Those values are
-    not interchangeable method parameters. Preserve declared parameter
-    order and compare scalar types explicitly.
-    """
-    if (
-        left.method_id != right.method_id
-        or left.method_version != right.method_version
-        or left.method_family != right.method_family
-        or len(left.parameters) != len(right.parameters)
-    ):
-        return False
-    return all(
-        left_parameter.name == right_parameter.name
-        and left_parameter.unit == right_parameter.unit
-        and type(left_parameter.value) is type(right_parameter.value)
-        and left_parameter.value == right_parameter.value
-        for left_parameter, right_parameter in zip(
-            left.parameters,
-            right.parameters,
-            strict=True,
-        )
-    )
-
-
 def _interval_key(
     value: TemporalIntervalProvenance,
 ) -> tuple[object, object]:
@@ -182,13 +157,16 @@ def assess_same_scope_conflict(
     *,
     freshness_assessments: tuple[tuple[FindingIdentity, FreshnessAssessment], ...],
 ) -> ConflictAssessment | None:
-    """Compare findings only when claim, scope and proposition identities match.
+    """Fail closed when method implementation provenance is unavailable.
 
     A None result means the pair is outside this classifier's exact comparison
     domain. An unresolved result means it is a candidate but required evidence
-    or policy conditions are not met. Numeric values use exact typed equality;
-    no tolerance, rounding or unit conversion is inferred. Method identity and
-    parameters must match because no cross-method compatibility registry exists.
+    or policy conditions are not met. Current findings carry declared method
+    metadata only; they do not bind the producer to an approved immutable
+    implementation artifact. Consequently, even exact equality of method IDs,
+    versions, families and parameters cannot authorize a decisive conflict or
+    consistency result. Every in-scope pair is unresolved until that binding
+    exists. Numeric tolerance and cross-method compatibility are not inferred.
     """
     if not isinstance(left, AnalysisFinding) or not isinstance(right, AnalysisFinding):
         raise TypeError("left and right must be AnalysisFinding values")
@@ -214,12 +192,16 @@ def assess_same_scope_conflict(
     ):
         return None
 
-    if not _method_identity_matches(left.method, right.method):
-        return ConflictAssessment(
-            left.identity, right.identity, left.target_claim,
-            "unresolved", "METHOD_COMPARISON_UNVALIDATED", (),
-            ("left.method", "right.method"),
-        )
+    # Method identity is currently caller-declared metadata only. There is
+    # no producer-to-approved-implementation binding in AnalysisFinding, so
+    # both a declared match and mismatch are insufficient for a decisive
+    # same-method assertion comparison.
+    return ConflictAssessment(
+        left.identity, right.identity, left.target_claim,
+        "unresolved", "METHOD_COMPARISON_UNVALIDATED", (),
+        ("left.method", "right.method"),
+    )
+
 
     left_interval = left_assertion.reference_interval
     right_interval = right_assertion.reference_interval
