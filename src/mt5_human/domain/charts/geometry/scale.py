@@ -89,6 +89,8 @@ class BarSlotAnchor:
             raise TypeError("slot_position must be a Decimal")
         if not self.slot_position.is_finite():
             raise ValueError("slot_position must be finite")
+        if not isinstance(self.timestamp_role, str):
+            raise TypeError("timestamp_role must be a string")
         if self.timestamp_role not in ("bar_open_time", "bar_close_time"):
             raise ValueError(
                 f"unsupported bar timestamp role: {self.timestamp_role!r}"
@@ -133,7 +135,9 @@ class TimeAxisScale:
 
         if self.mode == "elapsed_time":
             if self.series_id is not None or self.frame_id is not None:
-                raise ValueError("elapsed_time mode cannot carry bar series/frame identity")
+                raise ValueError(
+                    "elapsed_time mode cannot carry bar series/frame identity"
+                )
             if self.bar_slot_anchors:
                 raise ValueError("elapsed_time mode cannot carry bar-slot anchors")
             return

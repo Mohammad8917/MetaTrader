@@ -119,7 +119,9 @@ class TimeAxisScaleTests(unittest.TestCase):
 
         self.assertEqual(len(scale.bar_slot_anchors), 2)
 
-    def test_bar_slots_reject_reverse_utc_instant_order_even_if_wall_time_increases(self) -> None:
+    def test_bar_slots_reject_reverse_utc_instant_order_even_if_wall_time_increases(
+        self,
+    ) -> None:
         berlin = ZoneInfo("Europe/Berlin")
         later_instant = datetime(2026, 10, 25, 2, 45, tzinfo=berlin, fold=1)
         earlier_instant = datetime(2026, 10, 25, 2, 50, tzinfo=berlin, fold=0)
@@ -146,12 +148,18 @@ class TimeAxisScaleTests(unittest.TestCase):
                 series_id="series", frame_id="frame", bar_slot_anchors=anchors,
             )
 
+    def test_bar_slot_anchor_requires_explicit_timestamp_role(self) -> None:
+        with self.assertRaises(TypeError):
+            BarSlotAnchor(1, self.start, Decimal("0"))  # type: ignore[call-arg]
     def test_bar_slot_anchor_rejects_unknown_timestamp_role(self) -> None:
         with self.assertRaisesRegex(ValueError, "unsupported bar timestamp role"):
             BarSlotAnchor(
                 1, self.start, Decimal("0"), "unspecified"  # type: ignore[arg-type]
             )
-    def test_bar_slots_preserve_session_gap_without_elapsed_time_assumption(self) -> None:
+
+    def test_bar_slots_preserve_session_gap_without_elapsed_time_assumption(
+        self,
+    ) -> None:
         first = BarSlotAnchor(10, self.start, Decimal("0"), "bar_open_time")
         second = BarSlotAnchor(
             11, self.start + timedelta(hours=23), Decimal("1"), "bar_open_time"
@@ -203,7 +211,9 @@ class TimeAxisScaleTests(unittest.TestCase):
 
     def test_bar_slot_anchor_must_be_inside_visible_time_domain(self) -> None:
         anchors = (
-            BarSlotAnchor(1, self.start - timedelta(seconds=1), Decimal("0"), "bar_open_time"),
+            BarSlotAnchor(
+                1, self.start - timedelta(seconds=1), Decimal("0"), "bar_open_time"
+            ),
             BarSlotAnchor(2, self.end, Decimal("1"), "bar_open_time"),
         )
         with self.assertRaisesRegex(ValueError, "outside visible bounds"):
