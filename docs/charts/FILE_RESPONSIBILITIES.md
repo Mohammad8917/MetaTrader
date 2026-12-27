@@ -1,7 +1,7 @@
 # Chart File Responsibility Register
 
 - Project: MetaTrader
-- Document version: 0.4.46
+- Document version: 0.4.47
 - Python target: CPython 3.13–3.15; latest stable patch at review: 3.15.3; later stable feature series after full compatibility verification
 - Author: mohamad hasanzadeh
 - Repository: https://github.com/Mohammad8917/MetaTrader
@@ -1215,7 +1215,7 @@ The live test tree contains these relevant paths and states:
 | Existing test path | Read-back state | Permitted conclusion |
 |---|---|---|
 | `tests/unit/test_analysis_finding.py` | 16 executable Domain finding-model tests | Shared finding-model invariants are executable; confluence policy is tested separately |
-| `tests/unit/test_analysis_workflow.py` | 16 executable Application finding/pairwise/freshness mapping tests | DTO-to-Domain field preservation and fail-closed boundary cases are executable; no producer/consumer workflow integration is implied |\n| `tests/unit/test_confluence.py` | 21 executable Domain pairwise-policy, freshness-evidence and lineage tests | Covers the current conservative pairwise assessment only; not method independence or runtime integration |
+| `tests/unit/test_analysis_workflow.py` | 16 executable Application finding/pairwise/freshness mapping tests | DTO-to-Domain field preservation and fail-closed boundary cases are executable; no producer/consumer workflow integration is implied |\n| `tests/unit/test_confluence.py` | 22 executable Domain pairwise-policy, freshness-evidence and lineage tests | Covers the current conservative pairwise assessment only; not method independence or runtime integration |
 | `tests/unit/test_analysis_reconciliation.py` | Docstring-only | No executable conflict/reconciliation test |
 | `tests/unit/test_entry_exit_validation.py` | Empty | No executable candidate-level validation test |
 | `tests/unit/test_support_resistance.py` | Empty | No executable support/resistance test |
@@ -1225,7 +1225,7 @@ The live test tree contains these relevant paths and states:
 | `tests/performance/test_chart_analysis_performance.py` | Empty | No executable analysis performance test |
 | `tests/fixtures/market_data_fixtures.py` | Empty | No reusable market-data fixture corpus is present here |
 
-The existing filenames are candidate locations, not accepted test ownership assignments. `tests/unit/test_analysis_workflow.py` now contains 15 executable tests for loss-preserving finding DTO-to-Domain mapping and Domain pairwise-assessment-to-Contract mapping; this proves isolated mapping behavior only, not producer/consumer workflow integration. No complete one-to-one specialist-method-to-test-owner crosswalk is established. In particular, no dedicated executable test owner is proven for market structure, trend, bias, momentum, volatility, price action, chart patterns, supply/demand, liquidity, analysis conflicts or specialist coverage/eligibility. `tests/unit/test_confluence.py` is now present as the dedicated ANA-03 Domain policy test owner with 17 executable methods at the pairwise-assessment checkpoint; it does not establish specialist-method coverage or runtime integration. `tests/unit/test_temporal.py` was created after this audit checkpoint and is covered by the later temporal implementation checkpoint below. Do not treat AST architecture tests, Docstrings, empty files, mocks or test names as behavioral coverage.
+The existing filenames are candidate locations, not accepted test ownership assignments. `tests/unit/test_analysis_workflow.py` now contains 16 executable tests for loss-preserving finding DTO-to-Domain mapping and Domain pairwise-assessment-to-Contract mapping; this proves isolated mapping behavior only, not producer/consumer workflow integration. No complete one-to-one specialist-method-to-test-owner crosswalk is established. In particular, no dedicated executable test owner is proven for market structure, trend, bias, momentum, volatility, price action, chart patterns, supply/demand, liquidity, analysis conflicts or specialist coverage/eligibility. `tests/unit/test_confluence.py` is now present as the dedicated ANA-03 Domain policy test owner with 22 executable methods at the pairwise-assessment/freshness-integration checkpoint; it does not establish specialist-method coverage or runtime integration. `tests/unit/test_temporal.py` was created after this audit checkpoint and is covered by the later temporal implementation checkpoint below. Do not treat AST architecture tests, Docstrings, empty files, mocks or test names as behavioral coverage.
 
 ### Closure rule
 
@@ -1420,3 +1420,15 @@ The existing `application/analysis_workflow.py` is the single mapping boundary: 
 - CI run [52058013773](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058013773) passed all CPython 3.13, 3.14 and 3.15 jobs, including compilation, unit tests, contract tests and static architecture guards.
 
 **Still open:** no authoritative acquisition/trust proof for source timestamps; freshness is caller-supplied and not mandatory for each finding. `analysis_conflicts.py` remains empty because the canonical Finding model has no typed assertion/conclusion value with which to distinguish contradiction from mere difference. The existing `tests/unit/test_analysis_reconciliation.py` is Docstring-only and does not prove same-scope conflict behavior. A typed assertion Contract/Domain model and dedicated conflict tests are prerequisites; no conflict classifier or `SAME_SCOPE_CONFLICT_UNRESOLVED` reason is claimed. GAP-ANA-03 remains **OPEN**.
+
+
+## Pairwise freshness evidence hardening checkpoint — 2026-12-27
+
+**Exact source/test baseline:** branch `feature/chart-architecture-foundation`; commit `8e2348ad90bc9a51deb2ffd900f72bb804eaf8f8`.
+
+- Unknown freshness is preserved in `INDEPENDENCE_VALIDATION_INSUFFICIENT` evidence even when a separate positive lineage reason makes the pair `DEPENDENT`. This prevents a known dependency from hiding an independent data-quality limitation.
+- Stale/expired inputs continue to add `INPUT_STALE`; current freshness is not treated as independence validation.
+- The existing `tests/unit/test_confluence.py` now contains 22 executable tests, including the dependent-pair/unknown-freshness edge case.
+- CI run [52058127302](https://github.com/Mohammad8917/MetaTrader/actions/runs/52058127302) passed CPython 3.13, 3.14 and 3.15, including compilation, unit tests, contract tests and static architecture guards.
+
+**Boundary remains:** caller-supplied freshness evidence only; no proof that every finding has a freshness assessment or that a source timestamp is truthful. GAP-ANA-03 remains **OPEN**.
